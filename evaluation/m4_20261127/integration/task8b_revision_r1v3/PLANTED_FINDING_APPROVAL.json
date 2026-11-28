@@ -1,0 +1,9 @@
+[
+  {
+    "criticism_id": "CRIT-001",
+    "decision": "approved",
+    "approver": "Alex Hashemi",
+    "approved_on": "2026-11-28",
+    "attestation": "I read this finding and its target node myself and made this decision."
+  }
+]

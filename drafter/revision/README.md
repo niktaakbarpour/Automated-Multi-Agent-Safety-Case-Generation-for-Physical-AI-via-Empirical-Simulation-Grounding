@@ -264,3 +264,39 @@ The handoff manifest and the test transcript are in `handoff/`.
   answered.
 - No live model was used for anything here. Positive revision behaviour is
   shown on labelled synthetic findings only.
+
+
+## R1 v3 (`drafter/revision/r1v3.py`)
+
+A separate, versioned path for the R1 v3 Drafter argument (`draft-argument/0.2.0`) and the R1 v3 Critic
+(`critic-request/r1v3/0.1.0`, `critic-report/r1v3/0.1.0`). The R1 v2 engine above is unchanged.
+
+- **Input** `drafter-revision-request/r1v3/0.1.0`: the unchanged Critic request and report with their SHA-256
+  hashes, and recorded human decisions. The report must be bound to the request, and its rule findings must equal
+  what the deterministic R1 v3 Critic finds for that request now.
+- **Actionable findings**: a blocking finding that names an object and a reasoning node (never a Solution), whose
+  evidence IDs belong to this request. Rule findings marked `human_review_required`, and all model findings, need an
+  approval row (`criticism_id`, `decision`, `approver`, `approved_on`, and the attestation sentence). Findings about
+  outcomes, admission or conflicts (no node) are not actionable: they need evidence or a person.
+- **Edits**: only the statement of the finding's target node, one edit per node, every actionable finding answered
+  once (edit or decline). New text may not contain assurance wording (safe, guarantee, prove, certify, even negated),
+  an absolute safety claim, or, while the host outcome is `insufficient_information`, an unqualified definite outcome
+  ("stayed on the table", "no violation"). Outcomes, backing, evidence, node types, IDs, edges, scope, the
+  requirement, the roster and the execution never change. Any refused edit or failed validator keeps the original.
+- **Output** `drafter-revision-result/r1v3/0.1.0`: status (`revised`, `abstained`, `skipped_no_actionable_findings`,
+  `missing`, or `invalid_*`), per-finding classification, edits with before and after, the derivation, and the hashes
+  of the base and revised arguments.
+- **Derivation** `argument-derivation/r1v3/0.1.0`: the ledger of statement edits on the accepted argument (a labelled
+  planted defect, then revision edits). `apply_derivation` replays it and validates the result with
+  `drafter.r1v3_profile.validate_argument`. The Critic request's optional `derivation` field carries it, so the second
+  Critic rebuilds the revised argument itself instead of trusting a supplied graph.
+- **Follow-up** `revision-followup/r1v3/0.1.0`: for each answered finding, whether the second Critic still raises it;
+  new findings; and scope checks (requirement and evidence, generation report, roster and execution, outcomes and
+  backing, graph structure, only answered statements changed). These are signals, not correctness labels.
+- **Methods**: `TemplateMethod` (fixed wording), `ModelMethod` (one call through `drafter.llm`, prompt
+  `prompts/revision_r1v3_v1.md`, reply schema without counted bounds), `ReplayMethod` (re-reads a saved reply).
+  Both methods get the same permitted information, which holds no method name and no reference label.
+
+End to end: `python -m integration.revision_r1v3 run|verify|check-fixture` (see
+`evaluation/m4_20261127/integration/task8b_revision_r1v3/GPU_RUN_INSTRUCTIONS.md`).
+Tests: `drafter/tests/test_revision_r1v3.py`, `integration/tests/test_revision_r1v3_pipeline.py`.
