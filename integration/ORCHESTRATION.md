@@ -156,3 +156,29 @@ This runner still reports actionable R1 v3 findings as `blocked_contract_unavail
 second Critic chain runs through its own entry point, `python -m integration.revision_r1v3`, documented in
 `evaluation/m4_20261127/integration/task8b_revision_r1v3/GPU_RUN_INSTRUCTIONS.md` and in the R1 v3 section of
 `drafter/revision/README.md`.
+
+For every approval decision, record the canonical SHA-256 of the exact first
+Critic report in `critic_report_sha256`. Pass that same report with
+`--first-critic-report` when resuming from an approval. Revision checks the
+request and report bindings and screens the saved replies again on CPU.
+Missing approval leaves the finding pending. The second Critic receives the
+validated revised bundle through its derivation and keeps the original scope and
+evidence. Its report is saved separately.
+
+The pipeline defaults to deterministic review. To run a separate model-backed
+second pass, use the [Critic command above](#model-backed-critic-review) with
+the emitted `CRITIC_REQUEST_2.json` and a separate output file. Attach the
+result with the command below. It verifies the saved Revision run, checks the
+second report against the revised argument, and writes a separate follow-up.
+
+```sh
+python -m integration.revision_r1v3 followup \
+  --run-dir "$REVISION_DIR" --second-critic-report "$SECOND_REPORT" \
+  --out "$FOLLOWUP_REPORT"
+```
+
+Python callers
+can supply `critic_llm` to run the model-backed second pass within the pipeline.
+Task 8A uses the saved input package with no admitted Checker assessments.
+Revision requires independent re-verification before consuming any request
+with an attached Checker assessment.

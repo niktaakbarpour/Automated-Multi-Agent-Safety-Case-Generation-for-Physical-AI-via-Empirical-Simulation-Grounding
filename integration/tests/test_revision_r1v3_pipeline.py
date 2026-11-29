@@ -10,7 +10,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
+from critic.llm import ScriptedLLM
 from drafter.revision import r1v3 as RV
 from drafter.validation import ContractError
 from evaluation.r1_v4.provenance import digest
@@ -59,6 +61,56 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(manifest['stages']['revision'], 'skipped_no_actionable_findings')
         self.assertEqual(RUN.verify(self.out / 'no-approval'), [])
 
+    def test_approved_model_finding_reuses_first_report_and_runs_second_critic(self):
+        first = self.load('planted', 'CRITIC_REQUEST_1.json')
+        target = RUN.PLANTED
+        valid = {'category': 'C06', 'object_id': target['object_id'], 'node_id': target['node_id'],
+                 'claim_quote': target['after'], 'explanation': 'The claim exceeds admitted evidence.',
+                 'evidence_ids': [], 'suggested_action': 'State the outcome as unresolved.'}
+        invalid = {**valid, 'node_id': 'milk_1:unknown'}
+        report = RUN.critic(first, first['drafter_request']['requirement_configuration']['protected_objects'],
+                            ScriptedLLM(json.dumps({'findings': [invalid, valid]})))
+        self.assertEqual(len(report['rejected_llm_findings']), 1)
+        proposal = next(row for row in report['criticisms'] if row['finding_source'] == 'llm_proposed')
+        self.assertEqual(proposal['evidence_ids'], [])
+        approval = {**TEST_APPROVAL, 'criticism_id': proposal['criticism_id'], 'critic_report_sha256': digest(report)}
+
+        second = ScriptedLLM('{"findings":[]}')
+        with patch.object(second, 'complete', wraps=second.complete) as complete:
+            pending, stages = RUN.pipeline('planted', RV.TemplateMethod(), critic_llm=second,
+                                           first_critic_report=report)
+            self.assertEqual(stages['actionable_findings'], 0)
+            self.assertNotIn('CRITIC_REPORT_2.json', pending)
+            complete.assert_not_called()
+            files, stages = RUN.pipeline('planted', RV.TemplateMethod(), critic_llm=second,
+                                         first_critic_report=report, approvals=[approval])
+            complete.assert_called_once()
+            self.assertNotIn(target['after'], complete.call_args.args[1])
+
+        self.assertEqual(stages['actionable_findings'], 1)
+        self.assertEqual(stages['revision'], 'revised')
+        self.assertEqual(files['CRITIC_REPORT_1.json'], report)
+        self.assertTrue(files['CRITIC_REPORT_2.json']['llm']['called'])
+        self.assertNotEqual(report['request_id'], files['CRITIC_REPORT_2.json']['request_id'])
+        self.assertTrue(files['FOLLOWUP.json']['scope_and_evidence_preserved'])
+        self.assertEqual(files['CRITIC_REPORT_2.json']['summary']['accepted_execution_outcome'],
+                         'insufficient_information')
+        destination = self.out / 'saved-model-first'
+        RUN.run('planted', 'template', destination, first_critic_report=report, approvals=[approval])
+        model_second = files['CRITIC_REPORT_2.json']
+        saved_second = self.out / 'model-second.json'
+        saved_second.write_text(json.dumps(model_second), encoding='utf-8')
+        model_followup = self.out / 'model-followup.json'
+        baseline_followup = (destination / 'FOLLOWUP.json').read_bytes()
+        self.assertEqual(RUN.main(['followup', '--run-dir', str(destination), '--second-critic-report',
+                                   str(saved_second), '--out', str(model_followup)]), 0)
+        self.assertEqual(json.loads(model_followup.read_text(encoding='utf-8')), files['FOLLOWUP.json'])
+        self.assertEqual((destination / 'FOLLOWUP.json').read_bytes(), baseline_followup)
+        tampered = {**model_second, 'checker_admission': [{'admission_status': 'admitted'}]}
+        with self.assertRaisesRegex(RUN.RunError, 'model_findings_differ_from_recheck'):
+            RUN.validate_saved_critic_report(files['CRITIC_REQUEST_2.json'], tampered,
+                                            first['drafter_request']['requirement_configuration']['protected_objects'])
+
     def test_verify_detects_a_changed_output(self):
         changed = self.out / 'changed'
         RUN.run('planted', 'template', changed, approvals=[TEST_APPROVAL])
@@ -96,6 +148,7 @@ class Followup(unittest.TestCase):
     def test_target_still_flagged_is_reported(self):
         report = deepcopy(self.second_report)
         report['criticisms'] = deepcopy(self.revision_request['critic_report']['criticisms'])
+        report['criticisms'][0]['check_id'] = 'LLM'
         out = self.followup(report)
         self.assertFalse(out['all_answered_findings_resolved'])
         self.assertTrue(out['answered_findings'][0]['still_flagged'])
@@ -115,6 +168,11 @@ class Followup(unittest.TestCase):
         other['derivation'] = RUN.planted_derivation(RUN.load_inputs()[2])
         with self.assertRaises(ContractError):
             self.followup_for(other)
+
+    def test_second_critic_must_keep_the_first_request_evidence(self):
+        changed = {**self.second_request, 'checker_assessments': [{'fixture': 'not-in-first-request'}]}
+        with self.assertRaisesRegex(ContractError, 'second_critic_request_not_for_this_revision'):
+            self.followup_for(changed)
 
     def followup_for(self, request):
         report = {**self.second_report, 'request_id': request['request_id']}

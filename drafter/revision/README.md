@@ -274,10 +274,11 @@ A separate, versioned path for the R1 v3 Drafter argument (`draft-argument/0.2.0
 - **Input** `drafter-revision-request/r1v3/0.1.0`: the unchanged Critic request and report with their SHA-256
   hashes, and recorded human decisions. The report must be bound to the request, and its rule findings must equal
   what the deterministic R1 v3 Critic finds for that request now.
-- **Actionable findings**: a blocking finding that names an object and a reasoning node (never a Solution), whose
-  evidence IDs belong to this request. Rule findings marked `human_review_required`, and all model findings, need an
-  approval row (`criticism_id`, `decision`, `approver`, `approved_on`, and the attestation sentence). Findings about
-  outcomes, admission or conflicts (no node) are not actionable: they need evidence or a person.
+- **Actionable findings** name an object and an editable reasoning node. Blocking rule findings and screened
+  model proposals can qualify. Findings flagged for human review need an approval row with `criticism_id`,
+  `decision`, `approver`, `approved_on`, the attestation sentence, and `critic_report_sha256` for the
+  exact first report. Revision rechecks the saved model reply before acting on
+  an approval. Findings about outcomes, admission or conflicts with no node target stay unresolved.
 - **Edits**: only the statement of the finding's target node, one edit per node, every actionable finding answered
   once (edit or decline). New text may not contain assurance wording (safe, guarantee, prove, certify, even negated),
   an absolute safety claim, or, while the host outcome is `insufficient_information`, an unqualified definite outcome
