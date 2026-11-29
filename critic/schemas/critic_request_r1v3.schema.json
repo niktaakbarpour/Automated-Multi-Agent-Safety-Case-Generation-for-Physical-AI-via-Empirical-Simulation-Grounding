@@ -9,6 +9,10 @@
     "request_id": {"type": "string", "minLength": 1},
     "drafter_request": {"type": "object"},
     "generation_report": {"type": "object"},
+    "derivation": {
+      "description": "Optional. A ledger of node-statement edits (a labelled planted defect and/or accepted revision edits) applied to the accepted argument; validated by drafter.revision.r1v3.apply_derivation.",
+      "type": "object"
+    },
     "checker_assessments": {
       "type": "array",
       "items": {
