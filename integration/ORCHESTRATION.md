@@ -35,10 +35,9 @@ This is a resumed downstream run, not a fresh end-to-end execution. It does not
 repeat retrieval, Checker execution, or Drafter inference. The genuine request
 contains no admitted Checker assessment and has zero graph-eligible evidence.
 The deterministic Critic report keeps the five outcomes unresolved, does not
-verify a safety claim, and leaves reasoning review required. No R1 v3 Critic
-model route is currently implemented. The downstream Revision interface still
-does not accept the R1 v3 Critic contract; do not translate it by dropping or
-inventing fields.
+verify a safety claim, and leaves reasoning review required. Use the separate
+model-backed command below to review the resulting Critic request. The
+downstream Revision interface still requires an agreed R1 v3 contract.
 
 The legacy `task8a_r1v3/DOWNSTREAM_REPRODUCE.py` is retained as a historical
 PR #62 reproduction. After PR #63, running that script from current main is no
@@ -46,6 +45,24 @@ longer expected to reject the request. CI reproduces the original rejection
 against frozen pre-PR #63 commit `e0e6900453f0300b35a69daa3a9694a82c9e12dd`
 and keeps its verbose diagnostic out of the CI log. The current adapter is
 tested separately through `test_r1v3_handoff` and `resume-task8a`.
+
+## Model-backed Critic review
+
+After the saved resume, point the Critic at the approved chat-completions
+endpoint and served model using `CRITIC_LLM_BASE_URL` and `CRITIC_LLM_MODEL`.
+Run the following command when the endpoint is ready for inference.
+
+```sh
+python -m critic --request /tmp/m4-task8a-resume/CRITIC_REQUEST.json \
+  --backend openai --json-mode --out /tmp/m4-task8a-critic-model.json
+```
+
+The separate report records the deterministic findings, screened model findings,
+rejected proposals, request and prompt hashes, model settings, and response
+metadata. The model receives the graph statements and scope, eligible records,
+admitted Checker outcomes, and evidence gap types. Proposed findings require an
+exact quote and checked target and citation IDs. Model review leaves the
+evidence admission and object outcomes under the existing host checks.
 
 ## Fresh genuine generation
 
@@ -107,7 +124,7 @@ retrieval never establishes physical evidence admission or safety sufficiency.
 | Checker | Missing assessment remains unavailable | No Checker result is inferred from video or retrieval |
 | Admission | No assessment is admitted by this runner | Existing independent-review and physical admission gates remain authoritative |
 | Drafter | Genuine saved run is host-validated; fresh mode is explicitly gated | No generation during resume or CPU CI |
-| Critic | Current handoff plus deterministic R1 v3 CPU route | No R1 v3 Critic model route |
+| Critic | Deterministic R1 v3 checks and an explicit model-backed command | The saved resume is CPU-only. Model findings require human review. |
 | Revision | Runs only after an actionable finding and a matching reviewed contract | R1 v3-to-Revision contract is unresolved; no fabricated translation |
 | Second Critic | Only after an accepted revision | Depends on the Revision interface and an agreed report contract |
 | Final status | Draft pending reasoning review | Never promotes successful stages to safety approval |
