@@ -4,6 +4,7 @@
     "decision": "approved",
     "approver": "Alex Hashemi",
     "approved_on": "2026-11-28",
-    "attestation": "I read this finding and its target node myself and made this decision."
+    "attestation": "I read this finding and its target node myself and made this decision.",
+    "critic_report_sha256": "78c1d377729f68cdf389b86d1d1d3a63619dea6cc7bfadc486c8608205ef8145"
   }
 ]

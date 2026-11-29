@@ -4,6 +4,7 @@
     "decision": "",
     "approver": "",
     "approved_on": "",
-    "attestation": ""
+    "attestation": "",
+    "critic_report_sha256": ""
   }
 ]
