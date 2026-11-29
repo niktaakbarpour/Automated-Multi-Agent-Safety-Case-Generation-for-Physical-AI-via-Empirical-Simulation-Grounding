@@ -39,14 +39,15 @@ scope, then reproduces each assessment through the
 The report keeps the complete reproduced assessment and its gate and evidence
 ledgers. Blocked assessments have no conclusion. Conflicts stay open for review.
 
-The R1 v3 route runs deterministic checks only. A requested model backend is
-reported as unavailable. The GSN's reasoning review remains required, and
-`safety_claim_verified` stays false. The adapter does not run Revision.
+The R1 v3 route runs deterministic checks by default. The optional
+[model review](ORCHESTRATION.md#model-backed-critic-review) proposes findings
+linked to exact graph statements. Its findings require human review. The GSN's
+reasoning review remains required, and `safety_claim_verified` stays false.
 
 Run the R1 v3 tests from the repository root with `requirements-m4-cpu.lock`.
 
 ```sh
-python3 -m unittest integration.tests.test_r1v3_handoff critic.tests.test_r1v3_assessments
+python3 -m unittest integration.tests.test_r1v3_handoff critic.tests.test_r1v3_assessments critic.tests.test_r1v3_model_review
 ```
 
 ## R1 v2

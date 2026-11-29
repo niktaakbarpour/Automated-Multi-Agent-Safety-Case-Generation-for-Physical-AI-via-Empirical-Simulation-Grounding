@@ -1,4 +1,4 @@
-"""Deterministic Critic route for a lossless R1 v3 Drafter handoff."""
+"""Critic route for a lossless R1 v3 Drafter handoff."""
 
 from collections import Counter, defaultdict
 from copy import deepcopy
@@ -7,12 +7,13 @@ from drafter import r1v3_profile as P
 from drafter.r1v3_generation import validate_accepted_run
 from drafter.validation import ContractError, json_value_issues
 
-from . import contract as K, llm as L, schema
+from . import contract as K, llm as L, r1v3_llm, schema
 from .checks import finding
 from .claims import absolute_safety_phrase
 from .r1v3_assessments import validate_checker_inputs
 
 VERSION = 'r1v3-cpu/0.1.0'
+MODEL_REVIEW_VERSION = 'r1v3/0.2.0'
 REQUIREMENT_REF = 'requirements/r1_initial_table_support_v3/'
 
 
@@ -120,10 +121,10 @@ def _absolute_safety_findings(bundle):
 
 
 def review(request, llm, *, source_root=None, registry=None, trusted_review_hashes=(), task_id=None):
-    """Review validated artifacts and independently reproduced assessments on CPU."""
+    """Validate the artifacts and assessments before rules and optional model review."""
     has_backend = not isinstance(llm, L.NullLLM)
-    model = L.empty_status(llm, 'R1 v3 currently supports deterministic review only.' if has_backend else None)
-    model['prompt_version'] = None
+    version = MODEL_REVIEW_VERSION if has_backend else VERSION
+    model = L.empty_status(llm, prompt_version=r1v3_llm.PROMPT_VERSION if has_backend else None)
     request_id = request.get('request_id')
     request_id = request_id if isinstance(request_id, str) else ''
     try:
@@ -131,7 +132,7 @@ def review(request, llm, *, source_root=None, registry=None, trusted_review_hash
     except UnicodeEncodeError:
         request_id = ''
     report = {
-        'schema_version': K.R1V3_REPORT_SCHEMA_VERSION, 'critic_version': VERSION,
+        'schema_version': K.R1V3_REPORT_SCHEMA_VERSION, 'critic_version': version,
         'request_id': request_id,
         'execution_id': '', 'test_fixture': False, 'input_valid': False,
         'review_status': 'rejected_invalid_input', 'status_detail': None, 'llm': model,
@@ -157,7 +158,13 @@ def review(request, llm, *, source_root=None, registry=None, trusted_review_hash
     bundle = argument['argument_bundle']
     objects, findings, concerns = _review_objects(bundle, assessments)
     findings += _absolute_safety_findings(bundle)
-    criticisms = [{'criticism_id': f'CRIT-{index:03d}', 'critic_version': VERSION, **row}
+    if has_backend:
+        proposals, rejected, model = r1v3_llm.run(llm, request, bundle, objects, assessments, findings)
+        findings.extend(proposals)
+        report['rejected_llm_findings'] = rejected
+    else:
+        model['ok'] = True
+    criticisms = [{'criticism_id': f'CRIT-{index:03d}', 'critic_version': version, **row}
                   for index, row in enumerate(findings, 1)]
     blocked = {row['object_id'] for row in criticisms if row['blocking']}
     verified = {row['object_id']: row['verified_checker_outcome'] or P.INSUFFICIENT for row in objects}
@@ -166,10 +173,9 @@ def review(request, llm, *, source_root=None, registry=None, trusted_review_hash
         and row['draft_outcome'] == row['verified_checker_outcome'] else P.INSUFFICIENT
         for row in objects
     }
-    model['ok'] = not has_backend
     report.update(
-        input_valid=True, review_status='completed_llm_failed' if has_backend else 'completed',
-        status_detail=model['error'], execution_id=bundle['execution_id'], test_fixture=draft['test_fixture'],
+        input_valid=True, review_status='completed' if model['ok'] else 'completed_llm_failed',
+        status_detail=model['error'], llm=model, execution_id=bundle['execution_id'], test_fixture=draft['test_fixture'],
         provenance=provenance_for(request), criticisms=criticisms, checker_admission=assessments,
         object_reviews=objects, drafter_evidence_gaps=deepcopy(draft['evidence_gaps']),
         unresolved_concerns=concerns + ['The GSN reasoning still requires review.'],

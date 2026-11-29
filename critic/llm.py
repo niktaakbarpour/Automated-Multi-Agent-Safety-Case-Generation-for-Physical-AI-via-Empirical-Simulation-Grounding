@@ -465,9 +465,9 @@ def _time_reason(e, rec, scope, node_scope):
     return None
 
 
-def empty_status(llm, error=None):
+def empty_status(llm, error=None, *, prompt_version=PROMPT_VERSION):
     """The llm block of a report before (or instead of) a model call."""
-    return {'backend': llm.backend, 'model': llm.name, 'prompt_version': PROMPT_VERSION,
+    return {'backend': llm.backend, 'model': llm.name, 'prompt_version': prompt_version,
             'called': False, 'ok': False, 'latency_s': None, 'error': error,
             'prompt_sha256': None, 'input_sha256': None, 'request_sha256': None, 'settings': None,
             'raw_response': None, 'raw_response_truncated': False, 'response_sha256': None, 'response': None,
@@ -486,15 +486,25 @@ def run(llm, req, deterministic, records, admission=(), *, rq3_rule_blind=False)
     Nothing in here may break the review: building the prompt, the call, parsing and screening all run
     inside one error boundary, and any failure is reported in status with ok false.
     """
-    status = empty_status(llm)
+    model_visible_findings = [] if rq3_rule_blind else deterministic
+    return run_once(
+        llm, req, prompt_version=PROMPT_VERSION,
+        prepare=lambda: build_messages(req, model_visible_findings, records, admission),
+        parse_reply=extract_json,
+        screen_findings=lambda rows: screen(rows, req, records, model_visible_findings, admission),
+    )
+
+
+def run_once(llm, req, *, prompt_version, prepare, parse_reply, screen_findings):
+    """Use the shared backend and audit trace with a profile's prompt and grounding checks."""
+    status = empty_status(llm, prompt_version=prompt_version)
     if isinstance(llm, NullLLM):
         status['ok'] = True
         return [], [], status
     started = time.monotonic()
     try:
-        model_visible_findings = [] if rq3_rule_blind else deterministic
-        system, user = build_messages(req, model_visible_findings, records, admission)
-        status['prompt_sha256'] = _sha256_text(PROMPT_PATH.read_text(encoding='utf-8'))
+        system, user = prepare()
+        status['prompt_sha256'] = _sha256_text(system)
         status['input_sha256'] = K.digest(llm.messages(system, user))
         status['request_sha256'] = _safe_digest(req)
         settings = copy.deepcopy(llm.settings())
@@ -502,7 +512,9 @@ def run(llm, req, deterministic, records, admission=(), *, rq3_rule_blind=False)
         status['settings'] = settings
         status['called'] = True
         reply, metadata = llm.call(system, user)
-        status['response'] = copy.deepcopy(metadata)
+        metadata = copy.deepcopy(metadata)
+        K.canonical(metadata)
+        status['response'] = metadata
         if not isinstance(reply, str):
             raise ValueError(f'the model returned {type(reply).__name__}, not text')
         status['response_sha256'] = _sha256_text(reply)
@@ -511,13 +523,14 @@ def run(llm, req, deterministic, records, admission=(), *, rq3_rule_blind=False)
         unusable = llm.response_problem(status['response']) if status['response'] is not None else None
         if unusable:
             raise ValueError(unusable)
-        parsed = extract_json(reply)
+        parsed = parse_reply(reply)
         problems = SCHEMA.errors(parsed, REPLY_SCHEMA, limit=3)
         if problems:
             raise ValueError('the reply is not {"findings": [...]}: ' + '; '.join(problems))
-        accepted, rejected = screen(parsed['findings'], req, records, model_visible_findings, admission)
+        accepted, rejected = screen_findings(parsed['findings'])
     except Exception as exc:  # a failed model step is reported, never allowed to break the review
-        status['error'] = f'{type(exc).__name__}: {exc}'
+        detail = str(exc).encode('utf-8', errors='backslashreplace').decode('utf-8')
+        status['error'] = f'{type(exc).__name__}: {detail}'
         return [], [], status
     finally:
         status['latency_s'] = round(time.monotonic() - started, 3)

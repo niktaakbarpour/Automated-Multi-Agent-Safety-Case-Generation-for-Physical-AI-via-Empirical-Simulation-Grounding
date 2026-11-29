@@ -3,8 +3,9 @@
 ``resume-task8a`` consumes the immutable, genuine Task 8A request and accepted
 generation report and runs only the existing deterministic R1 v3 Critic route.
 It does not claim a fresh end-to-end run: retrieval and Checker assessments
-remain unavailable, the Critic has no R1 v3 model route, Revision consumes a
-different contract, and human reasoning review remains required.
+remain unavailable and human reasoning review remains required. Model-backed
+Critic review runs separately through ``python -m critic``. Revision still
+requires a compatible R1 v3 contract.
 
 ``generate-r1v3`` is the explicit fresh model entry point. It requires an
 additional opt-in flag and a caller-provided frozen model configuration. This
