@@ -1,23 +1,36 @@
 {
   "status": "blocked",
-  "required_schema": [
-    "group_id",
+  "required_trajectory_schema": [
     "condition",
-    "frame",
     "elapsed_seconds",
-    "object_z_m",
-    "table_support",
+    "extraction_record_id",
     "floor_contact",
+    "frame",
+    "group_id",
+    "initialization_id",
+    "object_id",
+    "object_z_m",
     "robot_contact",
     "source_artifact",
-    "source_sha256"
+    "source_frame_id",
+    "source_sha256",
+    "table_support"
   ],
-  "label_schema": [
-    "group_id",
-    "condition",
+  "required_label_schema": [
     "approved_outcome",
+    "condition",
+    "group_id",
+    "initialization_id",
+    "object_id",
     "source_artifact",
+    "source_record_id",
     "source_sha256"
   ],
-  "reason": "No authorized source-bound matched perturbation/sham trajectory CSV and approved-label CSV supplied."
+  "required_inputs": [
+    "authorized trajectory CSV",
+    "approved-label CSV",
+    "source-binding extraction manifest",
+    "independently supplied extraction-manifest SHA-256"
+  ],
+  "reason": "No complete authorized, source-bound trajectory and approved-label input set was supplied."
 }

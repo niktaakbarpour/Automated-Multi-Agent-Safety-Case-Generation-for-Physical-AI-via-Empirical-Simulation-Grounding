@@ -1,0 +1,7 @@
+{
+  "status": "blocked",
+  "figure_id": "F12",
+  "evaluated_output_id": "P2-M1c:Q:r1",
+  "public_judgment": "correct_repair=1",
+  "reason": "The source-bound local revision result and frozen RQ4 response bundle are required; no local Qwen statement is rendered."
+}

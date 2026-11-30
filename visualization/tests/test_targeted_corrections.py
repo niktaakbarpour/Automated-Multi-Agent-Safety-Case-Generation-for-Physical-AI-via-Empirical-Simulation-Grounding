@@ -92,6 +92,9 @@ def test_f12_parent_is_verified_and_case_is_planted(repo_root, tmp_path):
     assert data['case'] == 'P2-M1c' and data['synthetic_planted_defect']
     assert data['not_observed_physical_violation']
     assert data['binding_checks']['source_parent_commit_exists']
+    assert data['binding_checks']['frozen_bundle_digest_matches_public_provenance']
+    assert data['binding_checks']['result_proposal_matches_exact_response']
+    assert data['binding_checks']['applied_statement_matches_exact_response_edit']
     assert data['source_parent_protocol_commit'] == 'c524765604f61fbb15a5c9c7bd46d2b76516a5c3'
 
 

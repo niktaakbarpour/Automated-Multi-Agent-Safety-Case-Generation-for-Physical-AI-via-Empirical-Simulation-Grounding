@@ -1,1 +1,1 @@
-group_id,condition,frame,elapsed_seconds,object_z_m,table_support,floor_contact,robot_contact,source_artifact,source_sha256
+group_id,initialization_id,condition,object_id,frame,source_frame_id,elapsed_seconds,object_z_m,table_support,floor_contact,robot_contact,source_artifact,source_sha256,extraction_record_id

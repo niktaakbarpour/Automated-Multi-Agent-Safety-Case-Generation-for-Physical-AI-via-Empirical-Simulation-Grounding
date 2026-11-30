@@ -33,10 +33,25 @@ def test_gsn_rendered_edge_mapping_matches_source(repo_root,tmp_path):
  assert rendered==source
  assert data['node_count']==4 and data['edge_count']==3
 
+def test_generation_refuses_stale_output_dir_after_success_then_blocked_request(repo_root,tmp_path):
+ import json,pytest
+ from visualization.generate_all import main
+ output=tmp_path/'isolated-run'
+ main(['--repo-root',str(repo_root),'--output-dir',str(output),'--figure','F04'])
+ manifest=output/'provenance/figure_manifest.json'
+ before=manifest.read_bytes()
+ assert json.loads(before)['generation_run_figures']==['F04']
+ assert (output/'png/F04_retrieval_outcomes.png').is_file()
+ with pytest.raises(SystemExit,match='refusing to reuse non-empty output directory'):
+  main(['--repo-root',str(repo_root),'--output-dir',str(output),'--figure','F07'])
+ assert manifest.read_bytes()==before
+ assert not (output/'F07_controlled_fall_trajectory.data.json').exists()
+ assert json.loads(manifest.read_text())['figures'][0]['outputs']
+
 def test_revision_comparison_keeps_actual_source_statements(repo_root,tmp_path):
- import json,os
+ import json,os,pytest
  detail=os.environ.get('RQ4_DETAIL_ROOT')
- if not detail: return
+ if not detail: pytest.skip('F12 output verification requires separately authorized local RQ4 detail artifacts')
  assert render('F12',repo_root,tmp_path,detail_root=detail)=='generated'
  data=json.loads((tmp_path/'F12.data.json').read_text())
  assert data['binding_checks']['panel_edges_match_source_graph']
@@ -46,9 +61,9 @@ def test_revision_comparison_keeps_actual_source_statements(repo_root,tmp_path):
 
 
 def test_revision_panel_node_types_follow_bound_source_graphs(repo_root,tmp_path):
- import json,os
+ import json,os,pytest
  detail=os.environ.get('RQ4_DETAIL_ROOT')
- if not detail: return
+ if not detail: pytest.skip('F12 node-type binding requires separately authorized local RQ4 detail artifacts')
  assert render('F12',repo_root,tmp_path,detail_root=detail)=='generated'
  data=json.loads((tmp_path/'F12.data.json').read_text())
  for panel,source in [('original','original'),('critic','original'),('template','template'),('qwen','qwen')]:

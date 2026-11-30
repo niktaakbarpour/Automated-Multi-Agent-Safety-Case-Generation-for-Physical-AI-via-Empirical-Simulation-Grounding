@@ -9,7 +9,12 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import PercentFormatter
 from ..style import COLORS as C
 from ..common import save,sha,source_paths,git_commit
-from ..data_loader import load_csv_rows
+from ..data_loader import (
+    load_csv_rows, load_json, validate_f07_inputs, verify_revision_response_binding, sha256_file,
+    F07_TRAJECTORY_COLUMNS, F07_LABEL_COLUMNS,
+)
+
+RESULTS_SOURCE_COMMIT = "14d10980ddeef236b689370b33b0d53f4a9844f2"
 
 def csvrows(p):
     return load_csv_rows(p)
@@ -62,7 +67,8 @@ def _draw_gsn_node(ax, x, y, w, h, typ, nid, statement, fs=8, highlight=None):
         ax.text(x+w/2,y+h*title_y,title,ha='center',va='center',fontsize=max(6.2,fs*.82),weight='bold',color=C['navy'])
         ax.text(x+w/2,y+h*.36,statement,ha='center',va='center',fontsize=fs,wrap=True,color=C['dark'],linespacing=1.05)
     return patch
-def render(fid,root,out,pres=False,detail_root=None,trajectory_csv=None,labels_csv=None):
+def render(fid,root,out,pres=False,detail_root=None,trajectory_csv=None,labels_csv=None,
+           extraction_manifest=None,extraction_manifest_sha256=None):
     root=Path(root);out=Path(out); src=source_paths(root); files=[]; data={}; status='generated'
     def f(key,name):
         p=root/src[key]/name if key in src and Path(src[key]).suffix=='' else root/src[key] if key in src else root/name
@@ -414,8 +420,18 @@ def render(fid,root,out,pres=False,detail_root=None,trajectory_csv=None,labels_c
             data={'graph':graph,'protected_object_label':object_label,'source_object_id':object_id,'object_label_mapping':object_labels,'selected_rule':('accepted source order graph '+str(obj_index+1)+' of 5' if fid.startswith('F11_OBJ') else 'first object graph in accepted source order; retains all four nodes and all source edges'),'node_count':len(nodes),'edge_count':len(edges),'rendered_edge_mappings':rendered,'contextual_evidence_records':context_records,'graph_eligible_records':eligible,'admitted_checker_assessments':run_data.get('evidence_admission',{}).get('admitted_checker_assessments',0),'explicit_evidence_gaps':gap_count,'abbreviation':'verbatim' if fid=='F11V' else 'Only requirement identifiers/version strings shortened; complete original statements preserved in plotted data','project_extension':'unresolved_claim uses a dashed rounded node, identified as a project-specific open-claim extension; supported_by is a solid arrow and in_context_of a hollow arrowhead.'}
     elif fid=='F12':
         # Optional local detailed artifacts are used only after verifying public source bindings.
+        public_rq4=root/'evaluation/m4_20261127/rq4/finalized_results'
+        outrows=csvrows(public_rq4/'RQ4_PER_OUTPUT.csv')
+        pubprov_path=public_rq4/'RQ4_PROVENANCE_PUBLIC.json'
+        public_checksums=public_rq4/'ARTIFACT_SHA256SUMS.txt'
+        files.extend([public_rq4/'RQ4_PER_OUTPUT.csv',pubprov_path,public_checksums])
+        pubprov=load_json(pubprov_path)
+        judged_rows=[r for r in outrows if r['output_id']=='P2-M1c:Q:r1']
+        if len(judged_rows)!=1 or judged_rows[0].get('correct_repair')!='1':
+            raise ValueError('F12 selected Qwen output lacks one finalized correct-repair judgment')
+        judged=judged_rows[0]
         if detail_root is None:
-            status='blocked';fig=None;data={'status':'blocked','reason':'Pass --rq4-detail-root with the local RQ4 experiment artifact checkout to render the bound actual statements.'}
+            status='blocked';fig=None;data={'status':'blocked','figure_id':'F12','evaluated_output_id':'P2-M1c:Q:r1','public_judgment':'correct_repair=1','reason':'The source-bound local revision result and frozen RQ4 response bundle are required; no local Qwen statement is rendered.'}
         else:
             detail_root=Path(detail_root); exp=detail_root/'evaluation/m4_20261127/rq4/experiment'
             reqp=exp/'cases/P2-M1c.revision_request.json'; critp=exp/'cases/P2-M1c.critic_report.json'; tempp=exp/'results/template/P2-M1c.revision_result.json'; qp=exp/'results/qwen/P2-M1c_Q_r1.revision_result.json'
@@ -429,11 +445,29 @@ def render(fid,root,out,pres=False,detail_root=None,trajectory_csv=None,labels_c
             rsha=qwen.get('revision_request_sha256') or qwen.get('result',{}).get('revision_request_sha256')
             trsha=template.get('result',{}).get('revision_request_sha256')
             if not rsha or rsha!=trsha: raise ValueError('Qwen/template revision-request binding mismatch')
-            # The selected output is the first frozen repetition; public human row must mark it correct.
-            outrows=csvrows(root/'evaluation/m4_20261127/rq4/finalized_results/RQ4_PER_OUTPUT.csv');pubprov=root/'evaluation/m4_20261127/rq4/finalized_results/RQ4_PROVENANCE_PUBLIC.json';files.extend([root/'evaluation/m4_20261127/rq4/finalized_results/RQ4_PER_OUTPUT.csv',pubprov]);protocol_parent=json.loads(pubprov.read_text())['protocol_run_commit']
+            # Bind this exact saved result to the externally digest-pinned frozen response bundle.
+            response_sha=pubprov.get('private_source_hashes',{}).get('stage1_responses_sha256')
+            if not response_sha:raise ValueError('F12 public provenance does not declare the authoritative stage-1 response digest')
+            run_root=exp
+            response_candidates=[p for p in run_root.glob('real_run_*/RQ4_STAGE1_RESPONSES.jsonl') if sha256_file(p)==response_sha]
+            if len(response_candidates)!=1:raise ValueError(f'F12 expected one response bundle matching the published digest; found {len(response_candidates)}')
+            response_bundle=response_candidates[0]
+            archive_checksums=response_bundle.parent/'ARTIFACT_SHA256SUMS.txt'
+            integrity_candidates=list(response_bundle.parent.glob('human_finalization_*/EXPERIMENT_INTEGRITY.json'))
+            if len(integrity_candidates)!=1:raise ValueError('F12 expected one archived experiment integrity record')
+            integrity=load_json(integrity_candidates[0])
+            if integrity.get('all_original_artifact_hashes_verified') is not True:raise ValueError('F12 archived experiment integrity record does not verify the original artifact list')
+            if integrity.get('stage1',{}).get('sha256')!=response_sha:raise ValueError('F12 archived integrity record does not match the published response digest')
+            batch_path=public_exp/'batch_stage1/requests.jsonl'
+            batch_requests=[json.loads(line) for line in batch_path.read_text().splitlines() if line.strip()]
+            bound_requests=[r for r in batch_requests if r.get('run_id')=='P2-M1c:Q:r1']
+            if len(bound_requests)!=1:raise ValueError('F12 frozen stage-1 request batch does not contain one selected output request')
+            bound_request=bound_requests[0]
+            if bound_request.get('revision_request_sha256')!=rsha:raise ValueError('F12 saved result does not bind to the frozen stage-1 revision request')
+            response_binding=verify_revision_response_binding(response_bundle,response_sha,qp,archive_checksums,'P2-M1c:Q:r1',rsha,judged)
+            files.extend([response_bundle,archive_checksums,integrity_candidates[0],qp,batch_path])
+            protocol_parent=pubprov['protocol_run_commit']
             subprocess.run(['git','-C',str(root),'cat-file','-e',f'{protocol_parent}^{{commit}}'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
-            judged=[r for r in outrows if r['output_id']=='P2-M1c:Q:r1']
-            if not judged or judged[0]['correct_repair']!='1':raise ValueError('selected Qwen output does not match finalized human judgment')
             def graph_for(bundle,obj):
                 """Select the actual object graph, never the first U1 by traversal order."""
                 candidates=bundle.get('result',bundle).get('revised_argument_bundle',{}).get('graphs',[])
@@ -482,8 +516,8 @@ def render(fid,root,out,pres=False,detail_root=None,trajectory_csv=None,labels_c
                 fc=C['pale_orange'] if kind in ('original','template') else C['lightblue'] if kind=='critic' else C['pale_green']; ec=C['orange'] if kind in ('original','template') else C['blue'] if kind=='critic' else C['teal']
                 ax.text(.055,.085,footer,ha='left',va='bottom',fontsize=6.7 if not pres else 8.6,color=ec,weight='bold',bbox={'fc':fc,'ec':'none','pad':1.6})
             fig.subplots_adjust(left=.025,right=.99,top=.90,bottom=.06)
-            data={'case':'P2-M1c','object':'vial_b','node':'U1','source_parent_protocol_commit':protocol_parent,'source_subgraph_nodes':['G1','S1','U1'],'source_subgraph_edges':[{'source':'G1','target':'S1','type':'supported_by'},{'source':'S1','target':'U1','type':'supported_by'}],'source_node_statements':{label:{n['id']:{'type':n.get('type'),'statement':n.get('statement'),'validation_status':n.get('validation_status')} for n in graph['nodes']} for label,graph in graphs.items()},'panel_node_types':{kind:node_meta(graphs['original' if kind=='critic' else kind],'U1').get('type','unresolved_claim') for kind in ('original','critic','template','qwen')},'original_statement':original,'critic_finding':criticism,'template_statement':templ,'qwen_statement':model,'selection':'lowest repetition index among finalized Qwen correct outputs','public_judgment':judged[0],'binding_checks':{'request_sha256':rsha,'local_request_critic_template_match_public_main':True,'qwen_request_binding':True,'source_parent_commit_exists':True,'original_graph_object_binding':'U1 and G1 statements contain vial_b','panel_edges_match_source_graph':True},'synthetic_planted_defect':True,'not_observed_physical_violation':True}
-            files.extend([reqp,critp,tempp,qp])
+            data={'case':'P2-M1c','object':'vial_b','node':'U1','evaluated_output_id':'P2-M1c:Q:r1','source_parent_protocol_commit':protocol_parent,'source_subgraph_nodes':['G1','S1','U1'],'source_subgraph_edges':[{'source':'G1','target':'S1','type':'supported_by'},{'source':'S1','target':'U1','type':'supported_by'}],'source_node_statements':{label:{n['id']:{'type':n.get('type'),'statement':n.get('statement'),'validation_status':n.get('validation_status')} for n in graph['nodes']} for label,graph in graphs.items()},'panel_node_types':{kind:node_meta(graphs['original' if kind=='critic' else kind],'U1').get('type','unresolved_claim') for kind in ('original','critic','template','qwen')},'original_statement':original,'critic_finding':criticism,'template_statement':templ,'qwen_statement':model,'selection':'first repeated Qwen output whose exact response and applied revision result match the frozen response bundle and whose public output ID has a finalized correct-repair judgment','public_judgment':judged,'response_result_binding':response_binding,'binding_checks':{'request_sha256':rsha,'local_request_critic_template_match_public_main':True,'frozen_bundle_digest_matches_public_provenance':True,'archived_response_attempt_and_reply_digest_verified':True,'result_file_checksum_matches_archived_manifest':True,'result_proposal_matches_exact_response':True,'applied_statement_matches_exact_response_edit':True,'output_id_matches_finalized_human_row':True,'source_parent_commit_exists':True,'original_graph_object_binding':'U1 and G1 statements contain vial_b','panel_edges_match_source_graph':True},'synthetic_planted_defect':True,'not_observed_physical_violation':True}
+            files.extend([reqp,critp,tempp])
     elif fid=='F13':
         report_path=root/'evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/RQ1_FINAL_RESULTS.md';manifest_path=root/'evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/PUBLICATION_MANIFEST.json';retrieval_path=root/'evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/THREE_CASE_ACTUAL_RETRIEVALS.csv';files.extend([report_path,manifest_path,retrieval_path,root/'evaluation/r1_v4/rag_evidence_database/retrieval_remediation/REQUESTED_OBLIGATIONS_V2_DEVELOPMENT_RESULTS.md']);pm=json.loads(manifest_path.read_text());tr=csvrows(retrieval_path);pd=pm['planner_development'];omission_cases=pd['baseline_expected_family_omissions'];plans=pd['queries'];recovered=len(tr);assert pd['planner_v2_expected_family_omissions']==0;assert all('recorded_time' in r['available_families'] and 'raw.robot0_joint_pos' in r['available_families'] and r['corrected_assessment']=='correct_and_verified_complete' for r in tr);fig,axs=plt.subplots(2,1,figsize=(7.3,3.45),gridspec_kw={'hspace':.18});
         stages=['Original request','Required evidence','Planned obligations','Retrieved measurements','Completeness']
@@ -498,40 +532,26 @@ def render(fid,root,out,pres=False,detail_root=None,trajectory_csv=None,labels_c
         fig.text(.035,.015,f'{omission_cases} historical omissions · {plans}/{plans} refined plans retained both families · {recovered}/{recovered} temporal requests recovered. This does not imply all actual retrievals were complete.',fontsize=6.7)
         data={'omission_cases':omission_cases,'plans_retained':plans,'recovered_temporal_requests':recovered}
     elif fid=='F07':
-        schema=['group_id','condition','frame','elapsed_seconds','object_z_m','table_support','floor_contact','robot_contact','source_artifact','source_sha256']
-        if trajectory_csv is None or labels_csv is None:
-            status='blocked';fig=None;data={'status':'blocked','required_schema':schema,'label_schema':['group_id','condition','approved_outcome','source_artifact','source_sha256'],'reason':'No authorized source-bound matched perturbation/sham trajectory CSV and approved-label CSV supplied.'}
+        required_inputs = (trajectory_csv, labels_csv, extraction_manifest, extraction_manifest_sha256)
+        if any(value is None for value in required_inputs):
+            status='blocked';fig=None;data={'status':'blocked','required_trajectory_schema':sorted(F07_TRAJECTORY_COLUMNS),'required_label_schema':sorted(F07_LABEL_COLUMNS),'required_inputs':['authorized trajectory CSV','approved-label CSV','source-binding extraction manifest','independently supplied extraction-manifest SHA-256'],'reason':'No complete authorized, source-bound trajectory and approved-label input set was supplied.'}
         else:
-            traj=csvrows(trajectory_csv); labels=csvrows(labels_csv); files.extend([Path(trajectory_csv),Path(labels_csv)])
-            missing=set(schema)-set(traj[0] if traj else []); lm={'group_id','condition','approved_outcome','source_artifact','source_sha256'}-set(labels[0] if labels else [])
-            if missing or lm: raise ValueError(f'F07 schema missing trajectory={sorted(missing)} labels={sorted(lm)}')
-            from collections import defaultdict
-            groups=defaultdict(list)
-            for r in traj: groups[r['group_id']].append(r)
-            approved={(r['group_id'],r['condition']):r['approved_outcome'] for r in labels}
-            chosen=None
-            for gid in sorted(groups):
-                rows=groups[gid];conds={r['condition'] for r in rows}
-                if not {'perturbation','sham'}<=conds:continue
-                if not all((gid,c) in approved for c in ('perturbation','sham')):continue
-                # Verify each referenced raw source file against its supplied digest.
-                valid=True
-                for r in rows:
-                    src=Path(r['source_artifact']);src=src if src.is_absolute() else root/src
-                    if not src.exists() or sha(src)!=r['source_sha256']:valid=False;break
-                if valid:chosen=(gid,rows);break
-            if chosen is None:raise ValueError('F07 found no checksum-verified matched pair with approved outcomes')
-            gid,rows=chosen;fig,axs=plt.subplots(3,1,figsize=(7.2,5.5),sharex=True,gridspec_kw={'height_ratios':[2,1,1]});colors={'perturbation':C['orange'],'sham':C['blue']};data_rows=[]
+            validated=validate_f07_inputs(root,trajectory_csv,labels_csv,extraction_manifest,extraction_manifest_sha256)
+            rows=validated['trajectory_rows']; approved=validated['labels_by_key']; groups=validated['groups'];files.extend(validated['verified_artifacts'])
+            gid=next(iter(sorted(groups)))
+            rows=[r for r in rows if r['group_id']==gid]
+            object_id=groups[gid]['object_id']
+            fig,axs=plt.subplots(3,1,figsize=(7.2,5.5),sharex=True,gridspec_kw={'height_ratios':[2,1,1]});colors={'perturbation':C['orange'],'sham':C['blue']};data_rows=[]
             for cond in ('perturbation','sham'):
-                cr=sorted([r for r in rows if r['condition']==cond],key=lambda r:int(r['frame']));x=[float(r['elapsed_seconds']) for r in cr];z=[float(r['object_z_m']) if r['object_z_m'] else np.nan for r in cr]
-                axs[0].plot(x,z,color=colors[cond],lw=1,marker='.',ms=2,label=f'{cond} · {approved[(gid,cond)]}')
+                cr=[r for r in rows if r['condition']==cond];x=[float(r['elapsed_seconds']) for r in cr];z=[float(r['object_z_m']) for r in cr]
+                axs[0].plot(x,z,color=colors[cond],lw=1,marker='.',ms=2,label=f'{cond} · {approved[(gid,cond,object_id)]}')
                 for ax,field,label in [(axs[1],'table_support','Table support'),(axs[1],'floor_contact','Floor contact'),(axs[2],'robot_contact','Robot contact')]:
                     vals=[({'true':1.0,'yes':1.0,'1':1.0,'false':0.0,'no':0.0,'0':0.0}.get(r[field].strip().lower(),np.nan)) for r in cr];offset=0 if label!='Floor contact' else 2
                     ax.step(x,np.array(vals)+offset,where='post',color=colors[cond],lw=.8,alpha=.9)
                 data_rows.extend(cr)
             axs[0].set_ylabel('Vertical position (m)');axs[0].legend(frameon=False,ncol=2,fontsize=6);axs[1].set_yticks([0,1,2,3],['No','Yes','No','Yes']);axs[1].set_ylabel('Support / floor');axs[2].set_yticks([0,1],['No','Yes']);axs[2].set_ylabel('Robot contact');axs[2].set_xlabel('Elapsed physical time (s)');
             for a in axs:a.grid(axis='x',color='#E8EAED',lw=.5)
-            data={'status':'generated','selected_group':gid,'selection_rule':'first lexicographically sorted matched group with approved labels and valid source checksums','trajectory_rows':[{k:v for k,v in r.items() if k not in ('source_artifact','source_sha256')} for r in data_rows],'approved_outcomes':{c:approved[(gid,c)] for c in ('perturbation','sham')}}
+            data={'status':'generated','selected_group':gid,'initialization_id':groups[gid]['initialization_id'],'object_id':object_id,'selection_rule':'first lexicographically sorted fully source-verified matched initialization with approved outcomes','trajectory_rows':[{k:v for k,v in r.items() if k not in ('source_artifact','source_sha256')} for r in data_rows],'approved_outcomes':{c:approved[(gid,c,object_id)] for c in ('perturbation','sham')},'verified_source_artifact_count':len(validated['verified_artifacts']),'extraction_manifest_sha256':validated['extraction_manifest_sha256'],'measurement_binding':'each plotted value equals the checksum-verified source-observation row and the independently digest-pinned approved extraction manifest'}
     else: raise ValueError(fid)
     if fig is not None:save(fig,fid,out,pres)
     # Source-bound machine-readable values and hashes. No private/raw recordings copied.
@@ -540,6 +560,6 @@ def render(fid,root,out,pres=False,detail_root=None,trajectory_csv=None,labels_c
     for p in files:
         if p and p.exists(): actual.append({'path':str(p.relative_to(root)) if p.is_relative_to(root) else p.name,'sha256':sha(p)})
     package=Path(__file__).parents[1];codefiles=sorted([*Path(__file__).parent.glob('*.py'),package/'style.py',package/'common.py',package/'data_loader.py',package/'generate_all.py'])
-    manifest={'figure_id':fid,'source_commit':git_commit(root),'source_artifacts':actual,'visualization_code':[{'path':p.relative_to(package).as_posix(),'sha256':sha(p)} for p in codefiles],'plotted_values':data,'extraction':'deterministic extraction from published source tables and saved result reports; detailed transformation is stated in the figure data','transformations':'direct count/rate plotting; percentages derived only from stated numerators and denominators; no fabricated uncertainty or significance','generation_configuration':{'formats':['pdf','svg','png'],'png_dpi':600,'presentation_variant':bool(pres),'palette':C,'font_family':'DejaVu Sans','deterministic_layout':True},'limitations':data.get('limitation',data.get('reason','see scientific caption')),'generation_status':status}
+    manifest={'figure_id':fid,'source_commit':RESULTS_SOURCE_COMMIT,'generation_commit':git_commit(root),'source_artifacts':actual,'visualization_code':[{'path':p.relative_to(package).as_posix(),'sha256':sha(p)} for p in codefiles],'plotted_values':data,'extraction':'deterministic extraction from published source tables and saved result reports; detailed transformation is stated in the figure data','transformations':'direct count/rate plotting; percentages derived only from stated numerators and denominators; no fabricated uncertainty or significance','generation_configuration':{'formats':['pdf','svg','png'],'png_dpi':600,'presentation_variant':bool(pres),'palette':C,'font_family':'DejaVu Sans','deterministic_layout':True},'limitations':data.get('limitation',data.get('reason','see scientific caption')),'generation_status':status}
     (out/f'{fid}.provenance.json').write_text(json.dumps(manifest,indent=2,default=str)+'\n')
     return status

@@ -138,12 +138,42 @@
     ],
     "schema_version": "1.0.0"
   },
-  "selected_rule": "first object graph in accepted source order",
+  "protected_object_label": "Cream cheese",
+  "source_object_id": "cream_cheese_1",
+  "object_label_mapping": {
+    "cream_cheese_1": "Cream cheese",
+    "ketchup_1": "Ketchup",
+    "orange_juice_1": "Orange juice",
+    "milk_1": "Milk",
+    "butter_1": "Butter"
+  },
+  "selected_rule": "first object graph in accepted source order; retains all four nodes and all source edges",
   "node_count": 4,
   "edge_count": 3,
+  "rendered_edge_mappings": [
+    {
+      "source": "cream_cheese_1:G1",
+      "target": "cream_cheese_1:S1",
+      "type": "supported_by",
+      "arrowhead_style": "solid"
+    },
+    {
+      "source": "cream_cheese_1:S1",
+      "target": "cream_cheese_1:U1",
+      "type": "supported_by",
+      "arrowhead_style": "solid"
+    },
+    {
+      "source": "cream_cheese_1:G1",
+      "target": "cream_cheese_1:C1",
+      "type": "in_context_of",
+      "arrowhead_style": "hollow"
+    }
+  ],
   "contextual_evidence_records": 135,
   "graph_eligible_records": 0,
   "admitted_checker_assessments": 0,
   "explicit_evidence_gaps": 15,
-  "abbreviation": "verbatim"
+  "abbreviation": "verbatim",
+  "project_extension": "unresolved_claim uses a dashed rounded node, identified as a project-specific open-claim extension; supported_by is a solid arrow and in_context_of a hollow arrowhead."
 }
