@@ -95,6 +95,19 @@ SAFETY_REPO_ROOT="$PWD" python -m pytest visualization/tests -q
 
 Use `--figure F05` to generate one figure in a new or empty output directory. The public CPU workflow runs the saved-result validators, tests, and complete public regeneration. Without authorized inputs, it verifies F07 and F12 remain explicitly blocked and reports the F12 local-source integration test as skipped. F07 requires source-bound trajectory and approved-label CSVs plus `--source-manifest` and independently supplied `--source-manifest-sha256`; recordings and labels are not distributed. F12 requires the separately authorized local RQ4 detail directory via `--rq4-detail-root`; confidential review submissions and reviewer identifiers are not included. Provenance distinguishes the frozen result-source commit from the visualization generation commit and includes source/code hashes.
 
+### Independent Overleaf subfigures
+
+`visualization.generate_subfigures` exports 19 independent panels and 11 intact caption-free figures as vector PDF, editable SVG, and 600-DPI PNG. This entry point does not replace or alter `visualization.generate_all`, which continues to generate the original combined figures. The inventory at `visualization/configurations/subfigures.json` maps each panel to its parent figure, output filename, scientific sources, and restricted-input requirements.
+
+The public run needs no restricted inputs and writes only to a new or empty directory:
+
+```sh
+SUBFIGURE_OUT="$(mktemp -d)"
+python -m visualization.generate_subfigures --repo-root . --output-dir "$SUBFIGURE_OUT"
+```
+
+With separately authorized local RQ4 detail artifacts, add `--rq4-detail-root /path/to/authorized/rq4/detail` to produce the four source-bound F12 panels. The renderer verifies the frozen response bundle, exact evaluated output, archived revision result, and finalized judgment; an invalid or missing binding blocks F12 without image files. F07 remains blocked and has no exported image until authorized trajectory measurements, approved labels, source-binding manifest, and independently supplied manifest SHA-256 are available. No private inputs are stored in the repository. Keep authorized-input outputs private.
+
 ## Tests and hardware
 
 Run maintained CPU tests with:
