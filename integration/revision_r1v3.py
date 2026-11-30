@@ -158,7 +158,7 @@ def prepare_approvals(case, first_report, *, root=ROOT, require_model_review=Fal
     ]
 
 
-def make_method(name, model_config=None, authorized=False, seed=None):
+def make_method(name, model_config=None, authorized=False, seed=None, prompt_version=None):
     """Apply the optional predefined repetition seed and record it in the run."""
     from drafter.revision import r1v3 as RV
     if name == 'template':
@@ -175,7 +175,7 @@ def make_method(name, model_config=None, authorized=False, seed=None):
         config = load_local_model_config(model_config)
         if seed is not None:
             config = replace(config, seed=seed)
-        return RV.ModelMethod(config)
+        return RV.ModelMethod(config, prompt_version=prompt_version)
     raise RunError('unknown_method:' + str(name))
 
 
@@ -258,7 +258,8 @@ def _file_sha256(value):
 
 
 def run(case, method_name, out_dir, *, root=ROOT, model_config=None, authorized=False, approvals_path=None,
-        approvals=None, seed=None, method=None, first_critic_report=None, require_model_review=False):
+        approvals=None, seed=None, method=None, first_critic_report=None, require_model_review=False,
+        prompt_version=None):
     """Run every stage and write a new (or byte-identical) output directory. `method` is for tests only."""
     from integration.orchestrator import _source_snapshot
     started = time.monotonic()
@@ -267,7 +268,7 @@ def run(case, method_name, out_dir, *, root=ROOT, model_config=None, authorized=
         raise RunError('output_dir_must_be_outside_the_repository')
     if approvals is None:
         approvals = _load(approvals_path) if approvals_path else []
-    method = method or make_method(method_name, model_config, authorized, seed)
+    method = method or make_method(method_name, model_config, authorized, seed, prompt_version)
     if require_model_review:
         if not isinstance(first_critic_report, dict):
             raise RunError('completed_model_critic_review_required')
@@ -443,6 +444,148 @@ def confirmed_second_critic_followup(run_dir, second_report, *, require_model_re
     return RV.followup(revision_request, result, second_request, second_report)
 
 
+
+PROMPT_CHOICES = {'frozen-v1': 'revision-r1v3-prompt/0.1.0', 'remediation-v2': 'revision-r1v3-prompt/0.2.0-remediation-dev'}
+CRITIC_DEFAULTS = {'model': 'Qwen/Qwen3-32B', 'temperature': 0.6, 'max_tokens': 8192}
+
+
+def new_critic_llm(base_url, model=CRITIC_DEFAULTS['model'], temperature=CRITIC_DEFAULTS['temperature'],
+                   max_tokens=CRITIC_DEFAULTS['max_tokens']):
+    """The R1 v3 Critic client with the Task 8B settings (the same as `python -m critic ... --backend openai
+    --temperature 0.6 --max-tokens 8192 --json-mode --disable-thinking`)."""
+    from critic import llm as L
+    return L.OpenAICompatibleLLM(base_url=base_url, model=model, temperature=temperature, max_tokens=max_tokens,
+                                 extra_body={'response_format': {'type': 'json_object'},
+                                             'chat_template_kwargs': {'enable_thinking': False}})
+
+
+def critic_llm_from_settings(settings):
+    """A Critic client that reproduces a saved report's recorded settings exactly, so the second Critic runs with the
+    same configuration as the first. Raises if the reconstruction differs."""
+    from critic import llm as L
+    extra = {k: v for k, v in (settings.get('extra_body') or {}).items()}
+    aliases = [m for m in settings.get('accepted_models') or [] if m != settings.get('model')]
+    llm = L.OpenAICompatibleLLM(base_url=settings['base_url'], model=settings['model'],
+                                temperature=settings['temperature'], max_tokens=settings['max_tokens'],
+                                timeout=settings.get('timeout_s', 600), extra_body=extra, accepted_models=aliases)
+    if llm.settings() != settings:
+        raise RunError('second_critic_settings_cannot_reproduce_first_report')
+    return llm
+
+
+def _new_json(path, value):
+    from integration.orchestrator import _atomic_new_or_identical
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return _atomic_new_or_identical(path, canonical(value) + b'\n')
+
+
+def run_chain(case, run_root, *, prompt, seeds, model_config=None, authorized=False, base_url=None,
+              first_critic_report=None, approvals=None, expected_revision_request_sha256=None, root=ROOT,
+              require_model_review=True, critic_llm=None, revision_method=None, protected_paths=()):
+    """The complete Task 8B chain from one entry point.
+
+    1. First Critic: reuse a saved report (--first-critic-report) or run the model-backed Critic now and save it with
+       a blank approval form. If findings need a human decision and no approvals are given, stop there.
+    2. For each seed: one Revision call with the chosen prompt, then `verify`.
+    3. Only for an accepted revision: one model-backed second Critic with the first report's exact settings, then the
+       follow-up comparison. No retries; every output directory must be new.
+    critic_llm and revision_method are test hooks (scripted replies); the command line never sets them.
+    """
+    from drafter.revision import r1v3 as RV
+    root, run_root = Path(root).resolve(), Path(run_root).resolve()
+    if run_root.is_relative_to(root):
+        raise RunError('output_dir_must_be_outside_the_repository')
+    for protected in protected_paths:  # saved inputs (e.g. the original run) stay read-only
+        protected = Path(protected).resolve()
+        if run_root.is_relative_to(protected) or protected.is_relative_to(run_root):
+            raise RunError('output_dir_overlaps_saved_inputs:' + str(protected))
+    if prompt not in PROMPT_CHOICES:
+        raise RunError('unknown_prompt_choice:' + str(prompt))
+    prompt_version = PROMPT_CHOICES[prompt]
+    if revision_method is None and not authorized:
+        raise RunError('model_execution_not_authorized: pass --authorize-model-execution')
+    case_dir, first_dir = run_root / case, run_root / case / 'first'
+    request, report, argument = load_inputs(root)
+    objects = request['requirement_configuration']['protected_objects']
+    summary = {'schema_version': 'm4-revision-r1v3-chain/0.1.0', 'case': case, 'prompt_choice': prompt,
+               'prompt_version': prompt_version, 'prompt_sha256': hashlib.sha256(
+                   RV.prompt_text(prompt_version).encode('utf-8')).hexdigest(),
+               'seeds': list(seeds), 'first_critic': None, 'runs': [], 'safety_claim_verified': False}
+    if first_critic_report is None:
+        if critic_llm is None and not base_url:
+            raise RunError('base_url_required_to_run_the_first_critic')
+        first_request = first_critic_request(case, request, report, argument, root)
+        first_critic_report = critic(first_request, objects, critic_llm or new_critic_llm(base_url))
+        _new_json(first_dir / 'CRITIC_REQUEST_1.json', first_request)
+        _new_json(first_dir / 'CRITIC_REPORT_1.json', first_critic_report)
+        summary['first_critic'] = {'source': 'run_now', 'report': str(first_dir / 'CRITIC_REPORT_1.json')}
+    else:
+        validate_saved_critic_report(first_critic_request(case, request, report, argument, root),
+                                     first_critic_report, objects)
+        summary['first_critic'] = {'source': 'saved_report'}
+    summary['first_critic']['report_sha256'] = digest(first_critic_report)
+    blank = prepare_approvals(case, first_critic_report, root=root, require_model_review=require_model_review)
+    if blank and approvals is None:
+        _new_json(first_dir / 'APPROVALS.blank.json', blank)
+        summary['status'] = 'awaiting_human_decision'
+        summary['approval_form'] = str(first_dir / 'APPROVALS.blank.json')
+        return summary
+    approvals = approvals or []
+    # Check the exact Revision request before any model call, so a binding mismatch never spends a request.
+    planned = RV.build_request(first_critic_request(case, request, report, argument, root), first_critic_report,
+                               revision_id=case + '-revision-1', approvals=approvals)
+    summary['revision_request_sha256'] = digest(planned)
+    if expected_revision_request_sha256 and digest(planned) != expected_revision_request_sha256:
+        raise RunError('revision_request_differs_from_the_expected_saved_request')
+    tag = {'frozen-v1': 'qwen-v1', 'remediation-v2': 'qwen-v2'}[prompt]
+    for seed in seeds:
+        out = case_dir / f'{tag}-seed{seed}'
+        if out.exists():
+            raise RunError('output_directory_exists:' + str(out))
+        method = revision_method(seed, prompt_version) if revision_method else make_method(
+            'model', model_config, authorized, seed, prompt_version)
+        manifest = run(case, 'model', out, root=root, approvals=approvals, method=method,
+                       first_critic_report=first_critic_report, require_model_review=require_model_review)
+        revision_request = _load(out / 'REVISION_REQUEST.json')
+        if digest(revision_request) != summary['revision_request_sha256']:
+            raise RunError('revision_request_differs_from_the_planned_request:' + str(out))
+        issues = verify(out, root=root)
+        if issues:
+            raise RunError('verify_failed:' + str(out) + ': ' + ', '.join(issues))
+        row = {'seed': seed, 'out_dir': str(out), 'revision': manifest['stages']['revision'],
+               'model_inference': manifest['model_inference'], 'revision_request_sha256': digest(revision_request),
+               'second_critic': 'not_applicable', 'followup': None}
+        if (out / 'CRITIC_REQUEST_2.json').exists():
+            second_request = _load(out / 'CRITIC_REQUEST_2.json')
+            if critic_llm is not None:
+                llm2 = critic_llm
+            else:
+                llm2 = critic_llm_from_settings(_completed_model_settings(first_critic_report))
+            second = critic(second_request, objects, llm2)
+            _new_json(out / 'model-second' / 'CRITIC_REPORT_2_MODEL.json', second)
+            followup = attach_second_critic_report(out, second, out / 'model-second' / 'FOLLOWUP_MODEL.json', root=root,
+                                                   require_model_review=require_model_review)
+            row.update(second_critic=second['review_status'],
+                       followup={'all_answered_findings_resolved': followup['all_answered_findings_resolved'],
+                                 'new_problem_flagged_by_second_critic': followup['new_problem_flagged_by_second_critic'],
+                                 'scope_and_evidence_preserved': followup['scope_and_evidence_preserved']})
+        summary['runs'].append(row)
+    summary['status'] = 'completed'
+    _new_json(case_dir / f'CHAIN_SUMMARY_{tag}.json', summary)
+    return summary
+
+
+def _input_run_roots(*files):
+    """The run directory each saved input belongs to (<run root>/<case>/first/<file> -> <run root>)."""
+    roots = []
+    for f in files:
+        if f:
+            f = Path(f).resolve()
+            roots.append(f.parents[2] if f.parent.name == 'first' and len(f.parents) > 2 else f.parent)
+    return roots
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='python -m integration.revision_r1v3', description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest='command', required=True)
@@ -465,6 +608,20 @@ def main(argv=None):
     r.add_argument('--first-critic-report', help='reuse the exact Critic report used for the approval decisions')
     r.add_argument('--authorize-model-execution', action='store_true')
     r.add_argument('--seed', type=int, help='override the model configuration seed (recorded in the manifest)')
+    r.add_argument('--revision-prompt', choices=sorted(PROMPT_CHOICES), default='frozen-v1',
+                   help='Revision prompt version (frozen-v1 reproduces the original run)')
+    chain = sub.add_parser('run-chain', help='first Critic, approvals, Revision per seed, second Critic and follow-up')
+    chain.add_argument('--case', choices=('genuine', 'planted'), required=True)
+    chain.add_argument('--run-root', required=True, help='new or existing folder outside the repository')
+    chain.add_argument('--revision-prompt', choices=sorted(PROMPT_CHOICES), required=True)
+    chain.add_argument('--seeds', type=int, nargs='+', required=True)
+    chain.add_argument('--model-config', required=True, help='Revision model configuration')
+    chain.add_argument('--base-url', help='Critic endpoint; needed only to run the first Critic now')
+    chain.add_argument('--first-critic-report', help='reuse this saved first Critic report')
+    chain.add_argument('--approvals', help='recorded decisions bound to the first Critic report')
+    chain.add_argument('--expected-revision-request-sha256',
+                       help='stop unless each Revision request equals this saved request digest')
+    chain.add_argument('--authorize-model-execution', action='store_true')
     v = sub.add_parser('verify')
     v.add_argument('--out-dir', required=True)
     v.add_argument('--allow-other-source', action='store_true',
@@ -510,10 +667,21 @@ def main(argv=None):
         manifest = run(args.case, args.method, args.out_dir, model_config=args.model_config,
                        authorized=args.authorize_model_execution, approvals_path=args.approvals, seed=args.seed,
                        first_critic_report=_load(args.first_critic_report) if args.first_critic_report else None,
-                       require_model_review=args.require_model_review)
+                       require_model_review=args.require_model_review,
+                       prompt_version=PROMPT_CHOICES[args.revision_prompt])
         print(json.dumps({'case': manifest['case'], 'method': manifest['method'], 'stages': manifest['stages'],
                           'model_inference': manifest['model_inference'], 'out_dir': args.out_dir}, indent=2))
         return 0
+    if args.command == 'run-chain':
+        summary = run_chain(args.case, args.run_root, prompt=args.revision_prompt, seeds=args.seeds,
+                            model_config=args.model_config, authorized=args.authorize_model_execution,
+                            base_url=args.base_url,
+                            first_critic_report=_load(args.first_critic_report) if args.first_critic_report else None,
+                            approvals=_load(args.approvals) if args.approvals else None,
+                            expected_revision_request_sha256=args.expected_revision_request_sha256,
+                            protected_paths=_input_run_roots(args.first_critic_report, args.approvals))
+        print(json.dumps(summary, indent=2))
+        return 3 if summary['status'] == 'awaiting_human_decision' else 0
     if args.command == 'followup':
         attach_second_critic_report(args.run_dir, _load(args.second_critic_report), args.out,
                                     require_model_review=args.require_model_review)
