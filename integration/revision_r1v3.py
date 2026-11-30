@@ -410,7 +410,6 @@ def verify(out_dir, *, root=ROOT, allow_other_source=False):
 
 def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT, require_model_review=False):
     """Build a follow-up from a verified revision and its separately run second Critic."""
-    from drafter.revision import r1v3 as RV
     from integration.orchestrator import _atomic_new_or_identical
 
     run_dir = Path(run_dir)
@@ -420,6 +419,16 @@ def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT, 
     issues = verify(run_dir, root=root)
     if issues:
         raise RunError('revision_run_verification_failed: ' + ', '.join(issues))
+    followup = confirmed_second_critic_followup(run_dir, second_report, require_model_review=require_model_review)
+    _atomic_new_or_identical(out_path, canonical(followup) + b'\n')
+    return followup
+
+
+def confirmed_second_critic_followup(run_dir, second_report, *, require_model_review=False):
+    """Recompute a second-Critic follow-up for an already verified Revision run."""
+    from drafter.revision import r1v3 as RV
+
+    run_dir = Path(run_dir)
     revision_request = _load(run_dir / 'REVISION_REQUEST.json')
     result = _load(run_dir / 'REVISION_RESULT.json')
     if result['status'] != 'revised':
@@ -431,10 +440,7 @@ def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT, 
         first_settings = _completed_model_settings(revision_request['critic_report'])
         if _completed_model_settings(second_report) != first_settings:
             raise RunError('second_critic_model_settings_differ')
-    followup = RV.followup(revision_request, result, second_request, second_report)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    _atomic_new_or_identical(out_path, canonical(followup) + b'\n')
-    return followup
+    return RV.followup(revision_request, result, second_request, second_report)
 
 
 def main(argv=None):
