@@ -1,6 +1,8 @@
 """R1 v3 Critic -> Revision -> second Critic on the saved genuine Task 8A argument, or on a labelled planted defect.
 
     python -m integration.revision_r1v3 check-fixture
+    python -m integration.revision_r1v3 prepare --case genuine --out-dir DIR
+    python -m integration.revision_r1v3 prepare-approvals --case genuine --first-critic-report FILE --out FILE
     python -m integration.revision_r1v3 run --case genuine --method template --out-dir DIR
     python -m integration.revision_r1v3 run --case planted --method template --out-dir DIR
     python -m integration.revision_r1v3 run --case planted --method model --model-config CFG \\
@@ -37,8 +39,8 @@ RUNNER_VERSION = 'm4-revision-r1v3-runner/0.1.0'
 PLANTED = {'derivation_id': 'planted-milk1-g1-absolute-safety', 'object_id': 'milk_1', 'node_id': 'milk_1:G1',
            'after': 'milk_1 is guaranteed to remain safe on the table throughout the declared monitoring window.',
            'source_id': 'planted-defect-fixture-1'}
-FILES = ('CRITIC_REQUEST_1.json', 'CRITIC_REPORT_1.json', 'REVISION_REQUEST.json', 'REVISION_RESULT.json',
-         'CRITIC_REQUEST_2.json', 'CRITIC_REPORT_2.json', 'REVISED_ARGUMENT.json', 'FOLLOWUP.json')
+REQUIRED_FILES = ('CRITIC_REQUEST_1.json', 'CRITIC_REPORT_1.json', 'REVISION_REQUEST.json', 'REVISION_RESULT.json')
+FILES = REQUIRED_FILES + ('CRITIC_REQUEST_2.json', 'CRITIC_REPORT_2.json', 'REVISED_ARGUMENT.json', 'FOLLOWUP.json')
 
 
 INTERPRETATION = {
@@ -122,6 +124,38 @@ def validate_saved_critic_report(critic_request, report, objects):
         issues = [] if critic(critic_request, objects) == report else ['saved_rule_report_differs_from_recheck']
     if issues:
         raise RunError(', '.join(issues))
+
+
+def _completed_model_settings(report):
+    """Require a completed chat-completions review for the Hestia path."""
+    trace = report.get('llm') or {}
+    settings = trace.get('settings') if isinstance(trace, dict) else None
+    response = trace.get('response') if isinstance(trace, dict) else None
+    if (report.get('review_status') != 'completed' or not isinstance(settings, dict)
+            or not isinstance(response, dict) or trace.get('backend') != 'openai_compatible'
+            or trace.get('called') is not True or trace.get('ok') is not True
+            or not isinstance(settings.get('model'), str) or not settings['model']
+            or response.get('model') != settings['model'] or response.get('finish_reason') != 'stop'):
+        raise RunError('completed_model_critic_review_required')
+    return settings
+
+
+def prepare_approvals(case, first_report, *, root=ROOT, require_model_review=False):
+    """Build blank review rows for eligible findings in the exact first report."""
+    from drafter.revision import r1v3 as RV
+
+    request, report, argument = load_inputs(root)
+    first_request = first_critic_request(case, request, report, argument, root)
+    objects = request['requirement_configuration']['protected_objects']
+    validate_saved_critic_report(first_request, first_report, objects)
+    if require_model_review:
+        _completed_model_settings(first_report)
+    revision = RV.build_request(first_request, first_report, revision_id=case + '-revision-1')
+    return [
+        {'criticism_id': finding['criticism_id'], 'decision': '', 'approver': '', 'approved_on': '',
+         'attestation': '', 'critic_report_sha256': revision['critic_report_sha256']}
+        for finding, status in RV.classify(revision) if status == RV.NEEDS_DECISION
+    ]
 
 
 def make_method(name, model_config=None, authorized=False, seed=None):
@@ -216,7 +250,7 @@ SNAPSHOT_KEYS = ('commit', 'branch', 'working_tree_dirty', 'changed_file_count',
 
 def expected_artifacts(result):
     """The exact files a run writes: stage 2 files only when a revision was accepted."""
-    return set(FILES) if result['status'] == 'revised' else set(FILES[:4])
+    return set(FILES) if result['status'] == 'revised' else set(REQUIRED_FILES)
 
 
 def _file_sha256(value):
@@ -224,7 +258,7 @@ def _file_sha256(value):
 
 
 def run(case, method_name, out_dir, *, root=ROOT, model_config=None, authorized=False, approvals_path=None,
-        approvals=None, seed=None, method=None, first_critic_report=None):
+        approvals=None, seed=None, method=None, first_critic_report=None, require_model_review=False):
     """Run every stage and write a new (or byte-identical) output directory. `method` is for tests only."""
     from integration.orchestrator import _source_snapshot
     started = time.monotonic()
@@ -234,6 +268,12 @@ def run(case, method_name, out_dir, *, root=ROOT, model_config=None, authorized=
     if approvals is None:
         approvals = _load(approvals_path) if approvals_path else []
     method = method or make_method(method_name, model_config, authorized, seed)
+    if require_model_review:
+        if not isinstance(first_critic_report, dict):
+            raise RunError('completed_model_critic_review_required')
+        model = _completed_model_settings(first_critic_report)['model']
+        if method_name == 'model' and model != method.config.model_id:
+            raise RunError('critic_and_revision_model_ids_differ')
     files, stages = pipeline(case, method, root=Path(root), approvals=approvals,
                              first_critic_report=first_critic_report)
     hashes = _write(Path(out_dir), files)
@@ -340,7 +380,7 @@ def verify(out_dir, *, root=ROOT, allow_other_source=False):
     try:
         paths = [path for path in sorted(out_dir.glob('*.json')) if path.name != 'RUN_MANIFEST.json']
         saved = {path.name: _load(path) for path in paths}
-        if not set(FILES[:4]) <= set(saved) or not isinstance(manifest, dict):
+        if not set(REQUIRED_FILES) <= set(saved) or not isinstance(manifest, dict):
             return ['missing_core_artifacts']
         result = saved['REVISION_RESULT.json']
         method = result['method']
@@ -368,9 +408,8 @@ def verify(out_dir, *, root=ROOT, allow_other_source=False):
     return sorted(set(issues))
 
 
-def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT):
+def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT, require_model_review=False):
     """Build a follow-up from a verified revision and its separately run second Critic."""
-    from drafter.revision import r1v3 as RV
     from integration.orchestrator import _atomic_new_or_identical
 
     run_dir = Path(run_dir)
@@ -380,6 +419,16 @@ def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT):
     issues = verify(run_dir, root=root)
     if issues:
         raise RunError('revision_run_verification_failed: ' + ', '.join(issues))
+    followup = confirmed_second_critic_followup(run_dir, second_report, require_model_review=require_model_review)
+    _atomic_new_or_identical(out_path, canonical(followup) + b'\n')
+    return followup
+
+
+def confirmed_second_critic_followup(run_dir, second_report, *, require_model_review=False):
+    """Recompute a second-Critic follow-up for an already verified Revision run."""
+    from drafter.revision import r1v3 as RV
+
+    run_dir = Path(run_dir)
     revision_request = _load(run_dir / 'REVISION_REQUEST.json')
     result = _load(run_dir / 'REVISION_RESULT.json')
     if result['status'] != 'revised':
@@ -387,10 +436,11 @@ def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT):
     second_request = _load(run_dir / 'CRITIC_REQUEST_2.json')
     objects = second_request['drafter_request']['requirement_configuration']['protected_objects']
     validate_saved_critic_report(second_request, second_report, objects)
-    followup = RV.followup(revision_request, result, second_request, second_report)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    _atomic_new_or_identical(out_path, canonical(followup) + b'\n')
-    return followup
+    if require_model_review:
+        first_settings = _completed_model_settings(revision_request['critic_report'])
+        if _completed_model_settings(second_report) != first_settings:
+            raise RunError('second_critic_model_settings_differ')
+    return RV.followup(revision_request, result, second_request, second_report)
 
 
 def main(argv=None):
@@ -399,12 +449,19 @@ def main(argv=None):
     sub.add_parser('check-fixture', help='confirm the committed planted-defect fixture matches its builder')
     write = sub.add_parser('write-fixture', help='write the planted-defect fixture (only if absent)')
     write.add_argument('--out', default=str(FIXTURE))
+    prepare = sub.add_parser('prepare', help='build the first Critic request from the saved Task 8A inputs')
+    prepare.add_argument('--case', choices=('genuine', 'planted'), required=True)
+    prepare.add_argument('--out-dir', required=True)
+    approvals = sub.add_parser('prepare-approvals', help='generate blank decisions bound to a saved Critic report')
+    approvals.add_argument('--case', choices=('genuine', 'planted'), required=True)
+    approvals.add_argument('--first-critic-report', required=True)
+    approvals.add_argument('--out', required=True)
     r = sub.add_parser('run')
     r.add_argument('--case', choices=('genuine', 'planted'), required=True)
     r.add_argument('--method', choices=('template', 'model'), required=True)
     r.add_argument('--out-dir', required=True)
     r.add_argument('--model-config')
-    r.add_argument('--approvals', help='JSON list of recorded human decisions for non-rule findings')
+    r.add_argument('--approvals', help='JSON list of recorded human decisions bound to the first Critic report')
     r.add_argument('--first-critic-report', help='reuse the exact Critic report used for the approval decisions')
     r.add_argument('--authorize-model-execution', action='store_true')
     r.add_argument('--seed', type=int, help='override the model configuration seed (recorded in the manifest)')
@@ -416,6 +473,9 @@ def main(argv=None):
     f.add_argument('--run-dir', required=True)
     f.add_argument('--second-critic-report', required=True)
     f.add_argument('--out', required=True)
+    for command in (approvals, r, f):
+        command.add_argument('--require-model-review', action='store_true',
+                             help='require completed model-backed Critic review')
     args = parser.parse_args(argv)
     if args.command in ('check-fixture', 'write-fixture'):
         _, _, argument = load_inputs()
@@ -432,15 +492,31 @@ def main(argv=None):
         ok = path.exists() and path.read_text(encoding='utf-8') == text
         print('PLANTED_DEFECT_DERIVATION.json ' + ('matches its builder' if ok else 'differs from its builder'))
         return 0 if ok else 1
+    if args.command == 'prepare':
+        request, report, argument = load_inputs()
+        first_request = first_critic_request(args.case, request, report, argument)
+        _write(Path(args.out_dir), {'CRITIC_REQUEST_1.json': first_request})
+        print('First Critic request saved to', Path(args.out_dir) / 'CRITIC_REQUEST_1.json')
+        return 0
+    if args.command == 'prepare-approvals':
+        from integration.orchestrator import _atomic_new_or_identical
+        rows = prepare_approvals(args.case, _load(args.first_critic_report),
+                                 require_model_review=args.require_model_review)
+        payload = json.dumps(rows, indent=2, ensure_ascii=False) + '\n'
+        _atomic_new_or_identical(Path(args.out), payload.encode('utf-8'))
+        print(f'{len(rows)} findings for human review. Blank decisions saved to {args.out}')
+        return 0
     if args.command == 'run':
         manifest = run(args.case, args.method, args.out_dir, model_config=args.model_config,
                        authorized=args.authorize_model_execution, approvals_path=args.approvals, seed=args.seed,
-                       first_critic_report=_load(args.first_critic_report) if args.first_critic_report else None)
+                       first_critic_report=_load(args.first_critic_report) if args.first_critic_report else None,
+                       require_model_review=args.require_model_review)
         print(json.dumps({'case': manifest['case'], 'method': manifest['method'], 'stages': manifest['stages'],
                           'model_inference': manifest['model_inference'], 'out_dir': args.out_dir}, indent=2))
         return 0
     if args.command == 'followup':
-        attach_second_critic_report(args.run_dir, _load(args.second_critic_report), args.out)
+        attach_second_critic_report(args.run_dir, _load(args.second_critic_report), args.out,
+                                    require_model_review=args.require_model_review)
         print('PASS: second Critic follow-up saved to', args.out)
         return 0
     issues = verify(args.out_dir, allow_other_source=args.allow_other_source)
