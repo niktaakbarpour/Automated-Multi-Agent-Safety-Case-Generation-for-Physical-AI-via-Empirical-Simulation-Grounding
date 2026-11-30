@@ -1,0 +1,23 @@
+{
+  "condition_a_responses": "3 saved genuine valid abstentions",
+  "condition_b_prompt": "constructed; user message and schema unchanged",
+  "gpu_requests_sent": 0,
+  "host_validator_and_critic": "source blobs equal pinned commit",
+  "no_inference": true,
+  "permitted_information_sha256": "1560c3b1d120658b7ee14f651cfc99aad50f07bfde01e03b6fcda1f320accaa1",
+  "pinned_clean_source": true,
+  "prompt_a_sha256": "fa70d377a77768bc4e69b42864c1ff5e6a500bc3e2c50c901a62f3e28d52783c",
+  "prompt_b_sha256": "b8ac64fe067666e8c7549b79189e3bb729be315bb169a17c135d97d9906b07ae",
+  "request_and_approval_binding": "pass",
+  "response_schema": "Draft 2020-12 valid",
+  "response_schema_sha256": "c0f7b7fe5e9505489632bb9b490d05f6d79459ec77ff402ae6fea3511912a540",
+  "schema_version": "task8b-prompt-remediation-cpu-readiness/0.1.0",
+  "source_hashes": {
+    "critic/llm.py": "5510370f4fd2755fba25158b991da474f7be98a4",
+    "critic/r1v3.py": "462c5b423552f20bb0cc2d0d3ea339c46bb39263",
+    "drafter/llm.py": "c8dc3bcfa9819d64f4b5377e56ef1d6cab6989c7",
+    "drafter/revision/r1v3.py": "64c1409ca643802db6fdf80db91b43c1c5d6c196",
+    "integration/revision_r1v3.py": "f2e9dee7cc141f46cfbd30cc83880148938500f9"
+  },
+  "status": "ready_for_design_approval"
+}
