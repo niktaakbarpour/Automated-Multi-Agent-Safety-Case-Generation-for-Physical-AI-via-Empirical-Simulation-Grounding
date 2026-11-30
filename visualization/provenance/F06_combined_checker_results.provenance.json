@@ -1,0 +1,251 @@
+{
+  "figure_id": "F06_combined",
+  "source_commit": "14d10980ddeef236b689370b33b0d53f4a9844f2",
+  "source_artifacts": [
+    {
+      "path": "evaluation/m4_20261127/rq2/expanded_evaluation/SUMMARY_METRICS.json",
+      "sha256": "423a67fb5eabfcaf373554d62cbb3e657440c6912e5091f5d5a92b10fef4f8a7"
+    },
+    {
+      "path": "evaluation/m4_20261127/rq2/expanded_evaluation/METHODS_AND_LIMITATIONS.md",
+      "sha256": "2fd0198f39fa9e62666e1591a78af121573811425057078d2092371380370a0c"
+    },
+    {
+      "path": "evaluation/m4_20261127/rq2/task7c_retrospective/REPORT.md",
+      "sha256": "c0725505095d5b560237b1f6f3c999652f9f729567ad5c09c1f38856e2001c21"
+    },
+    {
+      "path": "evaluation/m4_20261127/rq2/task7c_retrospective/CONFUSION_MATRIX.csv",
+      "sha256": "02caee40dd2cb2ff872195a40e0dfe19b6877584aec72d549fb52265da9b049e"
+    },
+    {
+      "path": "evaluation/m4_20261127/rq2/task7c_retrospective/PROVENANCE.json",
+      "sha256": "0f38c2ab2ca4605f4f8583df5987c793f58d6903481b6f28307aee8bc373afce"
+    },
+    {
+      "path": "evaluation/m4_20261127/rq2/task7c_retrospective/COHORT_ACCOUNTING.csv",
+      "sha256": "a22036f3c116edb3f9baad1ee0600e212c094dadb210ca0bf501696d8c0aaaeb"
+    },
+    {
+      "path": "evaluation/m4_20261127/rq2/task7c_retrospective/NOT_EXECUTED_CASES.csv",
+      "sha256": "0207bf9bac704fea80c10a2a87b3ff23c017a07c5a0deb45e88ab9752e5bd156"
+    }
+  ],
+  "visualization_code": [
+    {
+      "path": "common.py",
+      "sha256": "63afcfedbeb726b44bbbdd14358b8cd5cd6bb24e7a8843c55132fc4b4f5c9400"
+    },
+    {
+      "path": "data_loader.py",
+      "sha256": "affa1b9c5520ca2ff77056a3e3ea8fa435f7e367277de928694951d526661a21"
+    },
+    {
+      "path": "figures/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "figures/all_object_gsns.py",
+      "sha256": "988a7f0f7b2e1795041b6985d3b7ca760cf0f20d4df1850bb1dd22ab5a5ff7d2"
+    },
+    {
+      "path": "figures/checker_classification.py",
+      "sha256": "e19a44b7d43bb6fc0383e73bab425d032604ba24ead568a1d48c2dc48136c780"
+    },
+    {
+      "path": "figures/checker_combined_results.py",
+      "sha256": "4c02b31099aa7119449c6f129b6c70d22293be4c16bbed724f3c26b73d79b569"
+    },
+    {
+      "path": "figures/checker_transfer.py",
+      "sha256": "d5b1aa8b481ab18aba2421e44d813eccb15ae6f1e0b28290a6a9719d2f02e489"
+    },
+    {
+      "path": "figures/controlled_fall_trajectory.py",
+      "sha256": "102c3e56c4d8a87925a6945e2d95d377531d2c125363dec2a88dea55d2672e7a"
+    },
+    {
+      "path": "figures/critic_mutation_heatmaps.py",
+      "sha256": "e4b89f92f544ae4f730dc39f5adedd36fc6c8099d22afa82b2affa742dc779ea"
+    },
+    {
+      "path": "figures/critic_tradeoff.py",
+      "sha256": "a723959be2848d5ff06463f70ebed0a91f37dc372a1359192b392384cd07881a"
+    },
+    {
+      "path": "figures/critic_workflow.py",
+      "sha256": "2e7ee2ebab9dd15cab8ce02742c9ca95d508df32b7a7a1827136b64c024ea8bf"
+    },
+    {
+      "path": "figures/framework_architecture.py",
+      "sha256": "4f9edfa34e4a8a6b572a9cd62541c254fa4c2e81e6a750124f2695adbcba3c3d"
+    },
+    {
+      "path": "figures/genuine_gsn.py",
+      "sha256": "409757200654300a9c17c06abc0736a305b572d0fb1ffa7ecca54fa947af6a68"
+    },
+    {
+      "path": "figures/genuine_gsn_verbatim.py",
+      "sha256": "8b242ef97e469031c0e9dbb5a400520739bcae29675bf935a5e0d3dad9e97c91"
+    },
+    {
+      "path": "figures/gsn_revision_comparison.py",
+      "sha256": "ca9925f8462ef32ac19c3841910bcf2725c7366b164a0c3d18ea29f713e77fdb"
+    },
+    {
+      "path": "figures/render.py",
+      "sha256": "6367df9bd298fab4eaad74554f12147f7704a3e72b372146231812fe9753b5fb"
+    },
+    {
+      "path": "figures/retrieval_outcomes.py",
+      "sha256": "5e5f246489edd750a773dae818f42e05498a1ec929cd8dcb3a46686a0a78cf53"
+    },
+    {
+      "path": "figures/retrieval_performance.py",
+      "sha256": "8efa2e5e599faad4586456742b2ad0122218ac1eebe5f45b957f88a2a0c9c9d3"
+    },
+    {
+      "path": "figures/retrieval_planning_remediation.py",
+      "sha256": "a8d42cd8b15c083d1f82267b8c6f9b583916f0554baee20fcd68a5609c4112c3"
+    },
+    {
+      "path": "figures/revision_outcome_matrix.py",
+      "sha256": "1c48e652614cc6811dbde4aff6676f1d45b274ca6186dd917a6c5ae70d802ca1"
+    },
+    {
+      "path": "generate_all.py",
+      "sha256": "83a53c7b0529c9530e3972d5c89a22320e25a344c4c11222d5df5530ec0564f9"
+    },
+    {
+      "path": "style.py",
+      "sha256": "e35940c03c7887391e338bc663f4c676d24a3a0fb7856839ee716e4a2890769b"
+    }
+  ],
+  "plotted_values": {
+    "confusion_matrix": [
+      [
+        7,
+        1
+      ],
+      [
+        2,
+        8
+      ]
+    ],
+    "metrics": {
+      "Precision": 0.7777777777777778,
+      "Recall": 0.875,
+      "F1": 0.8235294117647058,
+      "Accuracy": 0.8333333333333334,
+      "Specificity": 0.8
+    },
+    "execution_coverage": "18/20",
+    "transfer_cohort": {
+      "executions": 60,
+      "frozen_summary_comparison": {
+        "abstentions_100": 100,
+        "applicable_120": 120,
+        "determinate_20": 20,
+        "matches_frozen_counts": true,
+        "not_applicable_180": 180,
+        "prediction_sha256": "0ef93ece9c3d0cb02a49a450979315a4e3be3d5f127aa48105970321f5b34984",
+        "source": "evaluation/r1_v3_generalization/summary.json"
+      },
+      "overall": {
+        "abstention_rate": {
+          "denominator": 120,
+          "numerator": 100,
+          "rate": 0.8333333333333334
+        },
+        "abstentions": 100,
+        "applicability_counts": {
+          "applies": 120,
+          "does_not_apply": 180,
+          "insufficient_information": 0
+        },
+        "applicable_units": 120,
+        "decision_coverage": {
+          "denominator": 120,
+          "numerator": 20,
+          "rate": 0.16666666666666666
+        },
+        "determinate_decisions": 20,
+        "object_units": 300
+      },
+      "partitions": {
+        "cross_task_same_scene": {
+          "abstention_rate": {
+            "denominator": 100,
+            "numerator": 100,
+            "rate": 1.0
+          },
+          "abstentions": 100,
+          "applicability_counts": {
+            "applies": 100,
+            "does_not_apply": 150,
+            "insufficient_information": 0
+          },
+          "applicable_units": 100,
+          "decision_coverage": {
+            "denominator": 100,
+            "numerator": 0,
+            "rate": 0.0
+          },
+          "determinate_decisions": 0,
+          "object_units": 250
+        },
+        "same_task_reserved": {
+          "abstention_rate": {
+            "denominator": 20,
+            "numerator": 0,
+            "rate": 0.0
+          },
+          "abstentions": 0,
+          "applicability_counts": {
+            "applies": 20,
+            "does_not_apply": 30,
+            "insufficient_information": 0
+          },
+          "applicable_units": 20,
+          "decision_coverage": {
+            "denominator": 20,
+            "numerator": 20,
+            "rate": 1.0
+          },
+          "determinate_decisions": 20,
+          "object_units": 50
+        }
+      }
+    }
+  },
+  "extraction": "deterministic extraction from published source tables and saved result reports; detailed transformation is stated in the figure data",
+  "transformations": "direct count/rate plotting; percentages derived only from stated numerators and denominators; no fabricated uncertainty or significance",
+  "generation_configuration": {
+    "formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "png_dpi": 600,
+    "presentation_variant": false,
+    "palette": {
+      "navy": "#253858",
+      "blue": "#4477AA",
+      "teal": "#228833",
+      "orange": "#EE7733",
+      "purple": "#AA3377",
+      "lightblue": "#DCE8F3",
+      "gray": "#B8BEC7",
+      "dark": "#242832",
+      "white": "#FFFFFF",
+      "pale_green": "#EAF3EC",
+      "pale_orange": "#FBEEE5",
+      "pale_purple": "#F3EAF0",
+      "grid": "#E3E7EC"
+    },
+    "font_family": "DejaVu Sans",
+    "deterministic_layout": true
+  },
+  "limitations": "see scientific caption",
+  "generation_status": "generated"
+}

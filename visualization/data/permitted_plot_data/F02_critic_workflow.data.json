@@ -1,0 +1,63 @@
+{
+  "workflow": "Implemented Critic deterministic checks precede model reasoning after input validation. Evidence admission affects Checker evidence context but does not stop logical or missing-evidence criticism.",
+  "implementation_sources": [
+    "critic/critic.py",
+    "critic/r1v3.py",
+    "critic/checks.py",
+    "critic/llm.py"
+  ],
+  "accepted_classes": [
+    "logical objection",
+    "missing-evidence objection"
+  ],
+  "rejected_classes": [
+    "invalid input",
+    "unsupported empirical objection",
+    "malformed, duplicate, out-of-scope finding"
+  ],
+  "deferred_class": "unresolved C09 objection retained as an unresolved concern, not established as fact",
+  "human_disposition": "External to the Critic implementation: approve actionable finding for revision, reject it, or defer it as unresolved.",
+  "revised_argument_path": "Revision output is a revised GSN argument supplied to the subsequent Critic interface.",
+  "topology": [
+    [
+      "Argument + evidence",
+      "Input / scope validation"
+    ],
+    [
+      "Input / scope validation",
+      "Deterministic checks"
+    ],
+    [
+      "Deterministic checks",
+      "Evidence admission"
+    ],
+    [
+      "Evidence admission",
+      "Model-visible context"
+    ],
+    [
+      "Model-visible context",
+      "LLM critique"
+    ],
+    [
+      "LLM critique",
+      "Finding validation"
+    ],
+    [
+      "Finding validation",
+      "Actionable?"
+    ],
+    [
+      "Actionable?",
+      "External human disposition"
+    ],
+    [
+      "External human disposition",
+      "Revision of approved finding"
+    ],
+    [
+      "Revision of approved finding",
+      "Critic reviews revised argument"
+    ]
+  ]
+}
