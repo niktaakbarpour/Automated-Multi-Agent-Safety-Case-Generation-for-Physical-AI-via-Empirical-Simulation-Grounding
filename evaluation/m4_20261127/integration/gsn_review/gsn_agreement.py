@@ -63,15 +63,19 @@ def read_form(path):
     return header, rows, issues
 
 
+UNDEFINED = 'undefined'
+
+
 def kappa(pairs):
-    """Cohen's kappa over (a, b) label pairs, or None when undefined (expected agreement 1)."""
+    """Cohen's kappa for one question, or 'undefined' when chance agreement is 1 (both reviewers gave one and the
+    same answer to every object). Undefined is never reported as 0 or as perfect agreement."""
     n = len(pairs)
     if not n:
-        return None
+        return UNDEFINED
     observed = sum(a == b for a, b in pairs) / n
     labels = {x for p in pairs for x in p}
     expected = sum((sum(a == l for a, _ in pairs) / n) * (sum(b == l for _, b in pairs) / n) for l in labels)
-    return None if expected == 1 else round((observed - expected) / (1 - expected), 4)
+    return UNDEFINED if expected >= 1 else round((observed - expected) / (1 - expected), 4)
 
 
 def agreement(a_path, b_path):
@@ -95,11 +99,18 @@ def agreement(a_path, b_path):
     report = {
         'reviewers': [ha['reviewer'], hb['reviewer']], 'review_dates': [ha['review_date'], hb['review_date']],
         'form_sha256': [hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (a_path, b_path)],
-        'items': len(all_pairs), 'agree': sum(x == y for x, y in all_pairs),
-        'percent_agreement': round(100 * sum(x == y for x, y in all_pairs) / len(all_pairs), 1),
-        'cohens_kappa_pooled': kappa(all_pairs), 'per_question': per, 'disagreements': disagreements,
-        'note': ('Five objects per question: kappa is unstable and undefined when both reviewers give one answer '
-                 'throughout. Report it only with raw agreement.')}
+        'primary': 'per_question raw agreement counts',
+        'per_question': per,
+        'all_items_raw_agreement': {'agree': sum(x == y for x, y in all_pairs), 'of': len(all_pairs)},
+        'disagreements': disagreements,
+        'notes': [
+            'Primary reliability measure: raw agreement counts per question (agree out of 5 objects).',
+            'Cohen kappa is per question only, and is secondary. With five objects it is unstable, and it is '
+            '"undefined" when both reviewers give one and the same answer to all five; undefined is not 0 and not '
+            'perfect agreement.',
+            'No pooled kappa is reported: the six questions measure different things, and '
+            'unsupported_guarantee_present has the opposite polarity (yes marks a problem).',
+            'all_items_raw_agreement is a descriptive count across questions, not a reliability coefficient.']}
     return report, []
 
 
@@ -177,8 +188,9 @@ def main(argv=None):
         write_new(args.out, json.dumps(report, indent=2) + '\n')
         reconcile = Path(args.out).with_name('RECONCILIATION_FORM.csv')
         write_new(reconcile, reconciliation_form(args.form_a, args.form_b, report))
-        print(f"{report['agree']}/{report['items']} items agree ({report['percent_agreement']}%), "
-              f"pooled kappa {report['cohens_kappa_pooled']}; {len(report['disagreements'])} to reconcile in {reconcile}")
+        for q, row in report['per_question'].items():
+            print(f"{q}: {row['agree']}/{row['of']} agree, kappa {row['cohens_kappa']}")
+        print(f"{len(report['disagreements'])} disagreement(s) to reconcile in {reconcile}")
         return 0
     report, issues = summarize(args.reconciled)
     if issues:

@@ -543,6 +543,10 @@ class ReplayMethod:
         self.name, self.version, self.text, self.trace = name, version, text, trace
 
     def propose(self, info):
+        if self.trace is not None:  # a saved model trace: mirror ModelMethod exactly
+            completion = self.trace.get('completion')
+            if completion is None or completion.get('status') != 'ok' or completion.get('response_redacted'):
+                return {'status': 'missing', 'reply': None, 'trace': self.trace, 'error': 'no_usable_saved_completion'}
         if self.text is None:
             return {'status': 'missing', 'reply': None, 'trace': self.trace, 'error': 'no_saved_reply'}
         try:

@@ -58,7 +58,7 @@ python -m integration.revision_r1v3 check-fixture
 python -m evaluation.m4_20261127.integration.build_r1v3_request --check
 
 # 2. Start the vLLM server exactly as for Task 8A, then:
-RUNS=/path/to/new/task8b-run-root
+RUNS=/path/to/new/task8b-run-root   # must be outside the repository checkout (the runner refuses otherwise)
 CFG=evaluation/m4_20261127/integration/task8b_revision_r1v3/QWEN3_32B_REVISION_MODEL_CONFIG.json
 APPROVAL=evaluation/m4_20261127/integration/task8b_revision_r1v3/PLANTED_FINDING_APPROVAL.json
 
@@ -66,10 +66,11 @@ APPROVAL=evaluation/m4_20261127/integration/task8b_revision_r1v3/PLANTED_FINDING
 python -m integration.revision_r1v3 run --case genuine --method model --model-config "$CFG" \
     --out-dir "$RUNS/genuine-qwen" --authorize-model-execution
 
-# Planted defect: three repeated Qwen revisions (for mean and SD), each in its own directory.
-for r in 1 2 3; do
+# Planted defect: three stochastic repetitions with predefined distinct seeds (42, 43, 44). Everything else in the
+# configuration is identical; each run records its exact configuration, including the seed, in RUN_MANIFEST.json.
+for seed in 42 43 44; do
   python -m integration.revision_r1v3 run --case planted --method model --model-config "$CFG" \
-      --approvals "$APPROVAL" --out-dir "$RUNS/planted-qwen-r$r" --authorize-model-execution
+      --approvals "$APPROVAL" --seed "$seed" --out-dir "$RUNS/planted-qwen-seed$seed" --authorize-model-execution
 done
 
 # Deterministic template baseline on the same planted defect (CPU, no model).
@@ -83,7 +84,12 @@ python -m integration.revision_r1v3 run --case planted --method template --appro
 for d in "$RUNS"/*/; do python -m integration.revision_r1v3 verify --out-dir "$d"; done
 ```
 
-`verify` recomputes the Critic requests and reports, the revision request, the derivation, the revised argument, the
+`verify` also checks the manifest against everything it recomputes: the exact artifact set and hashes, the stage
+summary, the approval digest, the method and model configuration (including the seed), the actual model inference
+status, the source commit and working tree, and `safety_claim_verified`. Run it on the same, unchanged checkout as the runs (do not edit or add files in the repository between running and
+verifying); on
+another commit add `--allow-other-source` (the difference is then not checked). It also recomputes the Critic
+requests and reports, the revision request, the derivation, the revised argument, the
 second Critic and the follow-up from the saved files, replaying the saved model reply (no model call). Each must
 print `PASS`.
 
@@ -92,12 +98,32 @@ Each directory holds `RUN_MANIFEST.json` (stages, method, model configuration, s
 raw model reply in `trace.completion`), `REVISED_ARGUMENT.json` and `FOLLOWUP.json`. Stage 2 files exist only when a
 revision was accepted.
 
-Expected: `genuine-qwen` shows `revision: skipped_no_actionable_findings`. Each planted run shows the revision status
+`model_inference.status` in each manifest is read from the saved trace, not from the chosen method:
+`skipped_no_actionable_findings` (no request made), `failed_before_request` (endpoint or model unavailable),
+`attempted_failed` (request sent, no usable completion), `completed`, or `not_applicable_no_model_method` (template).
+
+The three seeds characterize variability across stochastic generations on one planted defect. They are repeated
+outputs of one case, not independent cases, and this is not an estimate of revision effectiveness; the RQ4
+experiment is separate.
+
+Expected: `genuine-qwen` shows `revision: skipped_no_actionable_findings` and `model_inference.status:
+skipped_no_actionable_findings`. Each planted run shows the revision status
 (`revised`, `abstained`, or an `invalid_*` status with reasons in `refused`) and, if revised, the follow-up facts:
 whether CRIT-001 is still flagged, any new finding, and the scope checks. Send the whole `$RUNS` directory back.
 
-## What these results do not show
+## How to interpret the results
 
-A second Critic that no longer raises the finding is a signal, not a correctness label; human review of the revised
-text decides that. All outcomes stay `insufficient_information`: no evidence is admitted, and Revision never changes
-outcomes. One planted defect is a demonstration of the pathway, not an effectiveness estimate.
+Keep these distinctions in the final evaluation:
+
+- **Genuine Task 8A case:** it shows that Revision is correctly skipped when the Critic has no actionable finding.
+  It is not evidence that the argument is correct or that revision works.
+- **Planted-defect case:** it demonstrates that the integrated pathway works end to end (Critic finding, Revision,
+  second Critic, follow-up) on one planted defect. It is not a measure of how well revision works in general.
+- **Planted-finding approval:** recorded by Alex, who wrote the planted defect. It is not an independent human
+  approval.
+- **Second Critic:** the deterministic R1 v3 Critic gives follow-up signals (finding still raised or not, new
+  findings, scope checks). These are not independent correctness labels and not physical safety verification.
+- **RQ4:** the existing RQ4 results (`evaluation/m4_20261127/rq4/finalized_results/`) are a separate, completed
+  experiment. Task 8B does not rerun, extend or change them, and its results are not pooled with them.
+
+All outcomes stay `insufficient_information`: no evidence is admitted, and Revision never changes outcomes.

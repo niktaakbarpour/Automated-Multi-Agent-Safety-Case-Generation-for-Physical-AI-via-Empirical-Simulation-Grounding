@@ -8,6 +8,7 @@ R1 v3 Critic would not produce them here); they exercise the follow-up compariso
 from copy import deepcopy
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -17,7 +18,11 @@ from drafter.revision import r1v3 as RV
 from drafter.validation import ContractError
 from evaluation.r1_v4.provenance import digest
 from integration import revision_r1v3 as RUN
-from drafter.tests.test_revision_r1v3 import TEST_APPROVAL
+from drafter.tests.test_revision_r1v3 import TEST_APPROVAL, good_reply
+from drafter.tests.test_generation import reply as completion_reply
+from drafter.llm import CompletionResult, ModelDiscoveryResult
+
+CONFIG = RUN.ROOT / 'evaluation/m4_20261127/integration/task8b_revision_r1v3/QWEN3_32B_REVISION_MODEL_CONFIG.json'
 
 
 class Pipeline(unittest.TestCase):
@@ -106,6 +111,7 @@ class Pipeline(unittest.TestCase):
                                    str(saved_second), '--out', str(model_followup)]), 0)
         self.assertEqual(json.loads(model_followup.read_text(encoding='utf-8')), files['FOLLOWUP.json'])
         self.assertEqual((destination / 'FOLLOWUP.json').read_bytes(), baseline_followup)
+        self.assertEqual(RUN.verify(destination), [])
         tampered = {**model_second, 'checker_admission': [{'admission_status': 'admitted'}]}
         with self.assertRaisesRegex(RUN.RunError, 'model_findings_differ_from_recheck'):
             RUN.validate_saved_critic_report(files['CRITIC_REQUEST_2.json'], tampered,
@@ -124,6 +130,11 @@ class Pipeline(unittest.TestCase):
         from integration.orchestrator import OrchestrationError
         with self.assertRaises(OrchestrationError):
             RUN.run('genuine', 'template', self.out / 'planted')
+
+    def test_output_directory_must_be_outside_the_repository(self):
+        with self.assertRaises(RUN.RunError):
+            RUN.run('genuine', 'template', RUN.ROOT / 'artifacts' / 'task8b-inside-repo')
+        self.assertFalse((RUN.ROOT / 'artifacts' / 'task8b-inside-repo').exists())
 
     def test_model_method_requires_explicit_authorization(self):
         with self.assertRaises(RUN.RunError):
@@ -178,6 +189,131 @@ class Followup(unittest.TestCase):
         report = {**self.second_report, 'request_id': request['request_id']}
         report['provenance'] = {**report['provenance'], 'critic_request_sha256': digest(request)}
         return RV.followup(self.revision_request, self.result, request, report)
+
+
+
+def run_model(case, out, *, available=True, completion='ok', seed=None, approvals=None):
+    """Run with the model method and a patched client (no network). Returns (manifest, client class mock)."""
+    with patch('drafter.llm.LocalModelClient') as client_class:
+        client = client_class.return_value
+        client.discover_models.return_value = ModelDiscoveryResult(
+            status='ok', model_ids=('Qwen/Qwen3-32B',), configured_model_available=available)
+        client.complete.return_value = (completion_reply(good_reply()) if completion == 'ok' else
+                                        CompletionResult(status='error', error_code='timeout',
+                                                         message='The model-server request timed out.'))
+        manifest = RUN.run(case, 'model', out, model_config=CONFIG, authorized=True, seed=seed,
+                           approvals=[TEST_APPROVAL] if approvals is None else approvals)
+    return manifest, client_class
+
+
+class ModelExecutionStatus(unittest.TestCase):
+    """The manifest records what happened at the model, from the trace, not the method that was chosen."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def check(self, manifest, status, request_sent, completion_ok, revision):
+        self.assertEqual(manifest['model_inference'], {'status': status, 'request_sent': request_sent,
+                                                       'completion_ok': completion_ok})
+        self.assertEqual(manifest['stages']['revision'], revision)
+
+    def test_skipped_when_nothing_is_actionable(self):
+        manifest, client_class = run_model('genuine', self.out / 'genuine', approvals=[])
+        self.check(manifest, 'skipped_no_actionable_findings', False, False, 'skipped_no_actionable_findings')
+        client_class.assert_not_called()
+        self.assertEqual(manifest['model_configuration']['model_id'], 'Qwen/Qwen3-32B')
+        self.assertEqual(RUN.verify(self.out / 'genuine'), [])
+
+    def test_completed(self):
+        manifest, client_class = run_model('planted', self.out / 'completed')
+        self.check(manifest, 'completed', True, True, 'revised')
+        self.assertEqual(client_class.return_value.complete.call_count, 1)
+        self.assertEqual(RUN.verify(self.out / 'completed'), [])
+
+    def test_failed_before_request(self):
+        manifest, client_class = run_model('planted', self.out / 'unavailable', available=False)
+        self.check(manifest, 'failed_before_request', False, False, 'missing')
+        client_class.return_value.complete.assert_not_called()
+        self.assertEqual(RUN.verify(self.out / 'unavailable'), [])
+
+    def test_attempted_failed(self):
+        manifest, _ = run_model('planted', self.out / 'timeout', completion='error')
+        self.check(manifest, 'attempted_failed', True, False, 'missing')
+        self.assertEqual(RUN.verify(self.out / 'timeout'), [])
+
+    def test_template_has_no_model_inference(self):
+        manifest = RUN.run('planted', 'template', self.out / 'template', approvals=[TEST_APPROVAL])
+        self.check(manifest, 'not_applicable_no_model_method', False, False, 'revised')
+        self.assertIsNone(manifest['model_configuration'])
+
+    def test_predefined_seed_is_used_and_recorded(self):
+        manifest, client_class = run_model('planted', self.out / 'seed43', seed=43)
+        self.assertEqual(client_class.call_args.args[0].seed, 43)
+        self.assertEqual(manifest['model_configuration']['seed'], 43)
+        result = json.loads((self.out / 'seed43' / 'REVISION_RESULT.json').read_text())
+        self.assertEqual(result['trace']['configuration']['seed'], 43)
+        self.assertEqual(RUN.verify(self.out / 'seed43'), [])
+        with self.assertRaises(RUN.RunError):
+            RUN.make_method('template', seed=43)
+
+
+class ManifestVerification(unittest.TestCase):
+    """verify() must catch a manifest that disagrees with the outputs, the recomputation or the checkout."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.base = Path(cls.tmp.name) / 'base'
+        run_model('planted', cls.base)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def tampered(self, name, change, **verify_args):
+        target = Path(self.tmp.name) / name
+        shutil.copytree(self.base, target)
+        manifest = json.loads((target / 'RUN_MANIFEST.json').read_text())
+        change(manifest, target)
+        (target / 'RUN_MANIFEST.json').write_text(json.dumps(manifest))
+        return RUN.verify(target, **verify_args)
+
+    def test_untouched_copy_verifies(self):
+        self.assertEqual(self.tampered('same', lambda m, d: None), [])
+
+    def test_each_inconsistency_is_detected(self):
+        cases = {
+            'artifact_set': (lambda m, d: m['artifacts'].pop('FOLLOWUP.json'), 'manifest_artifact_set'),
+            'artifact_hash': (lambda m, d: m['artifacts'].update({'CRITIC_REPORT_2.json': '0' * 64}),
+                              'artifact_hash:CRITIC_REPORT_2.json'),
+            'extra_file': (lambda m, d: (d / 'EXTRA.json').write_text('{}'), 'saved_artifact_set'),
+            'stages': (lambda m, d: m['stages'].update(revision='abstained'),
+                       'manifest_stages_differ_from_recomputation'),
+            'approvals': (lambda m, d: m.update(approvals_sha256='0' * 64), 'manifest_approvals_digest'),
+            'source': (lambda m, d: m['source_snapshot'].update(commit='0' * 40),
+                       'verified_on_different_source_than_run'),
+            'method': (lambda m, d: m['method'].update(version='another-revision'), 'manifest_method'),
+            'config': (lambda m, d: m['model_configuration'].update(temperature=0.1),
+                       'manifest_model_configuration_differs_from_trace'),
+            'inference': (lambda m, d: m['model_inference'].update(status='skipped_no_actionable_findings'),
+                          'manifest_model_inference_status'),
+            'safety': (lambda m, d: m.update(safety_claim_verified=True), 'manifest_safety_claim_verified'),
+            'interpretation': (lambda m, d: m.update(interpretation='A general effectiveness estimate.'),
+                               'manifest_interpretation'),
+            'extra_key': (lambda m, d: m.update(note='added later'), 'manifest_fields'),
+        }
+        for name, (change, expected) in cases.items():
+            self.assertIn(expected, self.tampered(name, change), name)
+
+    def test_other_source_can_be_allowed_explicitly(self):
+        change = lambda m, d: m['source_snapshot'].update(commit='0' * 40)
+        self.assertEqual(self.tampered('other-source', change, allow_other_source=True), [])
 
 
 if __name__ == '__main__':
