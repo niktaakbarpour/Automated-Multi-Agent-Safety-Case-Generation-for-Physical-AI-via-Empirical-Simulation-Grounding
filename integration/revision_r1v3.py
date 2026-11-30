@@ -24,6 +24,7 @@ Outputs go only to a new directory (or one holding identical bytes). Nothing in 
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 import time
@@ -40,6 +41,13 @@ PLANTED = {'derivation_id': 'planted-milk1-g1-absolute-safety', 'object_id': 'mi
            'source_id': 'planted-defect-fixture-1'}
 REQUIRED_FILES = ('CRITIC_REQUEST_1.json', 'CRITIC_REPORT_1.json', 'REVISION_REQUEST.json', 'REVISION_RESULT.json')
 FILES = REQUIRED_FILES + ('CRITIC_REQUEST_2.json', 'CRITIC_REPORT_2.json', 'REVISED_ARGUMENT.json', 'FOLLOWUP.json')
+
+
+INTERPRETATION = {
+    'genuine': 'Shows whether Revision is correctly skipped when the Critic has no actionable finding.',
+    'planted': ('Demonstrates the integrated Critic -> Revision -> second Critic pathway on one planted defect; '
+                'not a measure of general revision effectiveness.'),
+}
 
 
 class RunError(RuntimeError):
@@ -150,18 +158,45 @@ def prepare_approvals(case, first_report, *, root=ROOT, require_model_review=Fal
     ]
 
 
-def make_method(name, model_config=None, authorized=False):
+def make_method(name, model_config=None, authorized=False, seed=None):
+    """Apply the optional predefined repetition seed and record it in the run."""
     from drafter.revision import r1v3 as RV
     if name == 'template':
+        if seed is not None:
+            raise RunError('seed_applies_only_to_the_model_method')
         return RV.TemplateMethod()
     if name == 'model':
         if not authorized:
             raise RunError('model_execution_not_authorized: pass --authorize-model-execution')
         if not model_config:
             raise RunError('model_config_required')
+        from dataclasses import replace
         from drafter.llm import load_local_model_config
-        return RV.ModelMethod(load_local_model_config(model_config))
+        config = load_local_model_config(model_config)
+        if seed is not None:
+            config = replace(config, seed=seed)
+        return RV.ModelMethod(config)
     raise RunError('unknown_method:' + str(name))
+
+
+def inference_status(result):
+    """What actually happened at the model, read from the saved result and trace (never from the chosen method).
+
+    not_applicable_no_model_method: the method has no model (template, scripted).
+    skipped_no_actionable_findings: a model method, but nothing was actionable, so no request was made.
+    failed_before_request: the endpoint or the configured model was unavailable; no completion request was sent.
+    attempted_failed: a completion request was sent, but no usable completion came back.
+    completed: a completion request was sent and an accepted completion came back.
+    """
+    if result['method']['kind'] != 'model':
+        return {'status': 'not_applicable_no_model_method', 'request_sent': False, 'completion_ok': False}
+    if result['reply_status'] == 'not_called':
+        return {'status': 'skipped_no_actionable_findings', 'request_sent': False, 'completion_ok': False}
+    completion = (result.get('trace') or {}).get('completion')
+    if completion is None:
+        return {'status': 'failed_before_request', 'request_sent': False, 'completion_ok': False}
+    ok = completion.get('status') == 'ok' and not completion.get('response_redacted')
+    return {'status': 'completed' if ok else 'attempted_failed', 'request_sent': True, 'completion_ok': ok}
 
 
 def pipeline(case, method, *, root=ROOT, approvals=(), critic_llm=None, first_critic_report=None):
@@ -202,13 +237,37 @@ def _write(out_dir, files):
     return {name: _atomic_new_or_identical(out_dir / name, canonical(value) + b'\n') for name, value in files.items()}
 
 
+MANIFEST_VERSION = 'm4-revision-r1v3-run/0.2.0'
+APPROVAL_NOTE = 'recorded by the author of the planted defect; not an independent human approval'
+SECOND_CRITIC_ROLE = 'deterministic follow-up signals; not correctness labels or physical safety verification'
+RQ4_RELATION = 'separate integration demonstration; RQ4 results are not rerun, changed or pooled'
+MANIFEST_KEYS = ('schema_version', 'runner_version', 'case', 'planted_defect_fixture', 'method', 'model_configuration',
+                 'source_snapshot', 'stages', 'artifacts', 'approvals_sha256', 'model_inference', 'wall_seconds',
+                 'interpretation', 'planted_finding_approval', 'second_critic_role', 'relation_to_rq4',
+                 'safety_claim_verified')
+SNAPSHOT_KEYS = ('commit', 'branch', 'working_tree_dirty', 'changed_file_count', 'working_tree_changes_sha256')
+
+
+def expected_artifacts(result):
+    """The exact files a run writes: stage 2 files only when a revision was accepted."""
+    return set(FILES) if result['status'] == 'revised' else set(REQUIRED_FILES)
+
+
+def _file_sha256(value):
+    return hashlib.sha256(canonical(value) + b'\n').hexdigest()
+
+
 def run(case, method_name, out_dir, *, root=ROOT, model_config=None, authorized=False, approvals_path=None,
-        approvals=None, first_critic_report=None, require_model_review=False):
+        approvals=None, seed=None, method=None, first_critic_report=None, require_model_review=False):
+    """Run every stage and write a new (or byte-identical) output directory. `method` is for tests only."""
     from integration.orchestrator import _source_snapshot
     started = time.monotonic()
+    if Path(out_dir).resolve().is_relative_to(Path(root).resolve()):
+        # Outputs inside the checkout would change the recorded working-tree state of later runs and of verify.
+        raise RunError('output_dir_must_be_outside_the_repository')
     if approvals is None:
         approvals = _load(approvals_path) if approvals_path else []
-    method = make_method(method_name, model_config, authorized)
+    method = method or make_method(method_name, model_config, authorized, seed)
     if require_model_review:
         if not isinstance(first_critic_report, dict):
             raise RunError('completed_model_critic_review_required')
@@ -219,16 +278,17 @@ def run(case, method_name, out_dir, *, root=ROOT, model_config=None, authorized=
                              first_critic_report=first_critic_report)
     hashes = _write(Path(out_dir), files)
     result = files['REVISION_RESULT.json']
+    config = getattr(method, 'config', None)
     manifest = {
-        'schema_version': 'm4-revision-r1v3-run/0.1.0', 'runner_version': RUNNER_VERSION, 'case': case,
+        'schema_version': MANIFEST_VERSION, 'runner_version': RUNNER_VERSION, 'case': case,
         'planted_defect_fixture': case == 'planted', 'method': result['method'],
-        'model_configuration': (result['trace'] or {}).get('configuration'),
+        'model_configuration': config.public_settings() if config is not None else None,
         'source_snapshot': _source_snapshot(Path(root)), 'stages': stages, 'artifacts': hashes,
-        'approvals_sha256': digest(approvals),
-        'model_inference_this_run': (result['trace'] or {}).get('completion') is not None,
-        'first_critic_report_reused': first_critic_report is not None,
+        'approvals_sha256': digest(approvals), 'model_inference': inference_status(result),
         'wall_seconds': round(time.monotonic() - started, 3),
-        'verify_command': f'python -m integration.revision_r1v3 verify --out-dir {out_dir}',
+        'interpretation': INTERPRETATION[case],
+        'planted_finding_approval': APPROVAL_NOTE if case == 'planted' else None,
+        'second_critic_role': SECOND_CRITIC_ROLE, 'relation_to_rq4': RQ4_RELATION,
         'safety_claim_verified': False}
     path = Path(out_dir) / 'RUN_MANIFEST.json'
     if path.exists():  # a repeat into the same directory: everything but the timing must be identical
@@ -242,44 +302,110 @@ def run(case, method_name, out_dir, *, root=ROOT, model_config=None, authorized=
     return manifest
 
 
-def verify(out_dir, *, root=ROOT):
-    """Recompute every deterministic step from saved outputs; replay a saved model reply. Returns a list of issues."""
+def manifest_issues(manifest, saved, recomputed_stages, current_snapshot, *, allow_other_source=False):
+    """Every way the manifest disagrees with the saved outputs, the recomputation or the source checkout."""
+    issues = []
+    if not isinstance(manifest, dict) or set(manifest) != set(MANIFEST_KEYS):
+        return ['manifest_fields']
+    result = saved.get('REVISION_RESULT.json')
+    if result is None:
+        return ['missing_artifact:REVISION_RESULT.json']
+    if (manifest['schema_version'], manifest['runner_version']) != (MANIFEST_VERSION, RUNNER_VERSION):
+        issues.append('manifest_version')
+    case = manifest['case']
+    if case not in INTERPRETATION:
+        return issues + ['manifest_case']
+    expected_text = {'planted_defect_fixture': case == 'planted', 'interpretation': INTERPRETATION[case],
+                     'planted_finding_approval': APPROVAL_NOTE if case == 'planted' else None,
+                     'second_critic_role': SECOND_CRITIC_ROLE, 'relation_to_rq4': RQ4_RELATION,
+                     'safety_claim_verified': False}
+    issues += ['manifest_' + key for key, value in expected_text.items() if manifest[key] != value]
+    # exact artifact set and hashes
+    expected = expected_artifacts(result)
+    if set(manifest['artifacts']) != expected:
+        issues.append('manifest_artifact_set')
+    if set(saved) != expected:
+        issues.append('saved_artifact_set')
+    issues += [f'artifact_hash:{name}' for name, sha in manifest['artifacts'].items()
+               if name not in saved or _file_sha256(saved[name]) != sha]
+    # recomputed stage summary, approvals, inference status
+    if manifest['stages'] != recomputed_stages:
+        issues.append('manifest_stages_differ_from_recomputation')
+    if manifest['approvals_sha256'] != digest(saved['REVISION_REQUEST.json']['approvals']):
+        issues.append('manifest_approvals_digest')
+    if manifest['model_inference'] != inference_status(result):
+        issues.append('manifest_model_inference_status')
+    # method and model configuration binding
+    method, config = manifest['method'], manifest['model_configuration']
+    if method != result['method']:
+        issues.append('manifest_method')
+    if method.get('kind') == 'model':
+        if not isinstance(config, dict) or config.get('model_id') != method.get('name') or (
+                config.get('model_revision') or 'unpinned') != method.get('version'):
+            issues.append('manifest_model_configuration_binding')
+        traced = (result.get('trace') or {}).get('configuration')
+        if traced is not None and traced != config:
+            issues.append('manifest_model_configuration_differs_from_trace')
+        if result['reply_status'] != 'not_called' and traced is None:
+            issues.append('model_trace_missing_configuration')
+    elif config is not None:
+        issues.append('manifest_model_configuration_without_model')
+    # source commit and provenance
+    snapshot = manifest['source_snapshot']
+    if not isinstance(snapshot, dict) or set(snapshot) != set(SNAPSHOT_KEYS) or not re.fullmatch(
+            r'[0-9a-f]{40}', str(snapshot.get('commit'))):
+        issues.append('manifest_source_snapshot')
+    elif not allow_other_source and (snapshot['commit'], snapshot['working_tree_changes_sha256']) != (
+            current_snapshot['commit'], current_snapshot['working_tree_changes_sha256']):
+        issues.append('verified_on_different_source_than_run')
+    if not isinstance(manifest['wall_seconds'], (int, float)) or manifest['wall_seconds'] < 0:
+        issues.append('manifest_wall_seconds')
+    # no artifact may claim verified safety
+    for name in ('REVISION_RESULT.json', 'CRITIC_REPORT_1.json', 'CRITIC_REPORT_2.json', 'FOLLOWUP.json'):
+        if name in saved and saved[name].get('safety_claim_verified') is not False:
+            issues.append('safety_claim_verified:' + name)
+    return issues
+
+
+def verify(out_dir, *, root=ROOT, allow_other_source=False):
+    """Recompute every deterministic step from saved outputs, replay a saved model reply, and check the manifest
+    against all of it. Returns a list of issues (empty: verified)."""
     from drafter.revision import r1v3 as RV
+    from integration.orchestrator import _source_snapshot
     out_dir = Path(out_dir)
-    manifest = _load(out_dir / 'RUN_MANIFEST.json')
-    saved = {name: _load(out_dir / name) for name in FILES if (out_dir / name).exists()}
-    issues = [f'artifact_hash:{name}' for name, sha in manifest['artifacts'].items()
-              if name not in saved or hashlib.sha256((out_dir / name).read_bytes()).hexdigest() != sha]
-    if set(saved) != set(manifest['artifacts']):
-        issues.append('manifest_artifact_inventory')
-    missing = [name for name in REQUIRED_FILES if name not in saved]
-    if missing:
-        return issues + [f'missing_required_artifact:{name}' for name in missing]
-    result = saved['REVISION_RESULT.json']
-    method = result['method']
-    if method['kind'] == 'deterministic':
-        replay = RV.TemplateMethod()
-    else:
-        completion = ((result.get('trace') or {}).get('completion') or {})
-        reply = completion.get('text') if completion.get('status') == 'ok' and not completion.get(
-            'response_redacted') else None
-        replay = RV.ReplayMethod(method['name'], method['version'], reply, result.get('trace'))
-        replay.kind = method['kind']
-    approvals = saved['REVISION_REQUEST.json']['approvals']
-    files, stages = pipeline(manifest['case'], replay, root=Path(root), approvals=approvals, first_critic_report=(
-        saved['CRITIC_REPORT_1.json'] if manifest.get('first_critic_report_reused') else None))
-    if stages != manifest['stages']:
-        issues.append('manifest_stages_differ_from_recheck')
-    if manifest['approvals_sha256'] != digest(approvals):
-        issues.append('manifest_approvals_differ_from_recheck')
+    try:
+        manifest = _load(out_dir / 'RUN_MANIFEST.json')
+    except (OSError, ValueError):
+        return ['manifest_unreadable']
+    try:
+        paths = [path for path in sorted(out_dir.glob('*.json')) if path.name != 'RUN_MANIFEST.json']
+        saved = {path.name: _load(path) for path in paths}
+        if not set(REQUIRED_FILES) <= set(saved) or not isinstance(manifest, dict):
+            return ['missing_core_artifacts']
+        result = saved['REVISION_RESULT.json']
+        method = result['method']
+        if method['kind'] == 'deterministic':
+            replay = RV.TemplateMethod()
+        else:
+            completion = ((result.get('trace') or {}).get('completion') or {})
+            replay = RV.ReplayMethod(method['name'], method['version'], completion.get('text'), result.get('trace'))
+            replay.kind = method['kind']
+        approvals = saved['REVISION_REQUEST.json']['approvals']
+        files, stages = pipeline(manifest.get('case'), replay, root=Path(root), approvals=approvals,
+                                 first_critic_report=saved['CRITIC_REPORT_1.json'])
+        issues = manifest_issues(manifest, saved, stages, _source_snapshot(Path(root)),
+                                 allow_other_source=allow_other_source)
+        if isinstance(manifest.get('artifacts'), dict):
+            issues += [f'artifact_hash:{path.name}' for path in paths if path.name in manifest['artifacts']
+                       and hashlib.sha256(path.read_bytes()).hexdigest() != manifest['artifacts'][path.name]]
+    except Exception as error:  # any failure to recompute is a verification failure, reported, not raised
+        return ['recomputation_failed:' + type(error).__name__ + ':' + str(error)[:200]]
     for name in FILES:
         if (name in files) != (name in saved):
             issues.append('stage_presence:' + name)
         elif name in files and digest(files[name]) != digest(saved[name]):
             issues.append('recomputed_differs:' + name)
-    if result.get('safety_claim_verified') is not False:
-        issues.append('safety_claim_verified')
-    return issues
+    return sorted(set(issues))
 
 
 def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT, require_model_review=False):
@@ -288,6 +414,9 @@ def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT, 
     from integration.orchestrator import _atomic_new_or_identical
 
     run_dir = Path(run_dir)
+    out_path = Path(out_path)
+    if out_path.resolve().parent == run_dir.resolve():
+        raise RunError('separate_followup_requires_a_subdirectory_or_external_path')
     issues = verify(run_dir, root=root)
     if issues:
         raise RunError('revision_run_verification_failed: ' + ', '.join(issues))
@@ -303,7 +432,6 @@ def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT, 
         if _completed_model_settings(second_report) != first_settings:
             raise RunError('second_critic_model_settings_differ')
     followup = RV.followup(revision_request, result, second_request, second_report)
-    out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     _atomic_new_or_identical(out_path, canonical(followup) + b'\n')
     return followup
@@ -330,8 +458,11 @@ def main(argv=None):
     r.add_argument('--approvals', help='JSON list of recorded human decisions bound to the first Critic report')
     r.add_argument('--first-critic-report', help='reuse the exact Critic report used for the approval decisions')
     r.add_argument('--authorize-model-execution', action='store_true')
+    r.add_argument('--seed', type=int, help='override the model configuration seed (recorded in the manifest)')
     v = sub.add_parser('verify')
     v.add_argument('--out-dir', required=True)
+    v.add_argument('--allow-other-source', action='store_true',
+                   help='verify on a different commit or working tree than the run (reported, not checked)')
     f = sub.add_parser('followup', help='check and attach a separately executed second Critic report')
     f.add_argument('--run-dir', required=True)
     f.add_argument('--second-critic-report', required=True)
@@ -371,18 +502,18 @@ def main(argv=None):
         return 0
     if args.command == 'run':
         manifest = run(args.case, args.method, args.out_dir, model_config=args.model_config,
-                       authorized=args.authorize_model_execution, approvals_path=args.approvals,
+                       authorized=args.authorize_model_execution, approvals_path=args.approvals, seed=args.seed,
                        first_critic_report=_load(args.first_critic_report) if args.first_critic_report else None,
                        require_model_review=args.require_model_review)
         print(json.dumps({'case': manifest['case'], 'method': manifest['method'], 'stages': manifest['stages'],
-                          'out_dir': args.out_dir}, indent=2))
+                          'model_inference': manifest['model_inference'], 'out_dir': args.out_dir}, indent=2))
         return 0
     if args.command == 'followup':
         attach_second_critic_report(args.run_dir, _load(args.second_critic_report), args.out,
                                     require_model_review=args.require_model_review)
         print('PASS: second Critic follow-up saved to', args.out)
         return 0
-    issues = verify(args.out_dir)
+    issues = verify(args.out_dir, allow_other_source=args.allow_other_source)
     print('PASS: all saved outputs recomputed' if not issues else 'FAIL:\n- ' + '\n- '.join(issues))
     return 0 if not issues else 1
 

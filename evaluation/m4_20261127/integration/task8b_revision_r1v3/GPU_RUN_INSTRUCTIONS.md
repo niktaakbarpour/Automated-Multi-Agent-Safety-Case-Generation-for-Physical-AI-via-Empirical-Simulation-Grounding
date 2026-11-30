@@ -8,11 +8,11 @@ artifacts. It requires no fresh retrieval, Checker run, or Drafter generation.
 
 ## Checkout and CPU preflight
 
-Start from the exact Task 3 GitHub commit shared with the PR. The handoff
-builds on [PR #74](https://github.com/niktaakbarpour/Automated-Multi-Agent-Safety-Case-Generation-for-Physical-AI-via-Empirical-Simulation-Grounding/pull/74)
-at `0c6276fd16b41e1fb0ad4c7773ed75b6e171674f`. That commit passed
-[the M4 CPU workflow](https://github.com/niktaakbarpour/Automated-Multi-Agent-Safety-Case-Generation-for-Physical-AI-via-Empirical-Simulation-Grounding/actions/runs/46304575051).
-Use the Task 3 PR's own CPU result for the exact execution commit.
+Start from the exact execution commit in the description of
+[PR #75](https://github.com/niktaakbarpour/Automated-Multi-Agent-Safety-Case-Generation-for-Physical-AI-via-Empirical-Simulation-Grounding/pull/75).
+Confirm that its M4 CPU workflow passed. It includes the reconciled
+Critic and Revision integration from
+[PR #74](https://github.com/niktaakbarpour/Automated-Multi-Agent-Safety-Case-Generation-for-Physical-AI-via-Empirical-Simulation-Grounding/pull/74).
 
 Use a clean checkout and a Python 3.12 client environment. Set `TASK3_COMMIT`
 to the full supplied commit SHA, `TASK3_PR` to its PR number, and `RUNS` to a
@@ -76,12 +76,13 @@ confirmation. [vLLM structured output documentation](https://docs.vllm.ai/en/v0.
 | Stage | Format | Temperature | Top-p | Top-k | Seed | Output token cap | Timeout |
 |---|---|---:|---:|---:|---:|---:|---:|
 | First and second Critic | JSON object | 0.6 | 0.95 | 20 | unset | 8192 | 600 s |
-| Revision | JSON schema | 0.7 | 0.8 | server default | 42 | 8192 | 300 s |
+| Revision | JSON schema | 0.7 | 0.8 | server default | 42 genuine, 42/43/44 planted | 8192 | 300 s |
 
 Thinking is disabled in both clients. The first and second Critic use identical
 settings. Revision uses the [checked-in configuration](QWEN3_32B_REVISION_MODEL_CONFIG.json),
-including the 1 MiB response cap. The Revision repeat runs retain seed 42, so
-treat them as repeated runs at one configured seed.
+including the 1 MiB response cap. The three planted repetitions use predefined
+distinct seeds 42, 43, and 44 with the same inputs, approvals and other
+settings. Each run records its effective seed in the manifest.
 
 In a separate Hestia shell, set `SERVER_PY` to the vLLM environment's Python,
 `MODEL_SNAPSHOT` to the approved local snapshot directory, `RUNS` to the same
@@ -179,27 +180,28 @@ findings, reset `RUNS`, `CFG`, and `BASE_URL` and re-enter only the
 
 ```bash
 run_revision_and_second_critic() {
-  local case="$1" first="$RUNS/$1/first" revision="$RUNS/$1/$2"
+  local case="$1" first="$RUNS/$1/first" revision="$RUNS/$1/$2" seed="$3"
   if [[ -e "$revision" ]]; then
     printf 'Revision output directory already exists %s\n' "$revision" >&2
     return 2
   fi
   python -m integration.revision_r1v3 run --case "$case" --method model --require-model-review \
-    --model-config "$CFG" --authorize-model-execution \
+    --model-config "$CFG" --seed "$seed" --authorize-model-execution \
     --first-critic-report "$first/CRITIC_REPORT_1.json" --approvals "$first/APPROVALS.json" \
     --out-dir "$revision" || return
   python -m integration.revision_r1v3 verify --out-dir "$revision" || return
   if [[ -f "$revision/CRITIC_REQUEST_2.json" ]]; then
-    run_critic "$revision/CRITIC_REQUEST_2.json" "$revision/CRITIC_REPORT_2_MODEL.json" || return
+    mkdir "$revision/model-second" || return
+    run_critic "$revision/CRITIC_REQUEST_2.json" "$revision/model-second/CRITIC_REPORT_2_MODEL.json" || return
     python -m integration.revision_r1v3 followup --run-dir "$revision" --require-model-review \
-      --second-critic-report "$revision/CRITIC_REPORT_2_MODEL.json" \
-      --out "$revision/FOLLOWUP_MODEL.json"
+      --second-critic-report "$revision/model-second/CRITIC_REPORT_2_MODEL.json" \
+      --out "$revision/model-second/FOLLOWUP_MODEL.json"
   fi
 }
 
-run_revision_and_second_critic genuine qwen-r1
-for r in 1 2 3; do
-  run_revision_and_second_critic planted "qwen-r$r"
+run_revision_and_second_critic genuine qwen-r1 42
+for seed in 42 43 44; do
+  run_revision_and_second_critic planted "qwen-seed$seed" "$seed"
 done
 ```
 
@@ -208,8 +210,8 @@ requires no Revision or second Critic call. A run can also show `missing`,
 `abstained`, or `invalid_*`. Read `REVISION_RESULT.json` for the recorded
 diagnostics. Run the second Critic only when the runner emits
 `CRITIC_REQUEST_2.json` from an accepted revision.
-To retry Revision, pass a new run name to `run_revision_and_second_critic`
-and preserve the first report and its decisions. The two Critic reports
+To retry Revision, pass a new run name and the original seed to
+`run_revision_and_second_critic` and preserve the first report and its decisions. The two Critic reports
 must record the same model settings before the second report can be attached.
 
 ## Verify and return the outputs
@@ -220,14 +222,24 @@ for d in "$RUNS"/genuine/qwen-*/ "$RUNS"/planted/qwen-*/; do
   python -m integration.revision_r1v3 verify --out-dir "$d"
   if [[ -f "$d/CRITIC_REQUEST_2.json" ]]; then
     python -m integration.revision_r1v3 followup --run-dir "$d" --require-model-review \
-      --second-critic-report "$d/CRITIC_REPORT_2_MODEL.json" --out "$d/FOLLOWUP_MODEL.json"
+      --second-critic-report "$d/model-second/CRITIC_REPORT_2_MODEL.json" --out "$d/model-second/FOLLOWUP_MODEL.json"
   fi
 done
 ```
 
-These validation commands replay the saved reports and Revision reply on CPU.
-A passing replay confirms consistency of the saved artifacts. An inference
-failure can still replay consistently, so read the actual stage statuses.
+Run validation on the same clean checkout used for execution. The CPU replay
+checks the exact top-level artifact set and hashes, stage summary, approval
+digest, model configuration and seed, trace-derived inference status, source
+commit and worktree, and safety flag. The model-backed second report and its
+follow-up live in `model-second/` so they can be validated separately.
+
+Check `model_inference.status` in each manifest. It records
+`not_applicable_no_model_method` (template),
+`skipped_no_actionable_findings` (no actionable findings),
+`failed_before_request` (discovery failed),
+`attempted_failed` (no usable completion), or `completed`
+(a usable completion arrived). A passing replay can preserve a recorded
+failure. Check Revision's stage status separately to see whether it accepted an edit.
 
 | JSON artifact | Contents |
 |---|---|
@@ -245,7 +257,10 @@ reports and any failed attempts. Share through the team's approved channel for
 raw run outputs. Include the server and model snapshot details when reusing a
 running server.
 
-The scope and evidence stay fixed. All five physical outcomes remain
-`insufficient_information`. The second Critic’s findings still need human
-interpretation. The planted comparison demonstrates the workflow on one
-labelled fixture.
+The genuine case reviews the preserved Task 8A argument. The three seeded
+repetitions exercise Revision on a single labelled planted defect and
+characterize variation on that fixture. The completed
+[RQ4 effectiveness experiment](../../rq4/finalized_results/) remains a
+separate analysis. Keep the results separate. The scope and evidence stay
+fixed, and all five physical outcomes remain `insufficient_information`.
+The second Critic's findings still need human interpretation.

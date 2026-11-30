@@ -41,10 +41,13 @@ python evaluation/m4_20261127/integration/gsn_review/gsn_agreement.py agreement 
     --form-a /private/path/alex.csv --form-b /private/path/ryiad.csv --out /private/path/agreement.json
 ```
 
-It checks both forms (five objects, allowed answers, notes where required), reports raw agreement per question and
-overall, Cohen's kappa where it is defined, and lists every disagreement. With five objects per question, kappa is
-unstable and is reported only with the raw agreement. It also writes a reconciliation form with the agreed rows
-pre-filled and the disagreements left blank for the two reviewers to settle together.
+It checks both forms (five objects, allowed answers, notes where required) and lists every disagreement. The primary
+result is the raw agreement count per question (agree out of 5). Cohen's kappa is given per question only, as a
+secondary figure: with five objects it is unstable, and it is reported as `undefined` (not 0, not perfect) when both
+reviewers give one and the same answer to all five objects. No pooled kappa is computed, because the six questions
+measure different things and `unsupported_guarantee_present` has the opposite polarity. It also writes a
+reconciliation form with the agreed answers pre-filled and the disagreements left blank for the two reviewers to
+settle together.
 
 ```sh
 python evaluation/m4_20261127/integration/gsn_review/gsn_agreement.py summarize \

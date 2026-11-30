@@ -298,6 +298,11 @@ A separate, versioned path for the R1 v3 Drafter argument (`draft-argument/0.2.0
   `prompts/revision_r1v3_v1.md`, reply schema without counted bounds), `ReplayMethod` (re-reads a saved reply).
   Both methods get the same permitted information, which holds no method name and no reference label.
 
+Interpretation: the genuine Task 8A case shows correct skipping when nothing is actionable; the planted-defect case
+demonstrates the integrated pathway, not general revision effectiveness; the planted-finding approval is not an
+independent human approval; the second Critic gives follow-up signals, not correctness labels or physical safety
+verification; and the RQ4 results stay a separate experiment.
+
 End to end: `python -m integration.revision_r1v3 run|verify|check-fixture` (see
 `evaluation/m4_20261127/integration/task8b_revision_r1v3/GPU_RUN_INSTRUCTIONS.md`).
 Tests: `drafter/tests/test_revision_r1v3.py`, `integration/tests/test_revision_r1v3_pipeline.py`.
