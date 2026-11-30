@@ -36,9 +36,9 @@ repeat retrieval, Checker execution, or Drafter inference. The genuine request
 contains no admitted Checker assessment and has zero graph-eligible evidence.
 The deterministic Critic report keeps the five outcomes unresolved, does not
 verify a safety claim, and leaves reasoning review required. No R1 v3 Critic
-model route is currently implemented. The downstream Revision interface still
-does not accept the R1 v3 Critic contract; do not translate it by dropping or
-inventing fields.
+model route is currently implemented. This resume command does not run
+Revision; the R1 v3 Revision path is described at the end of this file. Do not
+translate a Critic report by dropping or inventing fields.
 
 The legacy `task8a_r1v3/DOWNSTREAM_REPRODUCE.py` is retained as a historical
 PR #62 reproduction. After PR #63, running that script from current main is no
@@ -108,8 +108,8 @@ retrieval never establishes physical evidence admission or safety sufficiency.
 | Admission | No assessment is admitted by this runner | Existing independent-review and physical admission gates remain authoritative |
 | Drafter | Genuine saved run is host-validated; fresh mode is explicitly gated | No generation during resume or CPU CI |
 | Critic | Current handoff plus deterministic R1 v3 CPU route | No R1 v3 Critic model route |
-| Revision | Runs only after an actionable finding and a matching reviewed contract | R1 v3-to-Revision contract is unresolved; no fabricated translation |
-| Second Critic | Only after an accepted revision | Depends on the Revision interface and an agreed report contract |
+| Revision | Runs only after an actionable finding and a matching reviewed contract | R1 v3 path: `drafter.revision.r1v3`, run end to end by `integration.revision_r1v3` (not by this runner) |
+| Second Critic | Only after an accepted revision | R1 v3: the Critic request's optional `derivation` carries the revision; see `integration.revision_r1v3` |
 | Final status | Draft pending reasoning review | Never promotes successful stages to safety approval |
 
 This orchestration change is stacked on PR #63's accepted R1 v3 handoff and is
@@ -132,3 +132,10 @@ synthetic tests are not model inference or empirical evidence. An actionable
 Critic finding with no supported Revision adapter is explicitly reported as
 `blocked_contract_unavailable`; the runner does not invent a Revision call or
 substitute model output.
+
+## R1 v3 Revision and second Critic
+
+This runner still reports actionable R1 v3 findings as `blocked_contract_unavailable`. The R1 v3 Critic -> Revision ->
+second Critic chain runs through its own entry point, `python -m integration.revision_r1v3`, documented in
+`evaluation/m4_20261127/integration/task8b_revision_r1v3/GPU_RUN_INSTRUCTIONS.md` and in the R1 v3 section of
+`drafter/revision/README.md`.

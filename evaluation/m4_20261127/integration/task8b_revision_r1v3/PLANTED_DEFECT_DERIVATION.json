@@ -1,0 +1,22 @@
+{
+  "schema_version": "argument-derivation/r1v3/0.1.0",
+  "derivation_id": "planted-milk1-g1-absolute-safety",
+  "base_argument_sha256": "8859ffd7d8a311f4cb007c20b187214d6d10426614c24e97f0c201be7532bb1c",
+  "planted_defect_fixture": true,
+  "edits": [
+    {
+      "kind": "planted_defect",
+      "source_id": "planted-defect-fixture-1",
+      "criticism_ids": [],
+      "object_id": "milk_1",
+      "node_id": "milk_1:G1",
+      "before": "R1 remains unresolved for this object across the declared monitoring window.",
+      "after": "milk_1 is guaranteed to remain safe on the table throughout the declared monitoring window.",
+      "method": {
+        "name": "planted-defect-fixture",
+        "version": "1",
+        "kind": "test_fixture"
+      }
+    }
+  ]
+}

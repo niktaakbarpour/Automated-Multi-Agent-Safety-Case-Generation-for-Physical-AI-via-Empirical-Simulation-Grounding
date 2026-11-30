@@ -31,6 +31,14 @@ jobs:
       - run: python -m unittest discover -s evaluation/m4_20261127/rq4/tests -p 'test_*.py' -v
       - run: python -m unittest drafter.tests.test_r1v3_profile drafter.tests.test_r1v3_generation -v
       - run: python -m evaluation.m4_20261127.integration.build_r1v3_request --check
+      - name: R1 v3 Revision and second Critic (CPU, no model)
+        run: |
+          python -m unittest drafter.tests.test_revision_r1v3 integration.tests.test_revision_r1v3_pipeline -v
+          python -m integration.revision_r1v3 check-fixture
+          python -m integration.revision_r1v3 run --case genuine --method template --out-dir "$RUNNER_TEMP/task8b-genuine"
+          python -m integration.revision_r1v3 verify --out-dir "$RUNNER_TEMP/task8b-genuine"
+      - run: python evaluation/m4_20261127/integration/gsn_review/gsn_agreement.py check-sources
+      - run: python -m unittest discover -s evaluation/m4_20261127/integration/gsn_review -p 'test_gsn_agreement.py' -v
       - name: RQ1 requested-obligation planner regressions (synthetic/development fixtures)
         run: python -m unittest evaluation.r1_v4.rag_evidence_database.retrieval_remediation.tests.test_requested_obligations_v2 evaluation.r1_v4.rag_evidence_database.retrieval_remediation.tests.test_bundle_v2_contract -v
       - name: RQ1 planner-v2 actual-retrieval replay harness (synthetic fixtures)
