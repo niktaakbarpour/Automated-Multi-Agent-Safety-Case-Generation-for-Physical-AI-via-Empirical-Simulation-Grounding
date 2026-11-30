@@ -81,15 +81,15 @@ class R1V3HandoffTests(unittest.TestCase):
                          expected)
         self.assertEqual(canonical(critic_request), before)
 
-    def test_public_critic_does_not_call_requested_backend(self):
+    def test_public_critic_calls_requested_backend_after_validation(self):
         critic_request, _ = build_critic_request(self.drafter_request, self.run_report)
         backend = ScriptedLLM('{"findings": []}')
-        with patch.object(backend, 'complete') as complete:
+        with patch.object(backend, 'complete', wraps=backend.complete) as complete:
             report = review(critic_request, backend)
-        complete.assert_not_called()
+        complete.assert_called_once()
         self.assertTrue(report['input_valid'])
-        self.assertEqual(report['review_status'], 'completed_llm_failed')
-        self.assertFalse(report['llm']['called'])
+        self.assertEqual(report['review_status'], 'completed')
+        self.assertTrue(report['llm']['called'])
         self.assertEqual(report['summary']['accepted_execution_outcome'], INSUFFICIENT)
 
     def test_public_critic_rejects_tampered_original_without_calling_backend(self):

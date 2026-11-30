@@ -154,6 +154,10 @@ The Critic recomputes the hashes but cannot open the database or the sources, so
 
 ## What the Critic accepts from the model
 
+For R1 v3, see the [model-backed Critic handoff](../integration/ORCHESTRATION.md#model-backed-critic-review).
+The R1 v3 prompt can propose wording-level evidence, scope, and coverage findings.
+The screening rules below describe R1 v2.
+
 The model step can never break or silently weaken a review (`llm.run`). Building the prompt, the call, parsing and screening all run inside one error boundary. A reply that cannot be used (no JSON, `findings` not a list, an empty or non-text reply, a timeout) gives `review_status: completed_llm_failed` with the error, and the rule-based findings stay; it is never turned into an empty critique.
 
 Each model finding is then checked on its own, and rejected (kept under `rejected_llm_findings` with the reason) unless:

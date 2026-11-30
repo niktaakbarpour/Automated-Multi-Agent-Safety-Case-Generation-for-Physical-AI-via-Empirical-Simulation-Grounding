@@ -28,6 +28,8 @@ jobs:
         run: python -m unittest discover -s evaluation/r1_v3/tests -p 'test_checker.py' -v
       - run: python integration/replay_m4_tables.py
       - run: python -m unittest integration.tests.test_handoff integration.tests.test_r1v3_handoff integration.tests.test_replay_m4_tables integration.tests.test_orchestrator -v
+      - name: Verify R1 v3 model review with offline fixtures
+        run: python -m unittest critic.tests.test_r1v3_model_review -v
       - run: python -m unittest discover -s evaluation/m4_20261127/rq4/tests -p 'test_*.py' -v
       - run: python -m unittest drafter.tests.test_r1v3_profile drafter.tests.test_r1v3_generation -v
       - run: python -m evaluation.m4_20261127.integration.build_r1v3_request --check
