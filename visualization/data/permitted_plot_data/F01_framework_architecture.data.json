@@ -1,0 +1,9 @@
+{
+  "layers": [
+    "Physical execution & requirements",
+    "Empirical evidence processing",
+    "Multi-agent argument generation"
+  ],
+  "pathways": "solid=implemented/validated software; dashed=empirically unvalidated",
+  "claim": "no physical safety established"
+}

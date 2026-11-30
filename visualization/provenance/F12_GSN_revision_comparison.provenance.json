@@ -1,0 +1,12 @@
+{
+  "figure_id": "F12_GSN_revision_comparison",
+  "source_commit": "9c74e448ebd0484c9127a2f873dd23b6a458b680",
+  "source_artifacts": [
+    {
+      "path": "authorized local RQ4 detail interface; see README and data/README.md",
+      "sha256": null
+    }
+  ],
+  "plotted_values": "Actual local model text is excluded from this package.",
+  "generation_status": "requires authorized --rq4-detail-root"
+}
