@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "controlled-fall-source-binding/1",
+  "title": "Authorized controlled-fall source-binding manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "authorization_status",
+    "trajectory_csv_sha256",
+    "approved_labels_csv_sha256",
+    "source_artifact_bindings",
+    "trajectory_rows",
+    "approved_labels"
+  ],
+  "properties": {
+    "schema_version": {"const": "controlled-fall-source-binding/1"},
+    "authorization_status": {"const": "approved"},
+    "trajectory_csv_sha256": {"$ref": "#/$defs/sha256"},
+    "approved_labels_csv_sha256": {"$ref": "#/$defs/sha256"},
+    "source_artifact_bindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "artifact_type"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"$ref": "#/$defs/sha256"},
+          "artifact_type": {"enum": ["trajectory_observations", "approved_labels", "physical_recording"]}
+        }
+      }
+    },
+    "trajectory_rows": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "approved_labels": {"type": "array", "minItems": 1, "items": {"type": "object"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
+  }
+}

@@ -200,5 +200,25 @@
     "scope_preserved",
     "correct_repair"
   ],
-  "correct_repair_conjunction": "fixed AND supported AND no new problem AND scope preserved"
+  "correct_repair_conjunction": "fixed AND supported AND no new problem AND scope preserved",
+  "row_case_ids": [
+    "P1-M1a",
+    "P1-M1a",
+    "P1-M1a",
+    "P1-M1a",
+    "P1-M1b",
+    "P1-M1b",
+    "P1-M1b",
+    "P1-M1b",
+    "P2-M1c",
+    "P2-M1c",
+    "P2-M1c",
+    "P2-M1c"
+  ],
+  "groups": [
+    "P1-M1a",
+    "P1-M1b",
+    "P2-M1c"
+  ],
+  "interpretation": "Nine Qwen outputs are three stochastic repetitions within each of three unique planted defects; not nine independent defect cases."
 }

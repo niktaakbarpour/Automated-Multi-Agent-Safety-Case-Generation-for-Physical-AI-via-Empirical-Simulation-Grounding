@@ -63,5 +63,96 @@
       "determinate_decisions": 20,
       "object_units": 50
     }
-  }
+  },
+  "flow_edges": [
+    {
+      "source": "same",
+      "target": "same_app",
+      "count": 20,
+      "start": [
+        1.9000000000000001,
+        8.02
+      ],
+      "end": [
+        5.25,
+        8.02
+      ],
+      "ribbon_width": 0.36
+    },
+    {
+      "source": "same",
+      "target": "same_na",
+      "count": 30,
+      "start": [
+        1.9000000000000001,
+        7.57
+      ],
+      "end": [
+        5.25,
+        7.57
+      ],
+      "ribbon_width": 0.5399999999999999
+    },
+    {
+      "source": "changed",
+      "target": "changed_app",
+      "count": 100,
+      "start": [
+        1.9000000000000001,
+        5.2
+      ],
+      "end": [
+        5.25,
+        5.2
+      ],
+      "ribbon_width": 1.7999999999999998
+    },
+    {
+      "source": "changed",
+      "target": "changed_na",
+      "count": 150,
+      "start": [
+        1.9000000000000001,
+        2.95
+      ],
+      "end": [
+        5.25,
+        2.95
+      ],
+      "ribbon_width": 2.6999999999999997
+    },
+    {
+      "source": "same_app",
+      "target": "same_det",
+      "count": 20,
+      "start": [
+        5.449999999999999,
+        8.02
+      ],
+      "end": [
+        8.9,
+        8.02
+      ],
+      "ribbon_width": 0.36
+    },
+    {
+      "source": "changed_app",
+      "target": "changed_abs",
+      "count": 100,
+      "start": [
+        5.449999999999999,
+        5.2
+      ],
+      "end": [
+        8.9,
+        5.2
+      ],
+      "ribbon_width": 1.7999999999999998
+    }
+  ],
+  "stage_totals": {
+    "cohort_to_applicability": 300,
+    "applicability_to_outcome": 120
+  },
+  "topology_assertion": "Tested ribbon edges are the rendered edge endpoints. No non-applicable node connects to a Checker outcome. Width is count-proportional."
 }

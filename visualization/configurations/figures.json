@@ -30,13 +30,13 @@
     "F10",
     "F11",
     "F11V",
-    "F12",
-    "F13",
     "F11_OBJ1",
     "F11_OBJ2",
     "F11_OBJ3",
     "F11_OBJ4",
-    "F11_OBJ5"
+    "F11_OBJ5",
+    "F12",
+    "F13"
   ],
   "layout_options": {
     "F01": [
@@ -46,8 +46,11 @@
     "F05": "proportional ribbons with tested source-target topology",
     "F11": "one accepted object-level argument per figure; five separate supplementary graphs"
   },
+  "historical_figure_ids": {
+    "F11_ALL": "Superseded by F11_OBJ1 through F11_OBJ5 so each accepted object-level graph remains readable; not supported by the final CLI."
+  },
   "restricted_inputs": {
-    "F07": "--trajectory-csv and --approved-labels-csv",
+    "F07": "--trajectory-csv, --approved-labels-csv, --source-manifest, and independently supplied --source-manifest-sha256",
     "F12": "--rq4-detail-root"
   }
 }

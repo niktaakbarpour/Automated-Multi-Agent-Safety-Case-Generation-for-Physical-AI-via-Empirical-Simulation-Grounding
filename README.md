@@ -93,7 +93,7 @@ python -m visualization.generate_all --repo-root . --output-dir figures/generate
 SAFETY_REPO_ROOT="$PWD" python -m pytest visualization/tests -q
 ```
 
-Use `--figure F05` to generate one figure. To run the source-binding test for F12, set `RQ4_DETAIL_ROOT` to a separately authorized local RQ4 detail-artifact directory; without it, that test is explicitly skipped. F07 requires separately authorized, source-bound trajectory and approved-label CSVs matching `visualization/data/`; neither is distributed. F12 requires the RQ4 detail directory via `--rq4-detail-root` for source-bound revision statements; confidential review submissions and reviewer identifiers are not included. Without these inputs, restricted figures remain explicitly blocked. Figure data provenance and source hashes are recorded alongside generated outputs.
+Use `--figure F05` to generate one figure in a new or empty output directory. The public CPU workflow runs the saved-result validators, tests, and complete public regeneration. Without authorized inputs, it verifies F07 and F12 remain explicitly blocked and reports the F12 local-source integration test as skipped. F07 requires source-bound trajectory and approved-label CSVs plus `--source-manifest` and independently supplied `--source-manifest-sha256`; recordings and labels are not distributed. F12 requires the separately authorized local RQ4 detail directory via `--rq4-detail-root`; confidential review submissions and reviewer identifiers are not included. Provenance distinguishes the frozen result-source commit from the visualization generation commit and includes source/code hashes.
 
 ## Tests and hardware
 

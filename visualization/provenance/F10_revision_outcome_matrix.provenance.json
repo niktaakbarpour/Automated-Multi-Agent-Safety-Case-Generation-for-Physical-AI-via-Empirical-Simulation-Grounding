@@ -1,6 +1,6 @@
 {
   "figure_id": "F10",
-  "source_commit": "9c74e448ebd0484c9127a2f873dd23b6a458b680",
+  "source_commit": "14d10980ddeef236b689370b33b0d53f4a9844f2",
   "source_artifacts": [
     {
       "path": "evaluation/m4_20261127/rq4/finalized_results/RQ4_PER_OUTPUT.csv",
@@ -22,11 +22,11 @@
   "visualization_code": [
     {
       "path": "common.py",
-      "sha256": "960b3bf9559b482b3921531244fddb5493dd223e57cd77484fe25847d088be3e"
+      "sha256": "63afcfedbeb726b44bbbdd14358b8cd5cd6bb24e7a8843c55132fc4b4f5c9400"
     },
     {
       "path": "data_loader.py",
-      "sha256": "7693a77a0609dff50532438b09fe7fc726977101bf86d7efa8c547f59b75e9e2"
+      "sha256": "affa1b9c5520ca2ff77056a3e3ea8fa435f7e367277de928694951d526661a21"
     },
     {
       "path": "figures/__init__.py",
@@ -34,7 +34,7 @@
     },
     {
       "path": "figures/all_object_gsns.py",
-      "sha256": "2321c70fa9dc80e9ef30a70546bd39dd4403471aad7e4aae2ddfd9374732b37f"
+      "sha256": "988a7f0f7b2e1795041b6985d3b7ca760cf0f20d4df1850bb1dd22ab5a5ff7d2"
     },
     {
       "path": "figures/checker_classification.py",
@@ -82,7 +82,7 @@
     },
     {
       "path": "figures/render.py",
-      "sha256": "629a0e70de8c872f6d35aefeac1b285d6bcb79469646a284867679360d248ad5"
+      "sha256": "6367df9bd298fab4eaad74554f12147f7704a3e72b372146231812fe9753b5fb"
     },
     {
       "path": "figures/retrieval_outcomes.py",
@@ -102,11 +102,11 @@
     },
     {
       "path": "generate_all.py",
-      "sha256": "00a7cdc75d6f98ce5d64d24612ae494a0574449b2a5b8c0d5c8c66f28db24861"
+      "sha256": "83a53c7b0529c9530e3972d5c89a22320e25a344c4c11222d5df5530ec0564f9"
     },
     {
       "path": "style.py",
-      "sha256": "a6686a0dcc1779fdf7992a461826de345075bb2f7b243f8efff2cab39ae5d8cd"
+      "sha256": "e35940c03c7887391e338bc663f4c676d24a3a0fb7856839ee716e4a2890769b"
     }
   ],
   "plotted_values": {
@@ -311,7 +311,27 @@
       "scope_preserved",
       "correct_repair"
     ],
-    "correct_repair_conjunction": "fixed AND supported AND no new problem AND scope preserved"
+    "correct_repair_conjunction": "fixed AND supported AND no new problem AND scope preserved",
+    "row_case_ids": [
+      "P1-M1a",
+      "P1-M1a",
+      "P1-M1a",
+      "P1-M1a",
+      "P1-M1b",
+      "P1-M1b",
+      "P1-M1b",
+      "P1-M1b",
+      "P2-M1c",
+      "P2-M1c",
+      "P2-M1c",
+      "P2-M1c"
+    ],
+    "groups": [
+      "P1-M1a",
+      "P1-M1b",
+      "P2-M1c"
+    ],
+    "interpretation": "Nine Qwen outputs are three stochastic repetitions within each of three unique planted defects; not nine independent defect cases."
   },
   "extraction": "deterministic extraction from published source tables and saved result reports; detailed transformation is stated in the figure data",
   "transformations": "direct count/rate plotting; percentages derived only from stated numerators and denominators; no fabricated uncertainty or significance",
@@ -332,7 +352,11 @@
       "lightblue": "#DCE8F3",
       "gray": "#B8BEC7",
       "dark": "#242832",
-      "white": "#FFFFFF"
+      "white": "#FFFFFF",
+      "pale_green": "#EAF3EC",
+      "pale_orange": "#FBEEE5",
+      "pale_purple": "#F3EAF0",
+      "grid": "#E3E7EC"
     },
     "font_family": "DejaVu Sans",
     "deterministic_layout": true

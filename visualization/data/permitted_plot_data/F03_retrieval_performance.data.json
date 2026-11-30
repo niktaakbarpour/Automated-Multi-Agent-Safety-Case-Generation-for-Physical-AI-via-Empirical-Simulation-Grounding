@@ -28,6 +28,10 @@
       ]
     ]
   ],
+  "historical_ranking_axis": [
+    0,
+    1
+  ],
   "full_n136": {
     "exact": [
       0.544,
@@ -116,5 +120,17 @@
       "6/6"
     ]
   },
-  "note": "No physical evidence sufficiency inferred."
+  "family_methods": [
+    "Exact selector",
+    "Lexical",
+    "Semantic",
+    "Field / single source",
+    "Hybrid / single source",
+    "Multi-source bundle"
+  ],
+  "heatmap_common_scale": [
+    0,
+    1
+  ],
+  "note": "Exact method receives structured selectors; retrieval methods differ in endpoint coverage. Relevance does not establish physical evidence sufficiency."
 }

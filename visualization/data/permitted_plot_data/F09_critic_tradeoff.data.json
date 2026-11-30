@@ -28,5 +28,25 @@
     22,
     21,
     20
-  ]
+  ],
+  "condition_labels": [
+    "T: text-only",
+    "R: retrieval-augmented",
+    "C: retrieval plus Checker-admission status, with no admitted physical verdict"
+  ],
+  "scatter_axis_bounds": {
+    "false_positive_rate": [
+      0,
+      0.4
+    ],
+    "mutation_detection_rate": [
+      0,
+      0.5
+    ]
+  },
+  "overall_correctness_axis_bounds": [
+    0,
+    1
+  ],
+  "interpretation": "Mutation detection and clean-control false positives rise descriptively across categories; overall reference correctness does not improve consistently."
 }

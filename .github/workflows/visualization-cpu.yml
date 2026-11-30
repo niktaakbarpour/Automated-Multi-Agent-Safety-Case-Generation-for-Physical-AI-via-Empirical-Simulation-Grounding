@@ -1,0 +1,73 @@
+name: Visualization CPU reproduction
+
+on:
+  push:
+    paths:
+      - "visualization/**"
+      - ".github/workflows/visualization-cpu.yml"
+      - "README.md"
+      - "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/**"
+      - "evaluation/m4_20261127/rq2/**"
+      - "evaluation/m4_20261127/rq3/**"
+      - "evaluation/m4_20261127/rq4/finalized_results/**"
+      - "evaluation/m4_20261127/integration/task8a_r1v3/**"
+      - "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json"
+  pull_request:
+    paths:
+      - "visualization/**"
+      - ".github/workflows/visualization-cpu.yml"
+      - "README.md"
+      - "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/**"
+      - "evaluation/m4_20261127/rq2/**"
+      - "evaluation/m4_20261127/rq3/**"
+      - "evaluation/m4_20261127/rq4/finalized_results/**"
+      - "evaluation/m4_20261127/integration/task8a_r1v3/**"
+      - "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce-public-figures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: visualization/requirements-lock.txt
+      - name: Install visualization dependencies
+        run: python -m pip install -r visualization/requirements-lock.txt
+      - name: Validate published saved results
+        run: python -m visualization.validate_data --repo-root "$GITHUB_WORKSPACE"
+      - name: Run visualization tests
+        env:
+          SAFETY_REPO_ROOT: ${{ github.workspace }}
+        run: python -m pytest visualization/tests -q
+      - name: Regenerate public figures and verify restricted inputs stay blocked
+        shell: bash
+        run: |
+          set -euo pipefail
+          output_dir="$(mktemp -d)"
+          python -m visualization.generate_all --repo-root "$GITHUB_WORKSPACE" --output-dir "$output_dir"
+          python - "$output_dir" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          output = Path(sys.argv[1])
+          manifest = json.loads((output / "provenance/figure_manifest.json").read_text())
+          entries = {item["figure_id"]: item for item in manifest["figures"]}
+          assert entries["F07"]["generation_status"] == "blocked"
+          assert entries["F12"]["generation_status"] == "blocked"
+          assert entries["F07"].get("outputs") == []
+          assert entries["F12"].get("outputs") == []
+          for figure_id in ("F07_controlled_fall_trajectory", "F12_GSN_revision_comparison"):
+              for extension in ("pdf", "svg", "png"):
+                  assert not (output / extension / f"{figure_id}.{extension}").exists()
+          assert len(entries) == 20
+          print("F07 and F12 correctly BLOCKED without authorized inputs; public figures regenerated.")
+          PY

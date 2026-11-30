@@ -1,9 +1,68 @@
 {
-  "layers": [
-    "Physical execution & requirements",
-    "Empirical evidence processing",
-    "Multi-agent argument generation"
+  "alternatives": [
+    "A layered architecture",
+    "B left-to-right modular framework"
   ],
-  "pathways": "solid=implemented/validated software; dashed=empirically unvalidated",
-  "claim": "no physical safety established"
+  "selected_primary": "A layered architecture with direct routed inter-layer connections; both existing alternatives inspected and the layered layout selected for clarity",
+  "pathway_legend": {
+    "solid": "implemented software pathway",
+    "dashed": "proposed or empirically unvalidated integration",
+    "dotted blue": "retrieved context remains contextual and does not imply evidence admission"
+  },
+  "cross_layer_dependencies": [
+    "recorded trajectories -> evidence repository",
+    "recorded trajectories -> physical Checker",
+    "approved requirements -> physical Checker",
+    "approved requirements -> Drafter",
+    "retrieved context -> Drafter",
+    "conditionally admissible Checker assessment -> Drafter",
+    "conditionally admissible Checker assessment -> Critic"
+  ],
+  "rendered_cross_layer_connections": [
+    {
+      "source": "Recorded trajectories",
+      "target": "Evidence repository",
+      "direction": "source to target",
+      "style": "solid blue"
+    },
+    {
+      "source": "Recorded trajectories",
+      "target": "Physical Checker",
+      "direction": "source to target",
+      "style": "solid blue"
+    },
+    {
+      "source": "Approved requirements",
+      "target": "Physical Checker",
+      "direction": "source to target",
+      "style": "solid purple"
+    },
+    {
+      "source": "Approved requirements",
+      "target": "Drafter",
+      "direction": "source to target",
+      "style": "solid purple"
+    },
+    {
+      "source": "Retrieved context",
+      "target": "Drafter",
+      "direction": "source to target",
+      "style": "dotted blue"
+    },
+    {
+      "source": "Conditional Checker assessment",
+      "target": "Drafter",
+      "direction": "source to target",
+      "style": "dashed teal; conditional; not empirically admitted"
+    },
+    {
+      "source": "Conditional Checker assessment",
+      "target": "Subsequent Critic",
+      "direction": "source to target",
+      "style": "dashed teal; conditional; not empirically admitted"
+    }
+  ],
+  "admission_limitation": "No physical Checker assessment was admitted in the accepted integrated run; conditional interfaces do not assert successful admission.",
+  "revision_path": "Critic finding -> human approval -> Revision Agent -> revised GSN -> subsequent Critic; no actionable finding -> stop.",
+  "claim": "No physical safety established. The integrated physical evidence-admission route is not empirically demonstrated."
 }
