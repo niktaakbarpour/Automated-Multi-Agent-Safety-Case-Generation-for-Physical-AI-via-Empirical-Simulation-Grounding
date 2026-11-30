@@ -31,7 +31,7 @@ permissions:
 jobs:
   reproduce-public-figures:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -70,4 +70,34 @@ jobs:
                   assert not (output / extension / f"{figure_id}.{extension}").exists()
           assert len(entries) == 20
           print("F07 and F12 correctly BLOCKED without authorized inputs; public figures regenerated.")
+          PY
+      - name: Regenerate public independent subfigures
+        shell: bash
+        run: |
+          set -euo pipefail
+          output_dir="$(mktemp -d)"
+          python -m visualization.generate_subfigures --repo-root "$GITHUB_WORKSPACE" --output-dir "$output_dir"
+          python - "$output_dir" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          output = Path(sys.argv[1])
+          manifest = json.loads((output / "provenance/figure_manifest.json").read_text())
+          records = {item["figure_id"]: item for item in manifest["panels"]}
+          assert len(records) == 26
+          assert manifest["source_commit"] == "14d10980ddeef236b689370b33b0d53f4a9844f2"
+          assert manifest["restricted_input_status"]["F07"].startswith("blocked")
+          assert manifest["restricted_input_status"]["F12"].startswith("blocked")
+          assert (output / "provenance/F07_blocked.json").is_file()
+          assert (output / "provenance/F12_blocked.json").is_file()
+          for stem in ("F07_controlled_fall_trajectory", "F12_a_original_argument",
+                       "F12_b_critic_objection", "F12_c_template_repair", "F12_d_qwen_repair"):
+              for ext in ("pdf", "svg", "png"):
+                  assert not (output / ext / f"{stem}.{ext}").exists()
+          for record in records.values():
+              for ext in ("pdf", "svg", "png"):
+                  path = output / ext / f"{record['figure_id']}.{ext}"
+                  assert path.is_file() and path.stat().st_size > 0
+          print("26 public subfigure exports reproduced; F07 and F12 have no image outputs without authorized inputs.")
           PY
