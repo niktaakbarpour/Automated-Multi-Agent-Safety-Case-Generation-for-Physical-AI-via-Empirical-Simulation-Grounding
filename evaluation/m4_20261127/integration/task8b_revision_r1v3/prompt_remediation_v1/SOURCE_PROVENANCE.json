@@ -1,0 +1,37 @@
+{
+  "additional_handoff_files": [
+    "README.md",
+    "PACKAGE_PREFLIGHT.py",
+    "SOURCE_PROVENANCE.json"
+  ],
+  "note": "Original source package was not modified. Original hashes describe the copied source bytes; SHA256SUMS.txt describes this portable handoff.",
+  "original_source_manifest": "SOURCE_PACKAGE_SHA256SUMS.txt",
+  "portable_handoff_modifications": [
+    {
+      "handoff_sha256": "00686544ac9c1f3181a173b18bd0cf8c837795bed4be9f96fe702b30a9a54e41",
+      "path": "./CPU_PREFLIGHT.py",
+      "reason": "portable handoff edit: remove machine-specific paths, configure external checkout/run roots, and prevent overwriting readiness reports; no scientific inputs or model settings changed",
+      "source_package_sha256": "4a249f84487883f89de47892d429201294c1b385f0db92343e22393d088e7034"
+    },
+    {
+      "handoff_sha256": "f5a1d1ba7ed818ddad627b67c9923660da1ff57d68b859432100b48a77a6256c",
+      "path": "./REGISTRY.json",
+      "reason": "portable handoff edit: remove machine-specific paths, configure external checkout/run roots, and prevent overwriting readiness reports; no scientific inputs or model settings changed",
+      "source_package_sha256": "593c99452120a0c3deae4ad19bba250a336e2c56a2be43e9a8e008bcf20f90c2"
+    },
+    {
+      "handoff_sha256": "0d81292bf0aa221ae3e87a9f4944c3353c00a8f72f23ff5a1a3a1f20b31a20bb",
+      "path": "./condition_b/run_condition_b.py",
+      "reason": "portable handoff edit: remove machine-specific paths, configure external checkout/run roots, and prevent overwriting readiness reports; no scientific inputs or model settings changed",
+      "source_package_sha256": "6730e76db1a4751f1b2aaa728c26020fdff7c6d2a36b856276d27b3766bffda6"
+    },
+    {
+      "handoff_sha256": "a8a7fe761bfc05d1eab324c30531607240bc0544678f03d35c0ee5a643a9b640",
+      "path": "./RUNBOOK.md",
+      "reason": "portable handoff edit: remove machine-specific paths, configure external checkout/run roots, and prevent overwriting readiness reports; no scientific inputs or model settings changed",
+      "source_package_sha256": "acbd402c2dc88de5fcc120f4658bac53075b8d90aad53dba367fe0d8fa3ecd1e"
+    }
+  ],
+  "schema_version": "task8b-prompt-remediation-source-provenance/1.0.0",
+  "source_package": "Hestia development package task8b-r1v3-prompt-remediation-dev-v1-20261130 (original files only; path omitted)"
+}

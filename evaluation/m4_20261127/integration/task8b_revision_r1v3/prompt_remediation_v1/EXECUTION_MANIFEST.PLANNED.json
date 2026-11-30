@@ -1,0 +1,45 @@
+{
+  "condition_a": "saved noncontemporaneous baseline",
+  "condition_a_seeds": [
+    {
+      "result_sha256": "9a03886d996435e2ae2aaab5a228b8d4103e254c1e55d30e38659ad8de90ae22",
+      "seed": 42,
+      "status": "abstained"
+    },
+    {
+      "result_sha256": "2b18eb4510ed1112568a2bcf2bc89ff33609b649e86b8d1324345f16c4bd0f0c",
+      "seed": 43,
+      "status": "abstained"
+    },
+    {
+      "result_sha256": "78e46951d52f13d8d13eccf69d404d7bde291d4d0ea4af17f3d26383b428eee5",
+      "seed": 44,
+      "status": "abstained"
+    }
+  ],
+  "condition_b": [
+    {
+      "second_critic": "only_if_accepted",
+      "seed": 42,
+      "status": "not_started"
+    },
+    {
+      "second_critic": "only_if_accepted",
+      "seed": 43,
+      "status": "not_started"
+    },
+    {
+      "second_critic": "only_if_accepted",
+      "seed": 44,
+      "status": "not_started"
+    }
+  ],
+  "execution_commit": "eaa5611e788d059f366db5de3cc62ffdb608b07a",
+  "experiment_id": "task8b-r1v3-prompt-remediation-dev-v1",
+  "gpu_requests_sent": 0,
+  "physical_safety_verified": false,
+  "retries": 0,
+  "schema_version": "task8b-prompt-remediation-execution-manifest/0.1.0",
+  "source_worktree_clean": true,
+  "status": "planned_not_started"
+}
