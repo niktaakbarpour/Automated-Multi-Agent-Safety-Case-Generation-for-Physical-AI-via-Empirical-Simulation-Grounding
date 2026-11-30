@@ -1,0 +1,262 @@
+"""Critic -> Revision -> second Critic for R1 v3, end to end on CPU. No model is called.
+
+    python3 -m unittest integration.tests.test_revision_r1v3_pipeline -v
+
+The second-Critic reports with an unresolved target or a new problem are constructed test inputs (the deterministic
+R1 v3 Critic would not produce them here); they exercise the follow-up comparison, not the Critic.
+"""
+from copy import deepcopy
+import json
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from drafter.revision import r1v3 as RV
+from drafter.validation import ContractError
+from evaluation.r1_v4.provenance import digest
+from integration import revision_r1v3 as RUN
+from drafter.tests.test_revision_r1v3 import TEST_APPROVAL, good_reply
+from drafter.tests.test_generation import reply as completion_reply
+from drafter.llm import CompletionResult, ModelDiscoveryResult
+
+CONFIG = RUN.ROOT / 'evaluation/m4_20261127/integration/task8b_revision_r1v3/QWEN3_32B_REVISION_MODEL_CONFIG.json'
+
+
+class Pipeline(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+        cls.genuine = RUN.run('genuine', 'template', cls.out / 'genuine')
+        cls.planted = RUN.run('planted', 'template', cls.out / 'planted', approvals=[TEST_APPROVAL])
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def load(self, case, name):
+        return json.loads((self.out / case / name).read_text(encoding='utf-8'))
+
+    def test_no_actionable_findings_skips_revision_and_second_critic(self):
+        self.assertEqual(self.genuine['stages'], {'critic_1': 'completed', 'actionable_findings': 0,
+                                                  'awaiting_human_decision': [],
+                                                  'revision': 'skipped_no_actionable_findings',
+                                                  'second_critic': 'not_applicable', 'followup': 'not_applicable'})
+        self.assertFalse((self.out / 'genuine' / 'CRITIC_REPORT_2.json').exists())
+        self.assertEqual(RUN.verify(self.out / 'genuine'), [])
+
+    def test_planted_defect_is_fixed_without_new_problem_and_scope_is_kept(self):
+        self.assertEqual(self.planted['stages']['revision'], 'revised')
+        followup = self.load('planted', 'FOLLOWUP.json')
+        self.assertTrue(followup['all_answered_findings_resolved'])
+        self.assertFalse(followup['new_problem_flagged_by_second_critic'])
+        self.assertTrue(followup['scope_and_evidence_preserved'], followup['scope_checks'])
+        second = self.load('planted', 'CRITIC_REPORT_2.json')
+        self.assertEqual((second['review_status'], second['criticisms'], second['test_fixture']),
+                         ('completed', [], True))
+        self.assertEqual(second['summary']['accepted_execution_outcome'], 'insufficient_information')
+        self.assertEqual(RUN.verify(self.out / 'planted'), [])
+
+    def test_finding_without_recorded_decision_waits_for_a_person(self):
+        manifest = RUN.run('planted', 'template', self.out / 'no-approval')
+        self.assertEqual(manifest['stages']['awaiting_human_decision'], ['CRIT-001'])
+        self.assertEqual(manifest['stages']['revision'], 'skipped_no_actionable_findings')
+        self.assertEqual(RUN.verify(self.out / 'no-approval'), [])
+
+    def test_verify_detects_a_changed_output(self):
+        changed = self.out / 'changed'
+        RUN.run('planted', 'template', changed, approvals=[TEST_APPROVAL])
+        result = self.load('changed', 'REVISION_RESULT.json')
+        result['edits'][0]['after'] = 'Edited after the run, which verify must notice.'
+        (changed / 'REVISION_RESULT.json').write_text(json.dumps(result), encoding='utf-8')
+        self.assertTrue(any('REVISION_RESULT.json' in i for i in RUN.verify(changed)))
+
+    def test_outputs_are_never_silently_replaced(self):
+        RUN.run('planted', 'template', self.out / 'planted', approvals=[TEST_APPROVAL])  # identical: allowed
+        from integration.orchestrator import OrchestrationError
+        with self.assertRaises(OrchestrationError):
+            RUN.run('genuine', 'template', self.out / 'planted')
+
+    def test_output_directory_must_be_outside_the_repository(self):
+        with self.assertRaises(RUN.RunError):
+            RUN.run('genuine', 'template', RUN.ROOT / 'artifacts' / 'task8b-inside-repo')
+        self.assertFalse((RUN.ROOT / 'artifacts' / 'task8b-inside-repo').exists())
+
+    def test_model_method_requires_explicit_authorization(self):
+        with self.assertRaises(RUN.RunError):
+            RUN.make_method('model', 'config.json', authorized=False)
+
+
+class Followup(unittest.TestCase):
+    """Constructed second-Critic reports: the comparison logic, not the Critic."""
+
+    @classmethod
+    def setUpClass(cls):
+        files, _ = RUN.pipeline('planted', RV.TemplateMethod(), approvals=[TEST_APPROVAL])
+        cls.files = files
+        cls.revision_request = files['REVISION_REQUEST.json']
+        cls.result = files['REVISION_RESULT.json']
+        cls.second_request = files['CRITIC_REQUEST_2.json']
+        cls.second_report = files['CRITIC_REPORT_2.json']
+
+    def followup(self, report):
+        return RV.followup(self.revision_request, self.result, self.second_request, report)
+
+    def test_target_still_flagged_is_reported(self):
+        report = deepcopy(self.second_report)
+        report['criticisms'] = deepcopy(self.revision_request['critic_report']['criticisms'])
+        out = self.followup(report)
+        self.assertFalse(out['all_answered_findings_resolved'])
+        self.assertTrue(out['answered_findings'][0]['still_flagged'])
+
+    def test_new_problem_is_reported(self):
+        report = deepcopy(self.second_report)
+        new = deepcopy(self.revision_request['critic_report']['criticisms'][0])
+        new.update(criticism_id='CRIT-001', object_id='butter_1', node_id='butter_1:S1')
+        report['criticisms'] = [new]
+        out = self.followup(report)
+        self.assertTrue(out['all_answered_findings_resolved'])
+        self.assertTrue(out['new_problem_flagged_by_second_critic'])
+        self.assertEqual(out['new_findings'][0]['fingerprint'][2:], ['butter_1', 'butter_1:S1'])
+
+    def test_second_critic_must_review_this_revision(self):
+        other = deepcopy(self.second_request)
+        other['derivation'] = RUN.planted_derivation(RUN.load_inputs()[2])
+        with self.assertRaises(ContractError):
+            self.followup_for(other)
+
+    def followup_for(self, request):
+        report = {**self.second_report, 'request_id': request['request_id']}
+        report['provenance'] = {**report['provenance'], 'critic_request_sha256': digest(request)}
+        return RV.followup(self.revision_request, self.result, request, report)
+
+
+
+def run_model(case, out, *, available=True, completion='ok', seed=None, approvals=None):
+    """Run with the model method and a patched client (no network). Returns (manifest, client class mock)."""
+    with patch('drafter.llm.LocalModelClient') as client_class:
+        client = client_class.return_value
+        client.discover_models.return_value = ModelDiscoveryResult(
+            status='ok', model_ids=('Qwen/Qwen3-32B',), configured_model_available=available)
+        client.complete.return_value = (completion_reply(good_reply()) if completion == 'ok' else
+                                        CompletionResult(status='error', error_code='timeout',
+                                                         message='The model-server request timed out.'))
+        manifest = RUN.run(case, 'model', out, model_config=CONFIG, authorized=True, seed=seed,
+                           approvals=[TEST_APPROVAL] if approvals is None else approvals)
+    return manifest, client_class
+
+
+class ModelExecutionStatus(unittest.TestCase):
+    """The manifest records what happened at the model, from the trace, not the method that was chosen."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def check(self, manifest, status, request_sent, completion_ok, revision):
+        self.assertEqual(manifest['model_inference'], {'status': status, 'request_sent': request_sent,
+                                                       'completion_ok': completion_ok})
+        self.assertEqual(manifest['stages']['revision'], revision)
+
+    def test_skipped_when_nothing_is_actionable(self):
+        manifest, client_class = run_model('genuine', self.out / 'genuine', approvals=[])
+        self.check(manifest, 'skipped_no_actionable_findings', False, False, 'skipped_no_actionable_findings')
+        client_class.assert_not_called()
+        self.assertEqual(manifest['model_configuration']['model_id'], 'Qwen/Qwen3-32B')
+        self.assertEqual(RUN.verify(self.out / 'genuine'), [])
+
+    def test_completed(self):
+        manifest, client_class = run_model('planted', self.out / 'completed')
+        self.check(manifest, 'completed', True, True, 'revised')
+        self.assertEqual(client_class.return_value.complete.call_count, 1)
+        self.assertEqual(RUN.verify(self.out / 'completed'), [])
+
+    def test_failed_before_request(self):
+        manifest, client_class = run_model('planted', self.out / 'unavailable', available=False)
+        self.check(manifest, 'failed_before_request', False, False, 'missing')
+        client_class.return_value.complete.assert_not_called()
+        self.assertEqual(RUN.verify(self.out / 'unavailable'), [])
+
+    def test_attempted_failed(self):
+        manifest, _ = run_model('planted', self.out / 'timeout', completion='error')
+        self.check(manifest, 'attempted_failed', True, False, 'missing')
+        self.assertEqual(RUN.verify(self.out / 'timeout'), [])
+
+    def test_template_has_no_model_inference(self):
+        manifest = RUN.run('planted', 'template', self.out / 'template', approvals=[TEST_APPROVAL])
+        self.check(manifest, 'not_applicable_no_model_method', False, False, 'revised')
+        self.assertIsNone(manifest['model_configuration'])
+
+    def test_predefined_seed_is_used_and_recorded(self):
+        manifest, client_class = run_model('planted', self.out / 'seed43', seed=43)
+        self.assertEqual(client_class.call_args.args[0].seed, 43)
+        self.assertEqual(manifest['model_configuration']['seed'], 43)
+        result = json.loads((self.out / 'seed43' / 'REVISION_RESULT.json').read_text())
+        self.assertEqual(result['trace']['configuration']['seed'], 43)
+        self.assertEqual(RUN.verify(self.out / 'seed43'), [])
+        with self.assertRaises(RUN.RunError):
+            RUN.make_method('template', seed=43)
+
+
+class ManifestVerification(unittest.TestCase):
+    """verify() must catch a manifest that disagrees with the outputs, the recomputation or the checkout."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.base = Path(cls.tmp.name) / 'base'
+        run_model('planted', cls.base)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def tampered(self, name, change, **verify_args):
+        target = Path(self.tmp.name) / name
+        shutil.copytree(self.base, target)
+        manifest = json.loads((target / 'RUN_MANIFEST.json').read_text())
+        change(manifest, target)
+        (target / 'RUN_MANIFEST.json').write_text(json.dumps(manifest))
+        return RUN.verify(target, **verify_args)
+
+    def test_untouched_copy_verifies(self):
+        self.assertEqual(self.tampered('same', lambda m, d: None), [])
+
+    def test_each_inconsistency_is_detected(self):
+        cases = {
+            'artifact_set': (lambda m, d: m['artifacts'].pop('FOLLOWUP.json'), 'manifest_artifact_set'),
+            'artifact_hash': (lambda m, d: m['artifacts'].update({'CRITIC_REPORT_2.json': '0' * 64}),
+                              'artifact_hash:CRITIC_REPORT_2.json'),
+            'extra_file': (lambda m, d: (d / 'EXTRA.json').write_text('{}'), 'saved_artifact_set'),
+            'stages': (lambda m, d: m['stages'].update(revision='abstained'),
+                       'manifest_stages_differ_from_recomputation'),
+            'approvals': (lambda m, d: m.update(approvals_sha256='0' * 64), 'manifest_approvals_digest'),
+            'source': (lambda m, d: m['source_snapshot'].update(commit='0' * 40),
+                       'verified_on_different_source_than_run'),
+            'method': (lambda m, d: m['method'].update(version='another-revision'), 'manifest_method'),
+            'config': (lambda m, d: m['model_configuration'].update(temperature=0.1),
+                       'manifest_model_configuration_differs_from_trace'),
+            'inference': (lambda m, d: m['model_inference'].update(status='skipped_no_actionable_findings'),
+                          'manifest_model_inference_status'),
+            'safety': (lambda m, d: m.update(safety_claim_verified=True), 'manifest_safety_claim_verified'),
+            'interpretation': (lambda m, d: m.update(interpretation='A general effectiveness estimate.'),
+                               'manifest_interpretation'),
+            'extra_key': (lambda m, d: m.update(note='added later'), 'manifest_fields'),
+        }
+        for name, (change, expected) in cases.items():
+            self.assertIn(expected, self.tampered(name, change), name)
+
+    def test_other_source_can_be_allowed_explicitly(self):
+        change = lambda m, d: m['source_snapshot'].update(commit='0' * 40)
+        self.assertEqual(self.tampered('other-source', change, allow_other_source=True), [])
+
+
+if __name__ == '__main__':
+    unittest.main()
