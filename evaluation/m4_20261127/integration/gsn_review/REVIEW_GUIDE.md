@@ -32,7 +32,8 @@ row per object. Answer `yes`, `no` or `uncertain`.
 
 Review alone. Do not discuss judgments or look at the other form until both forms are finished. After that, run the
 agreement script, discuss only the disagreements, and record the agreed answers in a separate reconciled form. Keep
-both original forms unchanged. Completed forms with reviewer names are not committed to the public repository.
+both original forms unchanged. The completed forms, agreement and final judgments are in `results/`, committed at the
+study coordinator's request.
 
 ## Agreement and reconciliation
 
