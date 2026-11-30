@@ -20,8 +20,9 @@ def review(request, llm=None, *, source_root=None, registry=None, trusted_review
 
     request: dict following critic/schemas/critic_request.schema.json
     llm:     NullLLM (default), ScriptedLLM or OpenAICompatibleLLM
-    returns: a report for the request's declared version. R1 v3 uses the separate
-             CPU route. Any Checker authority is supplied separately by the host.
+    returns: a report for the request's declared version. R1 v3 validates the
+             handoff before rule-based and optional model review. The host
+             supplies any Checker authority separately.
 
     Never raises on bad input. review_status says what happened:
       completed               input valid, review done (the LLM step, if any, worked)
