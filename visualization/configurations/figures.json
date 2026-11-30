@@ -52,5 +52,13 @@
   "restricted_inputs": {
     "F07": "--trajectory-csv, --approved-labels-csv, --source-manifest, and independently supplied --source-manifest-sha256",
     "F12": "--rq4-detail-root"
+  },
+  "subfigure_command": "python -m visualization.generate_subfigures",
+  "subfigure_inventory": "visualization/configurations/subfigures.json",
+  "subfigure_panel_count": {
+    "split": 19,
+    "intact": 11,
+    "public_without_restricted_F12": 26,
+    "authorized_F12_complete": 30
   }
 }
