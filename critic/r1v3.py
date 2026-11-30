@@ -28,7 +28,15 @@ def validate_draft_input(request):
         argument = validate_accepted_run(request['drafter_request'], report)
     except (KeyError, TypeError, IndexError, OverflowError, RecursionError) as error:
         raise ContractError(['invalid_drafter_source_package_or_run_structure']) from error
-    if request['request_id'] != report['run_id'] + ':critic':
+    derivation = request.get('derivation')
+    expected_id = report['run_id'] + ':critic'
+    if derivation is not None:
+        # A derived argument (a labelled planted defect and/or accepted revision edits) replaces only the listed
+        # node statements of the accepted argument; drafter.revision.r1v3 checks the ledger and the result.
+        from drafter.revision.r1v3 import apply_derivation
+        argument = apply_derivation(argument, derivation, request['drafter_request'])
+        expected_id += ':' + str(derivation.get('derivation_id'))
+    if request['request_id'] != expected_id:
         raise ContractError(['critic_run_id_mismatch'])
     return argument
 
@@ -38,16 +46,25 @@ def provenance_for(request):
     report = request['generation_report']
     bundle = report['argument']['argument_bundle']
     bundle_sha = K.digest(bundle)
-    return {
+    critic_bundle_sha = bundle_sha
+    derivation = request.get('derivation')
+    if derivation is not None:
+        from drafter.revision.r1v3 import apply_derivation
+        critic_bundle_sha = K.digest(apply_derivation(report['argument'], derivation, draft)['argument_bundle'])
+    provenance = {
         'generation_run_id': report['run_id'],
         'generation_report_sha256': K.digest(report),
         'drafter_request_sha256': report['request_sha256'],
         'requirement_configuration_sha256': draft['requirement_configuration_sha256'],
         'source_package_sha256': draft['source_package_sha256'],
         'original_argument_bundle_sha256': bundle_sha,
-        'critic_argument_bundle_sha256': bundle_sha,
+        'critic_argument_bundle_sha256': critic_bundle_sha,
         'critic_request_sha256': K.digest(request),
     }
+    if derivation is not None:
+        provenance['derivation_sha256'] = K.digest(derivation)
+        provenance['planted_defect_fixture'] = derivation.get('planted_defect_fixture') is True
+    return provenance
 
 
 def _review_objects(bundle, assessments):
@@ -169,7 +186,8 @@ def review(request, llm, *, source_root=None, registry=None, trusted_review_hash
     model['ok'] = not has_backend
     report.update(
         input_valid=True, review_status='completed_llm_failed' if has_backend else 'completed',
-        status_detail=model['error'], execution_id=bundle['execution_id'], test_fixture=draft['test_fixture'],
+        status_detail=model['error'], execution_id=bundle['execution_id'],
+        test_fixture=draft['test_fixture'] or (request.get('derivation') or {}).get('planted_defect_fixture') is True,
         provenance=provenance_for(request), criticisms=criticisms, checker_admission=assessments,
         object_reviews=objects, drafter_evidence_gaps=deepcopy(draft['evidence_gaps']),
         unresolved_concerns=concerns + ['The GSN reasoning still requires review.'],

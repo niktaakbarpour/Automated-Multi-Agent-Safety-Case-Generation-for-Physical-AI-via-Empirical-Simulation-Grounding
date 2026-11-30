@@ -1,0 +1,19 @@
+{
+  "purpose": "Simplified two-reviewer form for the supplementary R1 v3 GSN reasoning review. Same sources and run as the original review packet; only the form is shorter.",
+  "original_review_packet": {
+    "branch": "docs/r1v3-human-review-materials",
+    "commit": "0cf80f7",
+    "review_binding_sha256": "652d5f88b687db03c1b3554a2375847a2f556a1fb45798a252b7664c07e9d372"
+  },
+  "run_id": "c16c005e-be00-4d1f-9b20-74d10462511b",
+  "requirement_version": "r1-initial-table-support-v3-20261024",
+  "reviewed_objects": ["cream_cheese_1", "ketchup_1", "orange_juice_1", "milk_1", "butter_1"],
+  "sources": {
+    "evaluation/m4_20261127/integration/task8a_r1v3/DRAFTER_ARGUMENT.json": "3fad406df87af383b93739f0840e0b972adf91090337c330e9b6ee5eb85d54dd",
+    "evaluation/m4_20261127/integration/task8a_r1v3/GENERATED_GSN_GRAPHS.json": "4e24a19f4bc43e2ee40d7d0cb03520604a18c963f23cfb57058cba54b4006e48",
+    "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json": "2e264891305919e201f9e5614aebbdcc68de4e4fe10f40eda5007a336753a291",
+    "evaluation/m4_20261127/integration/ORIGINAL_EXECUTION_EVIDENCE_PACKAGE.json": "9bef4ae3cb669f9de661059820e09cae8274528fd6d746496481171836ed5d27"
+  },
+  "physical_safety_interpretation": "A reasoning review does not verify physical safety, admit evidence or change any outcome.",
+  "human_judgments_populated": false
+}
