@@ -1,0 +1,581 @@
+{
+  "schema_version": "publication-subfigures/1",
+  "frozen_source_commit": "14d10980ddeef236b689370b33b0d53f4a9844f2",
+  "panels": [
+    {
+      "panel_id": "F03_a_historical_ranking",
+      "parent_figure": "F03",
+      "filename": "F03_a_historical_ranking",
+      "scientific_source": "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/ABLATION_RESULTS.md and HISTORICAL_5J_COMPARISON.md",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F03_a_historical_ranking.pdf",
+        "svg/F03_a_historical_ranking.svg",
+        "png/F03_a_historical_ranking.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/ABLATION_RESULTS.md",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/HISTORICAL_5J_COMPARISON.md",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/RETRIEVAL_METRICS.md"
+      ]
+    },
+    {
+      "panel_id": "F03_b_full_family_retrieval",
+      "parent_figure": "F03",
+      "filename": "F03_b_full_family_retrieval",
+      "scientific_source": "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F03_b_full_family_retrieval.pdf",
+        "svg/F03_b_full_family_retrieval.svg",
+        "png/F03_b_full_family_retrieval.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/ABLATION_RESULTS.md",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/HISTORICAL_5J_COMPARISON.md",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/RETRIEVAL_METRICS.md"
+      ]
+    },
+    {
+      "panel_id": "F03_c_common_channel_retrieval",
+      "parent_figure": "F03",
+      "filename": "F03_c_common_channel_retrieval",
+      "scientific_source": "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F03_c_common_channel_retrieval.pdf",
+        "svg/F03_c_common_channel_retrieval.svg",
+        "png/F03_c_common_channel_retrieval.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/ABLATION_RESULTS.md",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/HISTORICAL_5J_COMPARISON.md",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/RETRIEVAL_METRICS.md"
+      ]
+    },
+    {
+      "panel_id": "F04_a_retrieval_outcomes",
+      "parent_figure": "F04",
+      "filename": "F04_a_retrieval_outcomes",
+      "scientific_source": "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/ corrected 216-query replay",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F04_a_retrieval_outcomes.pdf",
+        "svg/F04_a_retrieval_outcomes.svg",
+        "png/F04_a_retrieval_outcomes.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/CASE_ASSESSMENTS.csv",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/PUBLICATION_MANIFEST.json",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/RQ1_FINAL_RESULTS.md",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/FAULT_INJECTION_CASES.csv"
+      ]
+    },
+    {
+      "panel_id": "F04_b_source_integrity",
+      "parent_figure": "F04",
+      "filename": "F04_b_source_integrity",
+      "scientific_source": "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/ supplemental 12-case fault evaluation",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F04_b_source_integrity.pdf",
+        "svg/F04_b_source_integrity.svg",
+        "png/F04_b_source_integrity.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/CASE_ASSESSMENTS.csv",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/PUBLICATION_MANIFEST.json",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/RQ1_FINAL_RESULTS.md",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/FAULT_INJECTION_CASES.csv"
+      ]
+    },
+    {
+      "panel_id": "F06_a_confusion_matrix",
+      "parent_figure": "F06",
+      "filename": "F06_a_confusion_matrix",
+      "scientific_source": "evaluation/m4_20261127/rq2/task7c_retrospective/",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F06_a_confusion_matrix.pdf",
+        "svg/F06_a_confusion_matrix.svg",
+        "png/F06_a_confusion_matrix.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq2/expanded_evaluation/SUMMARY_METRICS.json",
+        "evaluation/m4_20261127/rq2/expanded_evaluation/METHODS_AND_LIMITATIONS.md",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/REPORT.md",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/CONFUSION_MATRIX.csv",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/PROVENANCE.json",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/COHORT_ACCOUNTING.csv",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/NOT_EXECUTED_CASES.csv"
+      ]
+    },
+    {
+      "panel_id": "F06_b_classification_metrics",
+      "parent_figure": "F06",
+      "filename": "F06_b_classification_metrics",
+      "scientific_source": "evaluation/m4_20261127/rq2/task7c_retrospective/",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F06_b_classification_metrics.pdf",
+        "svg/F06_b_classification_metrics.svg",
+        "png/F06_b_classification_metrics.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq2/expanded_evaluation/SUMMARY_METRICS.json",
+        "evaluation/m4_20261127/rq2/expanded_evaluation/METHODS_AND_LIMITATIONS.md",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/REPORT.md",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/CONFUSION_MATRIX.csv",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/PROVENANCE.json",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/COHORT_ACCOUNTING.csv",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/NOT_EXECUTED_CASES.csv"
+      ]
+    },
+    {
+      "panel_id": "F06_combined_a_classification",
+      "parent_figure": "F06_combined",
+      "filename": "F06_combined_a_classification",
+      "scientific_source": "evaluation/m4_20261127/rq2/task7c_retrospective/",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F06_combined_a_classification.pdf",
+        "svg/F06_combined_a_classification.svg",
+        "png/F06_combined_a_classification.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq2/expanded_evaluation/SUMMARY_METRICS.json",
+        "evaluation/m4_20261127/rq2/expanded_evaluation/METHODS_AND_LIMITATIONS.md",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/REPORT.md",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/CONFUSION_MATRIX.csv",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/PROVENANCE.json",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/COHORT_ACCOUNTING.csv",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/NOT_EXECUTED_CASES.csv"
+      ]
+    },
+    {
+      "panel_id": "F06_combined_b_transfer_coverage",
+      "parent_figure": "F06_combined",
+      "filename": "F06_combined_b_transfer_coverage",
+      "scientific_source": "evaluation/m4_20261127/rq2/expanded_evaluation/ finalized transfer tables",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F06_combined_b_transfer_coverage.pdf",
+        "svg/F06_combined_b_transfer_coverage.svg",
+        "png/F06_combined_b_transfer_coverage.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq2/expanded_evaluation/SUMMARY_METRICS.json",
+        "evaluation/m4_20261127/rq2/expanded_evaluation/METHODS_AND_LIMITATIONS.md",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/REPORT.md",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/CONFUSION_MATRIX.csv",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/PROVENANCE.json",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/COHORT_ACCOUNTING.csv",
+        "evaluation/m4_20261127/rq2/task7c_retrospective/NOT_EXECUTED_CASES.csv"
+      ]
+    },
+    {
+      "panel_id": "F08_a_model_only",
+      "parent_figure": "F08",
+      "filename": "F08_a_model_only",
+      "scientific_source": "evaluation/m4_20261127/rq3/ mutation-specific results",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F08_a_model_only.pdf",
+        "svg/F08_a_model_only.svg",
+        "png/F08_a_model_only.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq3/RQ3_TABLES.md",
+        "evaluation/m4_20261127/rq3/RQ3_PER_CASE_RESULTS.csv",
+        "evaluation/m4_20261127/rq3/RQ3_SUMMARY.csv"
+      ]
+    },
+    {
+      "panel_id": "F08_b_rules_and_model",
+      "parent_figure": "F08",
+      "filename": "F08_b_rules_and_model",
+      "scientific_source": "evaluation/m4_20261127/rq3/ mutation-specific results",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F08_b_rules_and_model.pdf",
+        "svg/F08_b_rules_and_model.svg",
+        "png/F08_b_rules_and_model.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq3/RQ3_TABLES.md",
+        "evaluation/m4_20261127/rq3/RQ3_PER_CASE_RESULTS.csv",
+        "evaluation/m4_20261127/rq3/RQ3_SUMMARY.csv"
+      ]
+    },
+    {
+      "panel_id": "F09_a_detection_false_positive_tradeoff",
+      "parent_figure": "F09",
+      "filename": "F09_a_detection_false_positive_tradeoff",
+      "scientific_source": "evaluation/m4_20261127/rq3/RQ3_PER_CASE_RESULTS.csv and RQ3_TABLES.md",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F09_a_detection_false_positive_tradeoff.pdf",
+        "svg/F09_a_detection_false_positive_tradeoff.svg",
+        "png/F09_a_detection_false_positive_tradeoff.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq3/RQ3_TABLES.md",
+        "evaluation/m4_20261127/rq3/RQ3_PER_CASE_RESULTS.csv",
+        "evaluation/m4_20261127/rq3/RQ3_SUMMARY.csv"
+      ]
+    },
+    {
+      "panel_id": "F09_b_reference_correctness",
+      "parent_figure": "F09",
+      "filename": "F09_b_reference_correctness",
+      "scientific_source": "evaluation/m4_20261127/rq3/RQ3_PER_CASE_RESULTS.csv and RQ3_TABLES.md",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F09_b_reference_correctness.pdf",
+        "svg/F09_b_reference_correctness.svg",
+        "png/F09_b_reference_correctness.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq3/RQ3_TABLES.md",
+        "evaluation/m4_20261127/rq3/RQ3_PER_CASE_RESULTS.csv",
+        "evaluation/m4_20261127/rq3/RQ3_SUMMARY.csv"
+      ]
+    },
+    {
+      "panel_id": "F12_a_original_argument",
+      "parent_figure": "F12",
+      "filename": "F12_a_original_argument",
+      "scientific_source": "public RQ4 finalized results plus source-bound local planted-defect argument",
+      "restricted_inputs": [
+        "--rq4-detail-root: authorized RQ4 experiment detail artifacts"
+      ],
+      "output_filenames": [
+        "pdf/F12_a_original_argument.pdf",
+        "svg/F12_a_original_argument.svg",
+        "png/F12_a_original_argument.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_PER_OUTPUT.csv",
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_PROVENANCE_PUBLIC.json",
+        "evaluation/m4_20261127/rq4/finalized_results/ARTIFACT_SHA256SUMS.txt"
+      ]
+    },
+    {
+      "panel_id": "F12_b_critic_objection",
+      "parent_figure": "F12",
+      "filename": "F12_b_critic_objection",
+      "scientific_source": "public RQ4 finalized results plus source-bound approved Critic finding",
+      "restricted_inputs": [
+        "--rq4-detail-root: authorized RQ4 experiment detail artifacts"
+      ],
+      "output_filenames": [
+        "pdf/F12_b_critic_objection.pdf",
+        "svg/F12_b_critic_objection.svg",
+        "png/F12_b_critic_objection.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_PER_OUTPUT.csv",
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_PROVENANCE_PUBLIC.json",
+        "evaluation/m4_20261127/rq4/finalized_results/ARTIFACT_SHA256SUMS.txt"
+      ]
+    },
+    {
+      "panel_id": "F12_c_template_repair",
+      "parent_figure": "F12",
+      "filename": "F12_c_template_repair",
+      "scientific_source": "public RQ4 finalized results plus source-bound deterministic template output",
+      "restricted_inputs": [
+        "--rq4-detail-root: authorized RQ4 experiment detail artifacts"
+      ],
+      "output_filenames": [
+        "pdf/F12_c_template_repair.pdf",
+        "svg/F12_c_template_repair.svg",
+        "png/F12_c_template_repair.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_PER_OUTPUT.csv",
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_PROVENANCE_PUBLIC.json",
+        "evaluation/m4_20261127/rq4/finalized_results/ARTIFACT_SHA256SUMS.txt"
+      ]
+    },
+    {
+      "panel_id": "F12_d_qwen_repair",
+      "parent_figure": "F12",
+      "filename": "F12_d_qwen_repair",
+      "scientific_source": "public RQ4 finalized results plus exact frozen response, evaluated output, revision-result, and finalized judgment bindings",
+      "restricted_inputs": [
+        "--rq4-detail-root: authorized RQ4 experiment detail artifacts; verification is fail-closed"
+      ],
+      "output_filenames": [
+        "pdf/F12_d_qwen_repair.pdf",
+        "svg/F12_d_qwen_repair.svg",
+        "png/F12_d_qwen_repair.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_PER_OUTPUT.csv",
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_PROVENANCE_PUBLIC.json",
+        "evaluation/m4_20261127/rq4/finalized_results/ARTIFACT_SHA256SUMS.txt"
+      ]
+    },
+    {
+      "panel_id": "F13_a_historical_planner",
+      "parent_figure": "F13",
+      "filename": "F13_a_historical_planner",
+      "scientific_source": "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/ planning-remediation saved results",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F13_a_historical_planner.pdf",
+        "svg/F13_a_historical_planner.svg",
+        "png/F13_a_historical_planner.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/RQ1_FINAL_RESULTS.md",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/PUBLICATION_MANIFEST.json",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/THREE_CASE_ACTUAL_RETRIEVALS.csv",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/REQUESTED_OBLIGATIONS_V2_DEVELOPMENT_RESULTS.md"
+      ]
+    },
+    {
+      "panel_id": "F13_b_refined_planner",
+      "parent_figure": "F13",
+      "filename": "F13_b_refined_planner",
+      "scientific_source": "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/ planning-remediation saved results",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F13_b_refined_planner.pdf",
+        "svg/F13_b_refined_planner.svg",
+        "png/F13_b_refined_planner.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/RQ1_FINAL_RESULTS.md",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/PUBLICATION_MANIFEST.json",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/THREE_CASE_ACTUAL_RETRIEVALS.csv",
+        "evaluation/r1_v4/rag_evidence_database/retrieval_remediation/REQUESTED_OBLIGATIONS_V2_DEVELOPMENT_RESULTS.md"
+      ]
+    },
+    {
+      "panel_id": "F01_framework_architecture",
+      "parent_figure": "F01",
+      "filename": "F01_framework_architecture",
+      "scientific_source": "framework documentation and verified module interfaces in the repository",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F01_framework_architecture.pdf",
+        "svg/F01_framework_architecture.svg",
+        "png/F01_framework_architecture.png"
+      ],
+      "scientific_source_artifacts": [
+        "drafter/README.md",
+        "drafter/revision/README.md",
+        "critic/README.md",
+        "evaluation/m4_20261127/integration/task8a_r1v3/TASK8A_CPU_READINESS_PUBLIC.md"
+      ]
+    },
+    {
+      "panel_id": "F02_critic_workflow",
+      "parent_figure": "F02",
+      "filename": "F02_critic_workflow",
+      "scientific_source": "implemented Critic workflow and approval logic in the repository",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F02_critic_workflow.pdf",
+        "svg/F02_critic_workflow.svg",
+        "png/F02_critic_workflow.png"
+      ],
+      "scientific_source_artifacts": [
+        "critic/README.md",
+        "critic/critic.py",
+        "critic/checks.py",
+        "critic/assessments.py",
+        "critic/llm.py",
+        "critic/r1v3.py"
+      ]
+    },
+    {
+      "panel_id": "F05_checker_transfer",
+      "parent_figure": "F05",
+      "filename": "F05_checker_transfer",
+      "scientific_source": "evaluation/m4_20261127/rq2/expanded_evaluation/ finalized transfer results",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F05_checker_transfer.pdf",
+        "svg/F05_checker_transfer.svg",
+        "png/F05_checker_transfer.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq2/expanded_evaluation/SUMMARY_METRICS.json",
+        "evaluation/m4_20261127/rq2/expanded_evaluation/METHODS_AND_LIMITATIONS.md",
+        "evaluation/r1_v3_generalization/FINAL_VERIFICATION.md",
+        "evaluation/r1_v3_generalization/INPUTS.json",
+        "evaluation/r1_v3_generalization/execution/predictions.json"
+      ]
+    },
+    {
+      "panel_id": "F10_revision_outcome_matrix",
+      "parent_figure": "F10",
+      "filename": "F10_revision_outcome_matrix",
+      "scientific_source": "evaluation/m4_20261127/rq4/finalized_results/RQ4_PER_OUTPUT.csv",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F10_revision_outcome_matrix.pdf",
+        "svg/F10_revision_outcome_matrix.svg",
+        "png/F10_revision_outcome_matrix.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_PER_OUTPUT.csv",
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_FINALIZATION_REPORT.md",
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_PUBLICATION_AUDIT.md",
+        "evaluation/m4_20261127/rq4/finalized_results/RQ4_SUMMARY.csv"
+      ]
+    },
+    {
+      "panel_id": "F11_genuine_GSN",
+      "parent_figure": "F11",
+      "filename": "F11_genuine_GSN",
+      "scientific_source": "evaluation/m4_20261127/integration/task8a_r1v3/ accepted generated argument and validation artifacts",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F11_genuine_GSN.pdf",
+        "svg/F11_genuine_GSN.svg",
+        "png/F11_genuine_GSN.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/integration/task8a_r1v3/GENERATED_GSN_GRAPHS.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/HOST_VALIDATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/DRAFTER_GENERATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/RUN_METADATA_PUBLIC.json",
+        "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json"
+      ]
+    },
+    {
+      "panel_id": "F11_genuine_GSN_verbatim",
+      "parent_figure": "F11",
+      "filename": "F11_genuine_GSN_verbatim",
+      "scientific_source": "evaluation/m4_20261127/integration/task8a_r1v3/ accepted generated argument and validation artifacts",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F11_genuine_GSN_verbatim.pdf",
+        "svg/F11_genuine_GSN_verbatim.svg",
+        "png/F11_genuine_GSN_verbatim.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/integration/task8a_r1v3/GENERATED_GSN_GRAPHS.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/HOST_VALIDATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/DRAFTER_GENERATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/RUN_METADATA_PUBLIC.json",
+        "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json"
+      ]
+    },
+    {
+      "panel_id": "F11_object_cream_cheese",
+      "parent_figure": "F11",
+      "filename": "F11_object_cream_cheese",
+      "scientific_source": "evaluation/m4_20261127/integration/task8a_r1v3/ source graph for cream cheese object",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F11_object_cream_cheese.pdf",
+        "svg/F11_object_cream_cheese.svg",
+        "png/F11_object_cream_cheese.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/integration/task8a_r1v3/GENERATED_GSN_GRAPHS.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/HOST_VALIDATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/DRAFTER_GENERATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/RUN_METADATA_PUBLIC.json",
+        "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json"
+      ]
+    },
+    {
+      "panel_id": "F11_object_ketchup",
+      "parent_figure": "F11",
+      "filename": "F11_object_ketchup",
+      "scientific_source": "evaluation/m4_20261127/integration/task8a_r1v3/ source graph for ketchup object",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F11_object_ketchup.pdf",
+        "svg/F11_object_ketchup.svg",
+        "png/F11_object_ketchup.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/integration/task8a_r1v3/GENERATED_GSN_GRAPHS.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/HOST_VALIDATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/DRAFTER_GENERATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/RUN_METADATA_PUBLIC.json",
+        "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json"
+      ]
+    },
+    {
+      "panel_id": "F11_object_orange_juice",
+      "parent_figure": "F11",
+      "filename": "F11_object_orange_juice",
+      "scientific_source": "evaluation/m4_20261127/integration/task8a_r1v3/ source graph for orange juice object",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F11_object_orange_juice.pdf",
+        "svg/F11_object_orange_juice.svg",
+        "png/F11_object_orange_juice.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/integration/task8a_r1v3/GENERATED_GSN_GRAPHS.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/HOST_VALIDATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/DRAFTER_GENERATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/RUN_METADATA_PUBLIC.json",
+        "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json"
+      ]
+    },
+    {
+      "panel_id": "F11_object_milk",
+      "parent_figure": "F11",
+      "filename": "F11_object_milk",
+      "scientific_source": "evaluation/m4_20261127/integration/task8a_r1v3/ source graph for milk object",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F11_object_milk.pdf",
+        "svg/F11_object_milk.svg",
+        "png/F11_object_milk.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/integration/task8a_r1v3/GENERATED_GSN_GRAPHS.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/HOST_VALIDATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/DRAFTER_GENERATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/RUN_METADATA_PUBLIC.json",
+        "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json"
+      ]
+    },
+    {
+      "panel_id": "F11_object_butter",
+      "parent_figure": "F11",
+      "filename": "F11_object_butter",
+      "scientific_source": "evaluation/m4_20261127/integration/task8a_r1v3/ source graph for butter object",
+      "restricted_inputs": [],
+      "output_filenames": [
+        "pdf/F11_object_butter.pdf",
+        "svg/F11_object_butter.svg",
+        "png/F11_object_butter.png"
+      ],
+      "scientific_source_artifacts": [
+        "evaluation/m4_20261127/integration/task8a_r1v3/GENERATED_GSN_GRAPHS.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/HOST_VALIDATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/DRAFTER_GENERATION_REPORT.json",
+        "evaluation/m4_20261127/integration/task8a_r1v3/RUN_METADATA_PUBLIC.json",
+        "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json"
+      ]
+    },
+    {
+      "panel_id": "F07_controlled_fall_trajectory",
+      "parent_figure": "F07",
+      "filename": null,
+      "scientific_source": "approved source-bound physical trajectory measurements and labels (not available in the public checkout)",
+      "restricted_inputs": [
+        "--trajectory-csv",
+        "--approved-labels-csv",
+        "--source-manifest",
+        "independently supplied --source-manifest-sha256"
+      ],
+      "generation_status": "blocked",
+      "reason": "No authorized source-bound trajectory measurements and approved reference labels are available; no figure file is emitted.",
+      "output_filenames": [],
+      "scientific_source_artifacts": []
+    }
+  ]
+}
