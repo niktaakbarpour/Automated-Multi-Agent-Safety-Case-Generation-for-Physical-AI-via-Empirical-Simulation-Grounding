@@ -35,7 +35,7 @@ jobs:
       - run: python -m evaluation.m4_20261127.integration.build_r1v3_request --check
       - name: R1 v3 Revision and second Critic (CPU, no model)
         run: |
-          python -m unittest drafter.tests.test_revision_r1v3 integration.tests.test_revision_r1v3_pipeline -v
+          python -m unittest drafter.tests.test_revision_r1v3 integration.tests.test_revision_r1v3_pipeline integration.tests.test_revision_r1v3_chain -v
           python -m integration.revision_r1v3 check-fixture
           python -m integration.revision_r1v3 run --case genuine --method template --out-dir "$RUNNER_TEMP/task8b-genuine"
           python -m integration.revision_r1v3 verify --out-dir "$RUNNER_TEMP/task8b-genuine"
