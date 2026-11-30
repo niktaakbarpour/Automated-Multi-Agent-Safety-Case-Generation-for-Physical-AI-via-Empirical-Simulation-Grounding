@@ -38,6 +38,8 @@ def make_llm(args):
         with open(args.scripted_reply, encoding='utf-8') as fh:
             return L.ScriptedLLM(fh.read())
     extra = {'response_format': {'type': 'json_object'}} if args.json_mode else {}
+    if args.disable_thinking:
+        extra['chat_template_kwargs'] = {'enable_thinking': False}
     return L.OpenAICompatibleLLM(base_url=args.base_url, model=args.model, temperature=args.temperature,
                                  max_tokens=args.max_tokens, extra_body=extra, accepted_models=args.accept_model)
 
@@ -54,6 +56,8 @@ def main(argv=None):
                    help="default: the model card's setting (see llm.MODEL_PRESETS)")
     p.add_argument('--max-tokens', type=int, default=8192)
     p.add_argument('--json-mode', action='store_true', help='ask the server for response_format=json_object')
+    p.add_argument('--disable-thinking', action='store_true',
+                   help='send enable_thinking=false to a compatible chat template')
     p.add_argument('--accept-model', action='append', default=[], metavar='NAME',
                    help='another model name the server may answer as (e.g. its served-model-name); repeatable. '
                         'By default the reply must name the requested model')
