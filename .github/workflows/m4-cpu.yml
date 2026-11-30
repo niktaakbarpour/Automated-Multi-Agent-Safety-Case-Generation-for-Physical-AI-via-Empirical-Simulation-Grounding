@@ -44,6 +44,7 @@ jobs:
             --out-dir "$RUNNER_TEMP/task8b-planted"
           python -m integration.revision_r1v3 verify --out-dir "$RUNNER_TEMP/task8b-planted"
       - run: python evaluation/m4_20261127/integration/gsn_review/gsn_agreement.py check-sources
+      - run: python -m unittest discover -s evaluation/m4_20261127/integration/gsn_review -p 'test_gsn_agreement.py' -v
       - name: RQ1 requested-obligation planner regressions (synthetic/development fixtures)
         run: python -m unittest evaluation.r1_v4.rag_evidence_database.retrieval_remediation.tests.test_requested_obligations_v2 evaluation.r1_v4.rag_evidence_database.retrieval_remediation.tests.test_bundle_v2_contract -v
       - name: RQ1 planner-v2 actual-retrieval replay harness (synthetic fixtures)
