@@ -1,0 +1,54 @@
+{
+  "mutation_labels": {
+    "M1": "Unsupported guarantees: claims that assert a guarantee beyond the available support.",
+    "M2": "Evidence mismatches: claims or citations that do not match the referenced evidence.",
+    "M3": "Scope narrowing: revisions that silently weaken or narrow the approved requirement scope."
+  },
+  "model_only": [
+    [
+      0.6666666666666666,
+      0.6666666666666666,
+      0.7777777777777778
+    ],
+    [
+      0.3333333333333333,
+      0.5,
+      0.5
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "rules_plus_model": [
+    [
+      0.8888888888888888,
+      0.7777777777777778,
+      0.8888888888888888
+    ],
+    [
+      0.3333333333333333,
+      0.5,
+      0.5
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "denominators": [
+    9,
+    6,
+    9
+  ],
+  "valid_responses": 108,
+  "independent_human_validation": false,
+  "condition_labels": [
+    "T: text-only",
+    "R: retrieval-augmented",
+    "C: retrieval plus Checker-admission status, with no admitted physical verdict"
+  ],
+  "scope_narrowing_interpretation": "No detections observed in this sample; this does not establish impossibility."
+}

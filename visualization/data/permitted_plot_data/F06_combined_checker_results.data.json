@@ -1,0 +1,97 @@
+{
+  "confusion_matrix": [
+    [
+      7,
+      1
+    ],
+    [
+      2,
+      8
+    ]
+  ],
+  "metrics": {
+    "Precision": 0.7777777777777778,
+    "Recall": 0.875,
+    "F1": 0.8235294117647058,
+    "Accuracy": 0.8333333333333334,
+    "Specificity": 0.8
+  },
+  "execution_coverage": "18/20",
+  "transfer_cohort": {
+    "executions": 60,
+    "frozen_summary_comparison": {
+      "abstentions_100": 100,
+      "applicable_120": 120,
+      "determinate_20": 20,
+      "matches_frozen_counts": true,
+      "not_applicable_180": 180,
+      "prediction_sha256": "0ef93ece9c3d0cb02a49a450979315a4e3be3d5f127aa48105970321f5b34984",
+      "source": "evaluation/r1_v3_generalization/summary.json"
+    },
+    "overall": {
+      "abstention_rate": {
+        "denominator": 120,
+        "numerator": 100,
+        "rate": 0.8333333333333334
+      },
+      "abstentions": 100,
+      "applicability_counts": {
+        "applies": 120,
+        "does_not_apply": 180,
+        "insufficient_information": 0
+      },
+      "applicable_units": 120,
+      "decision_coverage": {
+        "denominator": 120,
+        "numerator": 20,
+        "rate": 0.16666666666666666
+      },
+      "determinate_decisions": 20,
+      "object_units": 300
+    },
+    "partitions": {
+      "cross_task_same_scene": {
+        "abstention_rate": {
+          "denominator": 100,
+          "numerator": 100,
+          "rate": 1.0
+        },
+        "abstentions": 100,
+        "applicability_counts": {
+          "applies": 100,
+          "does_not_apply": 150,
+          "insufficient_information": 0
+        },
+        "applicable_units": 100,
+        "decision_coverage": {
+          "denominator": 100,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "determinate_decisions": 0,
+        "object_units": 250
+      },
+      "same_task_reserved": {
+        "abstention_rate": {
+          "denominator": 20,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "abstentions": 0,
+        "applicability_counts": {
+          "applies": 20,
+          "does_not_apply": 30,
+          "insufficient_information": 0
+        },
+        "applicable_units": 20,
+        "decision_coverage": {
+          "denominator": 20,
+          "numerator": 20,
+          "rate": 1.0
+        },
+        "determinate_decisions": 20,
+        "object_units": 50
+      }
+    }
+  }
+}

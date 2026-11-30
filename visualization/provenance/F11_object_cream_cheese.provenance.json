@@ -1,0 +1,325 @@
+{
+  "figure_id": "F11_OBJ1",
+  "source_commit": "14d10980ddeef236b689370b33b0d53f4a9844f2",
+  "source_artifacts": [
+    {
+      "path": "evaluation/m4_20261127/integration/task8a_r1v3/GENERATED_GSN_GRAPHS.json",
+      "sha256": "4e24a19f4bc43e2ee40d7d0cb03520604a18c963f23cfb57058cba54b4006e48"
+    },
+    {
+      "path": "evaluation/m4_20261127/integration/task8a_r1v3/HOST_VALIDATION_REPORT.json",
+      "sha256": "18801cdfa317ea0c72c030138b3d789a818097a784533d7b91958ccf5b295770"
+    },
+    {
+      "path": "evaluation/m4_20261127/integration/task8a_r1v3/DRAFTER_GENERATION_REPORT.json",
+      "sha256": "0a8ecb88dd090ca2b5de91ccac2fe06eb063f09c4e2f97e25b81cacc6c82933a"
+    },
+    {
+      "path": "evaluation/m4_20261127/integration/task8a_r1v3/RUN_METADATA_PUBLIC.json",
+      "sha256": "cf62f02636e5edbc1c36656294e46423fd5a7e5133fbb783b84e82184802d9f1"
+    },
+    {
+      "path": "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json",
+      "sha256": "2e264891305919e201f9e5614aebbdcc68de4e4fe10f40eda5007a336753a291"
+    }
+  ],
+  "visualization_code": [
+    {
+      "path": "common.py",
+      "sha256": "63afcfedbeb726b44bbbdd14358b8cd5cd6bb24e7a8843c55132fc4b4f5c9400"
+    },
+    {
+      "path": "data_loader.py",
+      "sha256": "affa1b9c5520ca2ff77056a3e3ea8fa435f7e367277de928694951d526661a21"
+    },
+    {
+      "path": "figures/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "figures/all_object_gsns.py",
+      "sha256": "988a7f0f7b2e1795041b6985d3b7ca760cf0f20d4df1850bb1dd22ab5a5ff7d2"
+    },
+    {
+      "path": "figures/checker_classification.py",
+      "sha256": "e19a44b7d43bb6fc0383e73bab425d032604ba24ead568a1d48c2dc48136c780"
+    },
+    {
+      "path": "figures/checker_combined_results.py",
+      "sha256": "4c02b31099aa7119449c6f129b6c70d22293be4c16bbed724f3c26b73d79b569"
+    },
+    {
+      "path": "figures/checker_transfer.py",
+      "sha256": "d5b1aa8b481ab18aba2421e44d813eccb15ae6f1e0b28290a6a9719d2f02e489"
+    },
+    {
+      "path": "figures/controlled_fall_trajectory.py",
+      "sha256": "102c3e56c4d8a87925a6945e2d95d377531d2c125363dec2a88dea55d2672e7a"
+    },
+    {
+      "path": "figures/critic_mutation_heatmaps.py",
+      "sha256": "e4b89f92f544ae4f730dc39f5adedd36fc6c8099d22afa82b2affa742dc779ea"
+    },
+    {
+      "path": "figures/critic_tradeoff.py",
+      "sha256": "a723959be2848d5ff06463f70ebed0a91f37dc372a1359192b392384cd07881a"
+    },
+    {
+      "path": "figures/critic_workflow.py",
+      "sha256": "2e7ee2ebab9dd15cab8ce02742c9ca95d508df32b7a7a1827136b64c024ea8bf"
+    },
+    {
+      "path": "figures/framework_architecture.py",
+      "sha256": "4f9edfa34e4a8a6b572a9cd62541c254fa4c2e81e6a750124f2695adbcba3c3d"
+    },
+    {
+      "path": "figures/genuine_gsn.py",
+      "sha256": "409757200654300a9c17c06abc0736a305b572d0fb1ffa7ecca54fa947af6a68"
+    },
+    {
+      "path": "figures/genuine_gsn_verbatim.py",
+      "sha256": "8b242ef97e469031c0e9dbb5a400520739bcae29675bf935a5e0d3dad9e97c91"
+    },
+    {
+      "path": "figures/gsn_revision_comparison.py",
+      "sha256": "ca9925f8462ef32ac19c3841910bcf2725c7366b164a0c3d18ea29f713e77fdb"
+    },
+    {
+      "path": "figures/render.py",
+      "sha256": "6367df9bd298fab4eaad74554f12147f7704a3e72b372146231812fe9753b5fb"
+    },
+    {
+      "path": "figures/retrieval_outcomes.py",
+      "sha256": "5e5f246489edd750a773dae818f42e05498a1ec929cd8dcb3a46686a0a78cf53"
+    },
+    {
+      "path": "figures/retrieval_performance.py",
+      "sha256": "8efa2e5e599faad4586456742b2ad0122218ac1eebe5f45b957f88a2a0c9c9d3"
+    },
+    {
+      "path": "figures/retrieval_planning_remediation.py",
+      "sha256": "a8d42cd8b15c083d1f82267b8c6f9b583916f0554baee20fcd68a5609c4112c3"
+    },
+    {
+      "path": "figures/revision_outcome_matrix.py",
+      "sha256": "1c48e652614cc6811dbde4aff6676f1d45b274ca6186dd917a6c5ae70d802ca1"
+    },
+    {
+      "path": "generate_all.py",
+      "sha256": "83a53c7b0529c9530e3972d5c89a22320e25a344c4c11222d5df5530ec0564f9"
+    },
+    {
+      "path": "style.py",
+      "sha256": "e35940c03c7887391e338bc663f4c676d24a3a0fb7856839ee716e4a2890769b"
+    }
+  ],
+  "plotted_values": {
+    "graph": {
+      "edges": [
+        {
+          "source": "cream_cheese_1:G1",
+          "target": "cream_cheese_1:S1",
+          "type": "supported_by"
+        },
+        {
+          "source": "cream_cheese_1:S1",
+          "target": "cream_cheese_1:U1",
+          "type": "supported_by"
+        },
+        {
+          "source": "cream_cheese_1:G1",
+          "target": "cream_cheese_1:C1",
+          "type": "in_context_of"
+        }
+      ],
+      "empirical_admission_enabled": false,
+      "nodes": [
+        {
+          "evidence_id": null,
+          "id": "cream_cheese_1:G1",
+          "origin": "llm_proposal",
+          "physical_claim": true,
+          "provenance": {
+            "prompt_sha256": "144fe5b2bdc31f99c209f83f1df2336b08f14d71a71a006c87307ac225ba79dc",
+            "prose_review": "required",
+            "request_sha256": "2516cedbb8aa8b97253af60df335032f2d88d603a8f4d6c91e9f88ea80f07de6",
+            "role": "proposed_reasoning_not_verified_physical_evidence",
+            "run_id": "c16c005e-be00-4d1f-9b20-74d10462511b",
+            "serializer_version": "graph-plan-to-gsn-r1v3/0.1.0"
+          },
+          "scope": {
+            "clock": "saved_frame_index",
+            "domain": "frame",
+            "execution_id": "libero_long_openvla_oft_task00_seed1000_trial000_cfafd9ddc3db",
+            "interval": [
+              10,
+              257
+            ],
+            "object_id": "cream_cheese_1",
+            "requirement_id": "R1",
+            "requirement_version": "r1-initial-table-support-v3-20261024"
+          },
+          "statement": "R1 remains unresolved for this object across the declared monitoring window.",
+          "type": "goal",
+          "validation_status": "unresolved"
+        },
+        {
+          "evidence_id": null,
+          "id": "cream_cheese_1:S1",
+          "origin": "llm_proposal",
+          "physical_claim": false,
+          "provenance": {
+            "prompt_sha256": "144fe5b2bdc31f99c209f83f1df2336b08f14d71a71a006c87307ac225ba79dc",
+            "prose_review": "required",
+            "request_sha256": "2516cedbb8aa8b97253af60df335032f2d88d603a8f4d6c91e9f88ea80f07de6",
+            "role": "proposed_reasoning_not_verified_physical_evidence",
+            "run_id": "c16c005e-be00-4d1f-9b20-74d10462511b",
+            "serializer_version": "graph-plan-to-gsn-r1v3/0.1.0"
+          },
+          "scope": {
+            "clock": "saved_frame_index",
+            "domain": "frame",
+            "execution_id": "libero_long_openvla_oft_task00_seed1000_trial000_cfafd9ddc3db",
+            "interval": [
+              10,
+              257
+            ],
+            "object_id": "cream_cheese_1",
+            "requirement_id": "R1",
+            "requirement_version": "r1-initial-table-support-v3-20261024"
+          },
+          "statement": "Examine initial table support at frame 10 and any fall from that support while preserving missing observations.",
+          "type": "strategy",
+          "validation_status": "proposed"
+        },
+        {
+          "evidence_id": null,
+          "id": "cream_cheese_1:C1",
+          "origin": "llm_proposal",
+          "physical_claim": false,
+          "provenance": {
+            "prompt_sha256": "144fe5b2bdc31f99c209f83f1df2336b08f14d71a71a006c87307ac225ba79dc",
+            "prose_review": "required",
+            "request_sha256": "2516cedbb8aa8b97253af60df335032f2d88d603a8f4d6c91e9f88ea80f07de6",
+            "role": "proposed_reasoning_not_verified_physical_evidence",
+            "run_id": "c16c005e-be00-4d1f-9b20-74d10462511b",
+            "serializer_version": "graph-plan-to-gsn-r1v3/0.1.0"
+          },
+          "scope": {
+            "clock": "saved_frame_index",
+            "domain": "frame",
+            "execution_id": "libero_long_openvla_oft_task00_seed1000_trial000_cfafd9ddc3db",
+            "interval": [
+              10,
+              257
+            ],
+            "object_id": "cream_cheese_1",
+            "requirement_id": "R1",
+            "requirement_version": "r1-initial-table-support-v3-20261024"
+          },
+          "statement": "Use the R1 v3 scope and the source limitations; task success does not establish safety.",
+          "type": "context",
+          "validation_status": "proposed"
+        },
+        {
+          "evidence_id": null,
+          "id": "cream_cheese_1:U1",
+          "origin": "llm_proposal",
+          "physical_claim": true,
+          "provenance": {
+            "prompt_sha256": "144fe5b2bdc31f99c209f83f1df2336b08f14d71a71a006c87307ac225ba79dc",
+            "prose_review": "required",
+            "request_sha256": "2516cedbb8aa8b97253af60df335032f2d88d603a8f4d6c91e9f88ea80f07de6",
+            "role": "proposed_reasoning_not_verified_physical_evidence",
+            "run_id": "c16c005e-be00-4d1f-9b20-74d10462511b",
+            "serializer_version": "graph-plan-to-gsn-r1v3/0.1.0"
+          },
+          "scope": {
+            "clock": "saved_frame_index",
+            "domain": "frame",
+            "execution_id": "libero_long_openvla_oft_task00_seed1000_trial000_cfafd9ddc3db",
+            "interval": [
+              10,
+              257
+            ],
+            "object_id": "cream_cheese_1",
+            "requirement_id": "R1",
+            "requirement_version": "r1-initial-table-support-v3-20261024"
+          },
+          "statement": "Initial support and any fall cannot be established: no evidence is citable under R1 v3 and the checker result is not admitted.",
+          "type": "unresolved_claim",
+          "validation_status": "unresolved"
+        }
+      ],
+      "schema_version": "1.0.0"
+    },
+    "protected_object_label": "Cream cheese",
+    "source_object_id": "cream_cheese_1",
+    "object_label_mapping": {
+      "cream_cheese_1": "Cream cheese",
+      "ketchup_1": "Ketchup",
+      "orange_juice_1": "Orange juice",
+      "milk_1": "Milk",
+      "butter_1": "Butter"
+    },
+    "selected_rule": "accepted source order graph 1 of 5",
+    "node_count": 4,
+    "edge_count": 3,
+    "rendered_edge_mappings": [
+      {
+        "source": "cream_cheese_1:G1",
+        "target": "cream_cheese_1:S1",
+        "type": "supported_by",
+        "arrowhead_style": "solid"
+      },
+      {
+        "source": "cream_cheese_1:S1",
+        "target": "cream_cheese_1:U1",
+        "type": "supported_by",
+        "arrowhead_style": "solid"
+      },
+      {
+        "source": "cream_cheese_1:G1",
+        "target": "cream_cheese_1:C1",
+        "type": "in_context_of",
+        "arrowhead_style": "hollow"
+      }
+    ],
+    "contextual_evidence_records": 135,
+    "graph_eligible_records": 0,
+    "admitted_checker_assessments": 0,
+    "explicit_evidence_gaps": 15,
+    "abbreviation": "Only requirement identifiers/version strings shortened; complete original statements preserved in plotted data",
+    "project_extension": "unresolved_claim uses a dashed rounded node, identified as a project-specific open-claim extension; supported_by is a solid arrow and in_context_of a hollow arrowhead."
+  },
+  "extraction": "deterministic extraction from published source tables and saved result reports; detailed transformation is stated in the figure data",
+  "transformations": "direct count/rate plotting; percentages derived only from stated numerators and denominators; no fabricated uncertainty or significance",
+  "generation_configuration": {
+    "formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "png_dpi": 600,
+    "presentation_variant": false,
+    "palette": {
+      "navy": "#253858",
+      "blue": "#4477AA",
+      "teal": "#228833",
+      "orange": "#EE7733",
+      "purple": "#AA3377",
+      "lightblue": "#DCE8F3",
+      "gray": "#B8BEC7",
+      "dark": "#242832",
+      "white": "#FFFFFF",
+      "pale_green": "#EAF3EC",
+      "pale_orange": "#FBEEE5",
+      "pale_purple": "#F3EAF0",
+      "grid": "#E3E7EC"
+    },
+    "font_family": "DejaVu Sans",
+    "deterministic_layout": true
+  },
+  "limitations": "see scientific caption",
+  "generation_status": "generated"
+}

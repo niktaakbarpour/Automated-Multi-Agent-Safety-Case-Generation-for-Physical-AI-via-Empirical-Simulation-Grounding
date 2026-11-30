@@ -1,0 +1,158 @@
+{
+  "overall": {
+    "abstention_rate": {
+      "denominator": 120,
+      "numerator": 100,
+      "rate": 0.8333333333333334
+    },
+    "abstentions": 100,
+    "applicability_counts": {
+      "applies": 120,
+      "does_not_apply": 180,
+      "insufficient_information": 0
+    },
+    "applicable_units": 120,
+    "decision_coverage": {
+      "denominator": 120,
+      "numerator": 20,
+      "rate": 0.16666666666666666
+    },
+    "determinate_decisions": 20,
+    "object_units": 300
+  },
+  "partitions": {
+    "cross_task_same_scene": {
+      "abstention_rate": {
+        "denominator": 100,
+        "numerator": 100,
+        "rate": 1.0
+      },
+      "abstentions": 100,
+      "applicability_counts": {
+        "applies": 100,
+        "does_not_apply": 150,
+        "insufficient_information": 0
+      },
+      "applicable_units": 100,
+      "decision_coverage": {
+        "denominator": 100,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "determinate_decisions": 0,
+      "object_units": 250
+    },
+    "same_task_reserved": {
+      "abstention_rate": {
+        "denominator": 20,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "abstentions": 0,
+      "applicability_counts": {
+        "applies": 20,
+        "does_not_apply": 30,
+        "insufficient_information": 0
+      },
+      "applicable_units": 20,
+      "decision_coverage": {
+        "denominator": 20,
+        "numerator": 20,
+        "rate": 1.0
+      },
+      "determinate_decisions": 20,
+      "object_units": 50
+    }
+  },
+  "flow_edges": [
+    {
+      "source": "same",
+      "target": "same_app",
+      "count": 20,
+      "start": [
+        1.9000000000000001,
+        8.02
+      ],
+      "end": [
+        5.25,
+        8.02
+      ],
+      "ribbon_width": 0.36
+    },
+    {
+      "source": "same",
+      "target": "same_na",
+      "count": 30,
+      "start": [
+        1.9000000000000001,
+        7.57
+      ],
+      "end": [
+        5.25,
+        7.57
+      ],
+      "ribbon_width": 0.5399999999999999
+    },
+    {
+      "source": "changed",
+      "target": "changed_app",
+      "count": 100,
+      "start": [
+        1.9000000000000001,
+        5.2
+      ],
+      "end": [
+        5.25,
+        5.2
+      ],
+      "ribbon_width": 1.7999999999999998
+    },
+    {
+      "source": "changed",
+      "target": "changed_na",
+      "count": 150,
+      "start": [
+        1.9000000000000001,
+        2.95
+      ],
+      "end": [
+        5.25,
+        2.95
+      ],
+      "ribbon_width": 2.6999999999999997
+    },
+    {
+      "source": "same_app",
+      "target": "same_det",
+      "count": 20,
+      "start": [
+        5.449999999999999,
+        8.02
+      ],
+      "end": [
+        8.9,
+        8.02
+      ],
+      "ribbon_width": 0.36
+    },
+    {
+      "source": "changed_app",
+      "target": "changed_abs",
+      "count": 100,
+      "start": [
+        5.449999999999999,
+        5.2
+      ],
+      "end": [
+        8.9,
+        5.2
+      ],
+      "ribbon_width": 1.7999999999999998
+    }
+  ],
+  "stage_totals": {
+    "cohort_to_applicability": 300,
+    "applicability_to_outcome": 120
+  },
+  "topology_assertion": "Tested ribbon edges are the rendered edge endpoints. No non-applicable node connects to a Checker outcome. Width is count-proportional."
+}
