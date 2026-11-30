@@ -43,6 +43,8 @@ jobs:
             --approvals evaluation/m4_20261127/integration/task8b_revision_r1v3/PLANTED_FINDING_APPROVAL.json \
             --out-dir "$RUNNER_TEMP/task8b-planted"
           python -m integration.revision_r1v3 verify --out-dir "$RUNNER_TEMP/task8b-planted"
+      - name: Verify Task 8B Critic evaluation with offline fixtures
+        run: python -m unittest integration.tests.test_evaluate_critic_r1v3 -v
       - run: python evaluation/m4_20261127/integration/gsn_review/gsn_agreement.py check-sources
       - run: python -m unittest discover -s evaluation/m4_20261127/integration/gsn_review -p 'test_gsn_agreement.py' -v
       - name: RQ1 requested-obligation planner regressions (synthetic/development fixtures)
