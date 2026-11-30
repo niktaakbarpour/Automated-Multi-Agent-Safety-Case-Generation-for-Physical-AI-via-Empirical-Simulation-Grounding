@@ -1,0 +1,9 @@
+reviewer: Mhd Ryiad Almohamad Alelaioy
+review_date: 2026-11-29
+
+object_id,semantic_correctness,logical_consistency,scope_preserved,evidence_grounding,unsupported_guarantee_present,conclusion_justified,notes
+cream_cheese_1,yes,yes,yes,yes,no,yes,S1 asks if the cream cheese had table support at frame 10 and if it fell later. U1 explains why the evidence leaves both questions open.
+ketchup_1,yes,yes,yes,yes,no,yes,The development check reported that R1 did not apply. U1 leaves the result open because that check was not accepted as evidence.
+orange_juice_1,yes,yes,yes,yes,no,yes,U1 leaves it open whether the orange juice had table support at frame 10. There is no evidence the graph can cite under R1 v3.
+milk_1,yes,yes,yes,yes,no,yes,U1 leaves the result open. The graph has no evidence it can cite and the Checker result was only for development.
+butter_1,yes,yes,yes,yes,no,yes,The development check reported no violation in the frames it reviewed. U1 leaves the result open because that check was not accepted as evidence.

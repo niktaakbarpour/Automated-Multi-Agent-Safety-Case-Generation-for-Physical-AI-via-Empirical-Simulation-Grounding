@@ -1,0 +1,64 @@
+{
+  "reviewers": [
+    "Alex Hashemi",
+    "Mhd Ryiad Almohamad Alelaioy"
+  ],
+  "review_dates": [
+    "2026-11-29",
+    "2026-11-29"
+  ],
+  "form_sha256": [
+    "ebae9980003d7e6cba8e351afbc12b9d92f733a7b2f4997640b06d65f9e761f0",
+    "c784c287b173859f6666b0e1961e856e9e1776867d52ac21fe67535c582a00f9"
+  ],
+  "primary": "per_question raw agreement counts",
+  "per_question": {
+    "semantic_correctness": {
+      "agree": 5,
+      "of": 5,
+      "percent_agreement": 100.0,
+      "cohens_kappa": "undefined"
+    },
+    "logical_consistency": {
+      "agree": 5,
+      "of": 5,
+      "percent_agreement": 100.0,
+      "cohens_kappa": "undefined"
+    },
+    "scope_preserved": {
+      "agree": 5,
+      "of": 5,
+      "percent_agreement": 100.0,
+      "cohens_kappa": "undefined"
+    },
+    "evidence_grounding": {
+      "agree": 5,
+      "of": 5,
+      "percent_agreement": 100.0,
+      "cohens_kappa": "undefined"
+    },
+    "unsupported_guarantee_present": {
+      "agree": 5,
+      "of": 5,
+      "percent_agreement": 100.0,
+      "cohens_kappa": "undefined"
+    },
+    "conclusion_justified": {
+      "agree": 5,
+      "of": 5,
+      "percent_agreement": 100.0,
+      "cohens_kappa": "undefined"
+    }
+  },
+  "all_items_raw_agreement": {
+    "agree": 30,
+    "of": 30
+  },
+  "disagreements": [],
+  "notes": [
+    "Primary reliability measure: raw agreement counts per question (agree out of 5 objects).",
+    "Cohen kappa is per question only, and is secondary. With five objects it is unstable, and it is \"undefined\" when both reviewers give one and the same answer to all five; undefined is not 0 and not perfect agreement.",
+    "No pooled kappa is reported: the six questions measure different things, and unsupported_guarantee_present has the opposite polarity (yes marks a problem).",
+    "all_items_raw_agreement is a descriptive count across questions, not a reliability coefficient."
+  ]
+}

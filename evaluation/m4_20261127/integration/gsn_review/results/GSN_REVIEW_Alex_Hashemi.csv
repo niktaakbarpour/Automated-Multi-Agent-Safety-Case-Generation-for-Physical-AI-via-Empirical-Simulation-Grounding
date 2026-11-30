@@ -1,0 +1,9 @@
+reviewer: Alex Hashemi
+review_date: 2026-11-29
+
+object_id,semantic_correctness,logical_consistency,scope_preserved,evidence_grounding,unsupported_guarantee_present,conclusion_justified,notes
+cream_cheese_1,yes,yes,yes,yes,no,yes,"unsupported_guarantee_present=no: G1/S1/C1/U1 correctly state unresolved status and that initial support/fall cannot be established (no v3-citable evidence, checker not admitted). No claim of safety or no-fall. Non-admitted checker (no_violation_observed) does not change this."
+ketchup_1,yes,yes,yes,yes,no,yes,unsupported_guarantee_present=no: Same as above. Statements match evidence context. Non-admitted checker (not_applicable) does not establish applicability or outcome; unresolved follows correctly.
+orange_juice_1,yes,yes,yes,yes,no,yes,unsupported_guarantee_present=no: Same as above. No unsupported guarantee in any node. Non-admitted checker (not_applicable) does not alter the insufficient_information conclusion.
+milk_1,yes,yes,yes,yes,no,yes,unsupported_guarantee_present=no: Same as above. G1 correctly claims R1 unresolved; U1 grounds the inability to establish support or fall. Non-admitted checker (not_applicable) is irrelevant to admission.
+butter_1,yes,yes,yes,yes,no,yes,unsupported_guarantee_present=no: Same as above. No node claims a verified safety outcome. Non-admitted checker (no_violation_observed) does not override the lack of citable v3 evidence and non-admission.

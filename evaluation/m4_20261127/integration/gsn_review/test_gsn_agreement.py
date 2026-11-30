@@ -65,5 +65,23 @@ class Agreement(unittest.TestCase):
         self.assertEqual(G.check_sources(), [])
 
 
+RESULTS = Path(__file__).resolve().parent / 'results'
+
+
+class CommittedResults(unittest.TestCase):
+    """The committed agreement and final counts are exactly what the script computes from the committed forms."""
+
+    def test_agreement_and_final_judgments_recompute(self):
+        a, b = RESULTS / 'GSN_REVIEW_Alex_Hashemi.csv', RESULTS / 'GSN_REVIEW_Ryiad_Alelaioy.csv'
+        for form in (a, b):
+            self.assertEqual(G.read_form(form)[2], [], form.name)
+        report, issues = G.agreement(a, b)
+        self.assertEqual(issues, [])
+        self.assertEqual(report, json.loads((RESULTS / 'AGREEMENT.json').read_text(encoding='utf-8')))
+        final, issues = G.summarize(RESULTS / 'GSN_REVIEW_RECONCILED.csv')
+        self.assertEqual(issues, [])
+        self.assertEqual(final, json.loads((RESULTS / 'FINAL_JUDGMENTS.json').read_text(encoding='utf-8')))
+
+
 if __name__ == '__main__':
     unittest.main()
