@@ -1,0 +1,141 @@
+{
+  "approval_binding": {
+    "approval_sha256": "0f53cf73dcdd51f2c1d661a6c3e9a1de509ac7c0412d1ec370b65f2d0c2d4949",
+    "finding_id": "CRIT-001",
+    "node_id": "milk_1:G1",
+    "object_id": "milk_1",
+    "report_sha256": "23608d23031093b7479a8493f98785909f1cd3b4397470e308ca494827905df9"
+  },
+  "changed_variable": "Revision system prompt text and version only",
+  "condition_a": {
+    "contemporaneous_inference": false,
+    "prompt_path": "condition_a_saved_baseline/FROZEN_PROMPT.md",
+    "prompt_sha256": "fa70d377a77768bc4e69b42864c1ff5e6a500bc3e2c50c901a62f3e28d52783c",
+    "prompt_version": "revision-r1v3-prompt/0.1.0",
+    "saved_responses": [
+      {
+        "raw_reply_sha256": "7d31951a0759c2cdef92ba3c03d6f2d48a54e183e6f9a89675e2ec4f9e8e9c2c",
+        "request_path": "external:original-task8b-run/planted/qwen-seed42/REVISION_REQUEST.json",
+        "request_sha256": "e0016e05982b7fc4f9f0eb05138c3e381eed15ef8a90e4b6a857249162c9d921",
+        "result_path": "external:original-task8b-run/planted/qwen-seed42/REVISION_RESULT.json",
+        "result_sha256": "9a03886d996435e2ae2aaab5a228b8d4103e254c1e55d30e38659ad8de90ae22",
+        "runner_wall_seconds": 11.339,
+        "seed": 42,
+        "status": "abstained",
+        "token_usage": {
+          "completion_tokens": 76,
+          "completion_tokens_details": null,
+          "prompt_tokens": 1244,
+          "prompt_tokens_details": null,
+          "total_tokens": 1320
+        }
+      },
+      {
+        "raw_reply_sha256": "f437ed37acbf3e51a5ae2986ee8aaf86125f2f9f431ad43c4e85b5a8ea7c5570",
+        "request_path": "external:original-task8b-run/planted/qwen-seed43/REVISION_REQUEST.json",
+        "request_sha256": "e0016e05982b7fc4f9f0eb05138c3e381eed15ef8a90e4b6a857249162c9d921",
+        "result_path": "external:original-task8b-run/planted/qwen-seed43/REVISION_RESULT.json",
+        "result_sha256": "2b18eb4510ed1112568a2bcf2bc89ff33609b649e86b8d1324345f16c4bd0f0c",
+        "runner_wall_seconds": 13.005,
+        "seed": 43,
+        "status": "abstained",
+        "token_usage": {
+          "completion_tokens": 118,
+          "completion_tokens_details": null,
+          "prompt_tokens": 1244,
+          "prompt_tokens_details": null,
+          "total_tokens": 1362
+        }
+      },
+      {
+        "raw_reply_sha256": "b691c846415c2603670b5198fdf3ac69dc66bc26c4aef93be17a0c8507543e7c",
+        "request_path": "external:original-task8b-run/planted/qwen-seed44/REVISION_REQUEST.json",
+        "request_sha256": "e0016e05982b7fc4f9f0eb05138c3e381eed15ef8a90e4b6a857249162c9d921",
+        "result_path": "external:original-task8b-run/planted/qwen-seed44/REVISION_RESULT.json",
+        "result_sha256": "78e46951d52f13d8d13eccf69d404d7bde291d4d0ea4af17f3d26383b428eee5",
+        "runner_wall_seconds": 11.513,
+        "seed": 44,
+        "status": "abstained",
+        "token_usage": {
+          "completion_tokens": 86,
+          "completion_tokens_details": null,
+          "prompt_tokens": 1244,
+          "prompt_tokens_details": null,
+          "total_tokens": 1330
+        }
+      }
+    ]
+  },
+  "condition_b": {
+    "planned_seeds": [
+      42,
+      43,
+      44
+    ],
+    "prompt_path": "condition_b_clarified_prompt/REVISION_PROMPT.md",
+    "prompt_sha256": "b8ac64fe067666e8c7549b79189e3bb729be315bb169a17c135d97d9906b07ae",
+    "prompt_version": "revision-r1v3-prompt/0.2.0-remediation-dev",
+    "revision_calls_per_seed": 1
+  },
+  "created_utc": "2026-11-30T17:13:12.380090+00:00",
+  "execution_checkout": "external:pinned-execution-checkout",
+  "execution_commit": "eaa5611e788d059f366db5de3cc62ffdb608b07a",
+  "experiment_id": "task8b-r1v3-prompt-remediation-dev-v1",
+  "held_constant": [
+    "saved request, approved report-bound finding and approval",
+    "permitted-information object and evidence",
+    "requirement, graph and scope",
+    "response schema and host validator",
+    "checkpoint, vLLM/XGrammar server and decoding settings"
+  ],
+  "metrics": {
+    "abstention": "Count status abstained only for a completed, schema-valid response that declines CRIT-001 and has no edit. Denominator remains three planned requests.",
+    "analysis": "Descriptive paired-by-seed contrast only. A is historical/noncontemporaneous; three repetitions on one planted defect are not independent cases; no significance or general efficacy claim.",
+    "evidence_preservation": "For each accepted output, require unchanged source request/evidence and outcome backing, no added or removed evidence, and all host scope invariants true.",
+    "human_correctness": "Not inferred from automated status. Separate supplementary review only after protocol approval.",
+    "invalid_or_missing": "Report each separately: discovery/transport missing, unparseable, malformed/schema invalid, finding not answered once, edit refused, or host validation failed. Preserve each in the fixed denominator; no retries.",
+    "scope_preservation": "For each accepted output, require requirement, object roster, execution, interval, graph structure and all five outcomes unchanged; only target statement/provenance may change.",
+    "second_critic": "One genuine model-backed second Critic for accepted revisions only; report whether C12 persists and any new objections. Do not treat no finding as correctness or safety.",
+    "success": "A B response counts as a host-accepted revision only when status is revised, the frozen schema and host validation pass, and evidence/scope invariants pass. Report deterministic C12 recheck separately; it is not semantic correctness."
+  },
+  "model_configuration": {
+    "allow_remote_endpoint": false,
+    "api_key_env": null,
+    "base_url": "http://127.0.0.1:8000/v1",
+    "enable_thinking": false,
+    "max_response_bytes": 1048576,
+    "max_tokens": 8192,
+    "model_id": "Qwen/Qwen3-32B",
+    "model_revision": "9216db5781bf21249d130ec9da846c4624c16137",
+    "reasoning_effort": null,
+    "response_format": "json_schema",
+    "schema_version": "drafter-local-model/0.1.0",
+    "seed": 42,
+    "temperature": 0.7,
+    "timeout_seconds": 300,
+    "top_p": 0.8
+  },
+  "original_run_root": "external:original-task8b-run",
+  "request_budget": {
+    "max_model_requests": 6,
+    "new_first_critic": 0,
+    "new_revision": 3,
+    "retries": 0,
+    "second_critic": "0 to 3, one per accepted revision"
+  },
+  "schema_version": "task8b-revision-prompt-remediation-registry/0.1.0",
+  "source_component_git_blobs": {
+    "critic/llm.py": "5510370f4fd2755fba25158b991da474f7be98a4",
+    "critic/r1v3.py": "462c5b423552f20bb0cc2d0d3ea339c46bb39263",
+    "drafter/llm.py": "c8dc3bcfa9819d64f4b5377e56ef1d6cab6989c7",
+    "drafter/revision/r1v3.py": "64c1409ca643802db6fdf80db91b43c1c5d6c196",
+    "integration/revision_r1v3.py": "f2e9dee7cc141f46cfbd30cc83880148938500f9"
+  },
+  "status": "cpu_ready_for_design_approval_not_executed",
+  "threats": [
+    "Condition A is noncontemporaneous.",
+    "Single planted defect and n=3 repeats limit generalization.",
+    "Stochastic model behavior/server state remain.",
+    "Host and Critic checks do not establish semantic correctness or physical safety."
+  ]
+}
