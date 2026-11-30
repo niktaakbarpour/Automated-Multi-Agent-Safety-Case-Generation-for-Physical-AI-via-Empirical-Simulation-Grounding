@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.venv/
+figures/generated/
+*.pdf
+*.png
+*.svg
+private_inputs/
+restricted_data/

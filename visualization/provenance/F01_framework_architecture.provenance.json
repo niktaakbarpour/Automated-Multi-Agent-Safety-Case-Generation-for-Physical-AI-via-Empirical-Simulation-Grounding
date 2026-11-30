@@ -1,0 +1,147 @@
+{
+  "figure_id": "F01",
+  "source_commit": "9c74e448ebd0484c9127a2f873dd23b6a458b680",
+  "source_artifacts": [
+    {
+      "path": "drafter/README.md",
+      "sha256": "818effc72728da992e549eb22cc30f5659c94fcd4bdbd8883fc4d99e3fc0327d"
+    },
+    {
+      "path": "drafter/revision/README.md",
+      "sha256": "5fac209a3b80dd3589b80577f8b300f0371a7a5f933a7791ec37fe3c99476af5"
+    },
+    {
+      "path": "critic/README.md",
+      "sha256": "decd4a9f77ec81fc53586731f6f69ee6c506cc5c9cbcd9656eb3f139eeebdbb7"
+    },
+    {
+      "path": "evaluation/m4_20261127/integration/task8a_r1v3/TASK8A_CPU_READINESS_PUBLIC.md",
+      "sha256": "0032d62bcf09cff750f5841c6794fead35a27d7799893169571cdb7c9f5a2286"
+    }
+  ],
+  "visualization_code": [
+    {
+      "path": "common.py",
+      "sha256": "960b3bf9559b482b3921531244fddb5493dd223e57cd77484fe25847d088be3e"
+    },
+    {
+      "path": "data_loader.py",
+      "sha256": "7693a77a0609dff50532438b09fe7fc726977101bf86d7efa8c547f59b75e9e2"
+    },
+    {
+      "path": "figures/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "figures/all_object_gsns.py",
+      "sha256": "2321c70fa9dc80e9ef30a70546bd39dd4403471aad7e4aae2ddfd9374732b37f"
+    },
+    {
+      "path": "figures/checker_classification.py",
+      "sha256": "e19a44b7d43bb6fc0383e73bab425d032604ba24ead568a1d48c2dc48136c780"
+    },
+    {
+      "path": "figures/checker_combined_results.py",
+      "sha256": "4c02b31099aa7119449c6f129b6c70d22293be4c16bbed724f3c26b73d79b569"
+    },
+    {
+      "path": "figures/checker_transfer.py",
+      "sha256": "d5b1aa8b481ab18aba2421e44d813eccb15ae6f1e0b28290a6a9719d2f02e489"
+    },
+    {
+      "path": "figures/controlled_fall_trajectory.py",
+      "sha256": "102c3e56c4d8a87925a6945e2d95d377531d2c125363dec2a88dea55d2672e7a"
+    },
+    {
+      "path": "figures/critic_mutation_heatmaps.py",
+      "sha256": "e4b89f92f544ae4f730dc39f5adedd36fc6c8099d22afa82b2affa742dc779ea"
+    },
+    {
+      "path": "figures/critic_tradeoff.py",
+      "sha256": "a723959be2848d5ff06463f70ebed0a91f37dc372a1359192b392384cd07881a"
+    },
+    {
+      "path": "figures/critic_workflow.py",
+      "sha256": "2e7ee2ebab9dd15cab8ce02742c9ca95d508df32b7a7a1827136b64c024ea8bf"
+    },
+    {
+      "path": "figures/framework_architecture.py",
+      "sha256": "4f9edfa34e4a8a6b572a9cd62541c254fa4c2e81e6a750124f2695adbcba3c3d"
+    },
+    {
+      "path": "figures/genuine_gsn.py",
+      "sha256": "409757200654300a9c17c06abc0736a305b572d0fb1ffa7ecca54fa947af6a68"
+    },
+    {
+      "path": "figures/genuine_gsn_verbatim.py",
+      "sha256": "8b242ef97e469031c0e9dbb5a400520739bcae29675bf935a5e0d3dad9e97c91"
+    },
+    {
+      "path": "figures/gsn_revision_comparison.py",
+      "sha256": "ca9925f8462ef32ac19c3841910bcf2725c7366b164a0c3d18ea29f713e77fdb"
+    },
+    {
+      "path": "figures/render.py",
+      "sha256": "629a0e70de8c872f6d35aefeac1b285d6bcb79469646a284867679360d248ad5"
+    },
+    {
+      "path": "figures/retrieval_outcomes.py",
+      "sha256": "5e5f246489edd750a773dae818f42e05498a1ec929cd8dcb3a46686a0a78cf53"
+    },
+    {
+      "path": "figures/retrieval_performance.py",
+      "sha256": "8efa2e5e599faad4586456742b2ad0122218ac1eebe5f45b957f88a2a0c9c9d3"
+    },
+    {
+      "path": "figures/retrieval_planning_remediation.py",
+      "sha256": "a8d42cd8b15c083d1f82267b8c6f9b583916f0554baee20fcd68a5609c4112c3"
+    },
+    {
+      "path": "figures/revision_outcome_matrix.py",
+      "sha256": "1c48e652614cc6811dbde4aff6676f1d45b274ca6186dd917a6c5ae70d802ca1"
+    },
+    {
+      "path": "generate_all.py",
+      "sha256": "00a7cdc75d6f98ce5d64d24612ae494a0574449b2a5b8c0d5c8c66f28db24861"
+    },
+    {
+      "path": "style.py",
+      "sha256": "a6686a0dcc1779fdf7992a461826de345075bb2f7b243f8efff2cab39ae5d8cd"
+    }
+  ],
+  "plotted_values": {
+    "layers": [
+      "Physical execution & requirements",
+      "Empirical evidence processing",
+      "Multi-agent argument generation"
+    ],
+    "pathways": "solid=implemented/validated software; dashed=empirically unvalidated",
+    "claim": "no physical safety established"
+  },
+  "extraction": "deterministic extraction from published source tables and saved result reports; detailed transformation is stated in the figure data",
+  "transformations": "direct count/rate plotting; percentages derived only from stated numerators and denominators; no fabricated uncertainty or significance",
+  "generation_configuration": {
+    "formats": [
+      "pdf",
+      "svg",
+      "png"
+    ],
+    "png_dpi": 600,
+    "presentation_variant": false,
+    "palette": {
+      "navy": "#253858",
+      "blue": "#4477AA",
+      "teal": "#228833",
+      "orange": "#EE7733",
+      "purple": "#AA3377",
+      "lightblue": "#DCE8F3",
+      "gray": "#B8BEC7",
+      "dark": "#242832",
+      "white": "#FFFFFF"
+    },
+    "font_family": "DejaVu Sans",
+    "deterministic_layout": true
+  },
+  "limitations": "see scientific caption",
+  "generation_status": "generated"
+}

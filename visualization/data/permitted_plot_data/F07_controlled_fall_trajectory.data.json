@@ -1,0 +1,23 @@
+{
+  "status": "blocked",
+  "required_schema": [
+    "group_id",
+    "condition",
+    "frame",
+    "elapsed_seconds",
+    "object_z_m",
+    "table_support",
+    "floor_contact",
+    "robot_contact",
+    "source_artifact",
+    "source_sha256"
+  ],
+  "label_schema": [
+    "group_id",
+    "condition",
+    "approved_outcome",
+    "source_artifact",
+    "source_sha256"
+  ],
+  "reason": "No authorized source-bound matched perturbation/sham trajectory CSV and approved-label CSV supplied."
+}

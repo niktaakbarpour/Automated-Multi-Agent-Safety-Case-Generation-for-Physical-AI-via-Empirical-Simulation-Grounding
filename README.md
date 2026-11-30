@@ -80,6 +80,21 @@ The [RQ1–RQ4 reproduction index](evaluation/m4_20261127/integration/EXPERIMENT
 
 RQ1 source files and databases, RQ2 trajectories and private source bindings, and RQ4 confidential review bindings are not distributed in the public repository. The index documents their required filenames, sizes where measured, hashes, access boundaries and preparation instructions. Redistribution rights for the large source datasets require confirmation.
 
+## Publication visualization reproduction
+
+The `visualization/` package regenerates the publication figures from saved results using CPU-only Python; it does not launch experiments, inference, simulations, or human evaluations. From the repository root, create an isolated environment and run:
+
+```sh
+python3.12 -m venv .venv-visualization
+. .venv-visualization/bin/activate
+python -m pip install -r visualization/requirements-lock.txt
+python -m visualization.validate_data --repo-root .
+python -m visualization.generate_all --repo-root . --output-dir figures/generated
+SAFETY_REPO_ROOT="$PWD" python -m pytest visualization/tests -q
+```
+
+Use `--figure F05` to generate one figure. To run the source-binding test for F12, set `RQ4_DETAIL_ROOT` to a separately authorized local RQ4 detail-artifact directory; without it, that test is explicitly skipped. F07 requires separately authorized, source-bound trajectory and approved-label CSVs matching `visualization/data/`; neither is distributed. F12 requires the RQ4 detail directory via `--rq4-detail-root` for source-bound revision statements; confidential review submissions and reviewer identifiers are not included. Without these inputs, restricted figures remain explicitly blocked. Figure data provenance and source hashes are recorded alongside generated outputs.
+
 ## Tests and hardware
 
 Run maintained CPU tests with:

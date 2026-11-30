@@ -1,0 +1,18 @@
+{
+  "normal_replay": {
+    "Verified complete": 133,
+    "Correct abstention": 71,
+    "Evaluation unavailable": 12
+  },
+  "fault_injection": {
+    "correct_rejections": 12,
+    "by_type": {
+      "missing_source": 3,
+      "corrupt_source": 3,
+      "symlink_source": 3,
+      "replace_source": 3
+    }
+  },
+  "confirmed_false_complete": 0,
+  "fault_types": 4
+}
