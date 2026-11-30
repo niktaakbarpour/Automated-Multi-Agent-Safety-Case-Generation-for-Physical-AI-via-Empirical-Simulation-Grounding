@@ -37,7 +37,11 @@ contains no admitted Checker assessment and has zero graph-eligible evidence.
 The deterministic Critic report keeps the five outcomes unresolved, does not
 verify a safety claim, and leaves reasoning review required. Use the separate
 model-backed command below to review the resulting Critic request. The
-R1 v3 Revision path is described at the end of this file.
+downstream Revision interface still requires an agreed R1 v3 contract.
+verify a safety claim, and leaves reasoning review required. No R1 v3 Critic
+model route is currently implemented. This resume command does not run
+Revision; the R1 v3 Revision path is described at the end of this file. Do not
+translate a Critic report by dropping or inventing fields.
 
 The legacy `task8a_r1v3/DOWNSTREAM_REPRODUCE.py` is retained as a historical
 PR #62 reproduction. After PR #63, running that script from current main is no
@@ -125,6 +129,9 @@ retrieval never establishes physical evidence admission or safety sufficiency.
 | Admission | No assessment is admitted by this runner | Existing independent-review and physical admission gates remain authoritative |
 | Drafter | Genuine saved run is host-validated; fresh mode is explicitly gated | No generation during resume or CPU CI |
 | Critic | Deterministic R1 v3 checks and an explicit model-backed command | The saved resume is CPU-only. Model findings require human review. |
+| Revision | Runs only after an actionable finding and a matching reviewed contract | R1 v3-to-Revision contract is unresolved; no fabricated translation |
+| Second Critic | Only after an accepted revision | Depends on the Revision interface and an agreed report contract |
+| Critic | Current handoff plus deterministic R1 v3 CPU route | No R1 v3 Critic model route |
 | Revision | Runs only after an actionable finding and a matching reviewed contract | R1 v3 path: `drafter.revision.r1v3`, run end to end by `integration.revision_r1v3` (not by this runner) |
 | Second Critic | Only after an accepted revision | R1 v3: the Critic request's optional `derivation` carries the revision; see `integration.revision_r1v3` |
 | Final status | Draft pending reasoning review | Never promotes successful stages to safety approval |
@@ -170,6 +177,8 @@ second pass, use the [Critic command above](#model-backed-critic-review) with
 the emitted `CRITIC_REQUEST_2.json` and a separate output file. Attach the
 result with the command below. It verifies the saved Revision run, checks the
 second report against the revised argument, and writes a separate follow-up.
+Keep the model report and follow-up in a subdirectory or outside the run
+directory so the manifest's inventory of top-level artifacts stays exact.
 
 ```sh
 python -m integration.revision_r1v3 followup \
