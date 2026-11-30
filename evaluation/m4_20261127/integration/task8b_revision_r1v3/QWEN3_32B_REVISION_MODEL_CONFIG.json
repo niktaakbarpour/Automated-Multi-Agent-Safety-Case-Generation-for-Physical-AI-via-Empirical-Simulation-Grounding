@@ -1,0 +1,17 @@
+{
+  "allow_remote_endpoint": false,
+  "api_key_env": null,
+  "base_url": "http://127.0.0.1:8000/v1",
+  "enable_thinking": false,
+  "max_response_bytes": 1048576,
+  "max_tokens": 8192,
+  "model_id": "Qwen/Qwen3-32B",
+  "model_revision": "9216db5781bf21249d130ec9da846c4624c16137",
+  "reasoning_effort": null,
+  "response_format": "json_schema",
+  "schema_version": "drafter-local-model/0.1.0",
+  "seed": 42,
+  "temperature": 0.7,
+  "timeout_seconds": 300,
+  "top_p": 0.8
+}
