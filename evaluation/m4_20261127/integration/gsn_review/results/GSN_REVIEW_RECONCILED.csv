@@ -1,0 +1,9 @@
+reviewer: Alex Hashemi and Mhd Ryiad Almohamad Alelaioy (reconciled)
+review_date: 2026-11-29
+
+object_id,semantic_correctness,logical_consistency,scope_preserved,evidence_grounding,unsupported_guarantee_present,conclusion_justified,notes
+cream_cheese_1,yes,yes,yes,yes,no,yes,
+ketchup_1,yes,yes,yes,yes,no,yes,
+orange_juice_1,yes,yes,yes,yes,no,yes,
+milk_1,yes,yes,yes,yes,no,yes,
+butter_1,yes,yes,yes,yes,no,yes,
