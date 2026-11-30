@@ -160,9 +160,13 @@ substitute model output.
 ## R1 v3 Revision and second Critic
 
 This runner still reports actionable R1 v3 findings as `blocked_contract_unavailable`. The R1 v3 Critic -> Revision ->
-second Critic chain runs through its own entry point, `python -m integration.revision_r1v3`, documented in
-`evaluation/m4_20261127/integration/task8b_revision_r1v3/GPU_RUN_INSTRUCTIONS.md` and in the R1 v3 section of
-`drafter/revision/README.md`.
+second Critic chain runs through its own entry point, `python -m integration.revision_r1v3`.
+
+Use the [Hestia runbook](../evaluation/m4_20261127/integration/task8b_revision_r1v3/GPU_RUN_INSTRUCTIONS.md)
+for the staged model run. The `prepare` command builds the first Critic request
+from the validated saved inputs. After review, `prepare-approvals` verifies the
+first report and fills in the exact report hash and eligible finding IDs. The
+reviewer records the decision and attestation.
 
 For every approval decision, record the canonical SHA-256 of the exact first
 Critic report in `critic_report_sha256`. Pass that same report with

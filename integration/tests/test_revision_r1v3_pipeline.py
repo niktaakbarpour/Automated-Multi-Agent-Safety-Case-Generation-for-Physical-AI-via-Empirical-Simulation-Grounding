@@ -6,6 +6,7 @@ The second-Critic reports with an unresolved target or a new problem are constru
 R1 v3 Critic would not produce them here); they exercise the follow-up comparison, not the Critic.
 """
 from copy import deepcopy
+from io import BytesIO
 import json
 from pathlib import Path
 import shutil
@@ -13,14 +14,15 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from critic.llm import ScriptedLLM
+from critic.llm import OpenAICompatibleLLM, ScriptedLLM
+from drafter.llm import CompletionResult, ModelDiscoveryResult
 from drafter.revision import r1v3 as RV
 from drafter.validation import ContractError
 from evaluation.r1_v4.provenance import digest
 from integration import revision_r1v3 as RUN
+from integration.orchestrator import OrchestrationError
 from drafter.tests.test_revision_r1v3 import TEST_APPROVAL, good_reply
 from drafter.tests.test_generation import reply as completion_reply
-from drafter.llm import CompletionResult, ModelDiscoveryResult
 
 CONFIG = RUN.ROOT / 'evaluation/m4_20261127/integration/task8b_revision_r1v3/QWEN3_32B_REVISION_MODEL_CONFIG.json'
 
@@ -101,6 +103,21 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(files['CRITIC_REPORT_2.json']['summary']['accepted_execution_outcome'],
                          'insufficient_information')
         destination = self.out / 'saved-model-first'
+        prepared = self.out / 'prepared-model-first'
+        self.assertEqual(RUN.main(['prepare', '--case', 'planted', '--out-dir', str(prepared)]), 0)
+        self.assertEqual(json.loads((prepared / 'CRITIC_REQUEST_1.json').read_bytes()), first)
+        saved_first = prepared / 'CRITIC_REPORT_1.json'
+        saved_first.write_text(json.dumps(report), encoding='utf-8')
+        blank_decisions = prepared / 'APPROVALS.blank.json'
+        self.assertEqual(RUN.main(['prepare-approvals', '--case', 'planted', '--first-critic-report',
+                                   str(saved_first), '--out', str(blank_decisions)]), 0)
+        rows = json.loads(blank_decisions.read_bytes())
+        self.assertEqual({row['criticism_id'] for row in rows}, {'CRIT-001', proposal['criticism_id']})
+        for row in rows:
+            self.assertEqual(row, {**approval, 'criticism_id': row['criticism_id'], 'decision': '', 'approver': '',
+                                   'approved_on': '', 'attestation': ''})
+        with self.assertRaisesRegex(OrchestrationError, 'critic_report_contract_or_request_mismatch'):
+            RUN.prepare_approvals('genuine', report)
         RUN.run('planted', 'template', destination, first_critic_report=report, approvals=[approval])
         model_second = files['CRITIC_REPORT_2.json']
         saved_second = self.out / 'model-second.json'
@@ -116,6 +133,38 @@ class Pipeline(unittest.TestCase):
         with self.assertRaisesRegex(RUN.RunError, 'model_findings_differ_from_recheck'):
             RUN.validate_saved_critic_report(files['CRITIC_REQUEST_2.json'], tampered,
                                             first['drafter_request']['requirement_configuration']['protected_objects'])
+
+    def test_hestia_path_requires_completed_critic_calls_with_matching_settings(self):
+        first = self.load('planted', 'CRITIC_REQUEST_1.json')
+        objects = first['drafter_request']['requirement_configuration']['protected_objects']
+        model = 'Qwen/Qwen3-32B'
+        backend = OpenAICompatibleLLM(base_url='http://127.0.0.1:1/v1', model=model, api_key='test')
+        message = {'model': model, 'choices': [{'finish_reason': 'stop', 'message': {'content': '{"findings":[]}'}}]}
+        with self.assertRaisesRegex(RUN.RunError, 'completed_model_critic_review_required'):
+            RUN.prepare_approvals('planted', self.load('planted', 'CRITIC_REPORT_1.json'), require_model_review=True)
+        with patch('critic.llm.urllib.request.urlopen', return_value=BytesIO(json.dumps(message).encode())):
+            first_report = RUN.critic(first, objects, backend)
+        blank, = RUN.prepare_approvals('planted', first_report, require_model_review=True)
+        self.assertEqual(blank['critic_report_sha256'], digest(first_report))
+        approval = {**TEST_APPROVAL, 'critic_report_sha256': blank['critic_report_sha256']}
+        destination = self.out / 'hestia-model'
+        RUN.run('planted', 'template', destination, first_critic_report=first_report, approvals=[approval],
+                require_model_review=True)
+        second = self.load('hestia-model', 'CRITIC_REQUEST_2.json')
+        followup = destination / 'model-second' / 'FOLLOWUP_MODEL.json'
+        with self.assertRaisesRegex(RUN.RunError, 'completed_model_critic_review_required'):
+            RUN.attach_second_critic_report(destination, RUN.critic(second, objects), followup,
+                                            require_model_review=True)
+        with patch('critic.llm.urllib.request.urlopen', return_value=BytesIO(json.dumps(message).encode())):
+            second_report = RUN.critic(second, objects, backend)
+        edited = deepcopy(second_report)
+        edited['llm']['settings']['temperature'] = 0.7
+        with self.assertRaisesRegex(RUN.RunError, 'second_critic_model_settings_differ'):
+            RUN.attach_second_critic_report(destination, edited, followup, require_model_review=True)
+        self.assertFalse(followup.exists())
+        result = RUN.attach_second_critic_report(destination, second_report, followup, require_model_review=True)
+        self.assertTrue(result['scope_and_evidence_preserved'])
+        self.assertEqual(RUN.verify(destination), [])
 
     def test_verify_detects_a_changed_output(self):
         changed = self.out / 'changed'
@@ -139,6 +188,34 @@ class Pipeline(unittest.TestCase):
     def test_model_method_requires_explicit_authorization(self):
         with self.assertRaises(RUN.RunError):
             RUN.make_method('model', 'config.json', authorized=False)
+
+    def test_model_revision_and_failed_reply_replay(self):
+        config = RUN.ROOT / RUN.FIXTURE.with_name('QWEN3_32B_REVISION_MODEL_CONFIG.json')
+        revision = self.load('planted', 'REVISION_REQUEST.json')
+        reply = RV.TemplateMethod().propose(RV.permitted_information(revision))['reply']
+        completions = {
+            'revised': CompletionResult(status='ok', text=json.dumps(reply), parsed_json=reply),
+            'missing': CompletionResult(status='error', text='invalid JSON', error_code='invalid_completion_json'),
+        }
+        discovery = ModelDiscoveryResult(status='ok', configured_model_available=True)
+        with patch('drafter.llm.LocalModelClient.discover_models', return_value=discovery):
+            for status, completion in completions.items():
+                with self.subTest(status=status), patch('drafter.llm.LocalModelClient.complete',
+                                                       return_value=completion) as complete:
+                    destination = self.out / ('model-' + status)
+                    manifest = RUN.run('planted', 'model', destination, approvals=[TEST_APPROVAL],
+                                       model_config=config, authorized=True)
+                    self.assertEqual(manifest['stages']['revision'], status)
+                    self.assertTrue(manifest['model_inference']['request_sent'])
+                    self.assertEqual(manifest['model_inference']['status'],
+                                     'completed' if status == 'revised' else 'attempted_failed')
+                    self.assertEqual(RUN.verify(destination), [])
+                    complete.assert_called_once()
+        with patch('drafter.llm.LocalModelClient.discover_models') as discover:
+            manifest = RUN.run('genuine', 'model', self.out / 'model-skipped', model_config=config, authorized=True)
+        discover.assert_not_called()
+        self.assertEqual(manifest['model_inference'], {'status': 'skipped_no_actionable_findings',
+                                                      'request_sent': False, 'completion_ok': False})
 
 
 class Followup(unittest.TestCase):

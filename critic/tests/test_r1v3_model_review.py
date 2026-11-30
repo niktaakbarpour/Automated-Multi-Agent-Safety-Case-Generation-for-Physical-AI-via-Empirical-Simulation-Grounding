@@ -220,11 +220,7 @@ class R1V3ModelReviewTests(unittest.TestCase):
         self.assertEqual(report['llm']['accepted'], 1)
 
     def test_openai_backend_sends_one_bounded_completion_and_records_provenance(self):
-        model = 'r1v3-offline-model'
-        backend = OpenAICompatibleLLM(
-            base_url='http://127.0.0.1:1/v1', model=model, api_key='fixture-only',
-            extra_body={'response_format': {'type': 'json_object'}},
-        )
+        model = 'Qwen/Qwen3-32B'
         completion = {
             'model': model,
             'choices': [{
@@ -232,15 +228,25 @@ class R1V3ModelReviewTests(unittest.TestCase):
                 'message': {'content': json.dumps({'findings': [guarantee_finding()]})},
             }],
         }
-        with patch('critic.llm.urllib.request.urlopen', return_value=BytesIO(canonical(completion))) as open_url:
-            report = review(self.semantic, backend)
+        with TemporaryDirectory() as folder, patch('critic.llm.urllib.request.urlopen',
+                                                     return_value=BytesIO(canonical(completion))) as open_url:
+            source, output = (Path(folder) / name for name in ('request.json', 'report.json'))
+            source.write_bytes(canonical(self.semantic))
+            code = main(['--request', str(source), '--backend', 'openai', '--base-url', 'http://127.0.0.1:1/v1',
+                         '--model', model, '--temperature', '0.6', '--max-tokens', '8192', '--json-mode',
+                         '--disable-thinking', '--out', str(output)])
+            report = json.loads(output.read_bytes())
 
         open_url.assert_called_once()
+        self.assertIn(code, (0, 1))
         request = open_url.call_args.args[0]
         self.assertEqual(request.full_url, 'http://127.0.0.1:1/v1/chat/completions')
         payload = json.loads(request.data)
         self.assertEqual(payload['model'], model)
         self.assertEqual(payload['response_format'], {'type': 'json_object'})
+        self.assertEqual(payload['chat_template_kwargs'], {'enable_thinking': False})
+        self.assertEqual((payload['temperature'], payload['top_p'], payload['top_k'], payload['max_tokens']),
+                         (0.6, 0.95, 20, 8192))
         view = json.loads(payload['messages'][1]['content'].split('Input JSON:\n', 1)[1])
         self.assertEqual(view['execution_id'], self.draft['target_execution']['execution_id'])
         self.assertEqual(view['admitted_checker_assessments'], {})
