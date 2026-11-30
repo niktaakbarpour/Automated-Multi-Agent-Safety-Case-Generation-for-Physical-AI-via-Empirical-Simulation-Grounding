@@ -192,9 +192,7 @@ def review(request, llm, *, source_root=None, registry=None, trusted_review_hash
     }
     report.update(
         input_valid=True, review_status='completed' if model['ok'] else 'completed_llm_failed',
-        status_detail=model['error'], llm=model, execution_id=bundle['execution_id'], test_fixture=draft['test_fixture'],
-        input_valid=True, review_status='completed_llm_failed' if has_backend else 'completed',
-        status_detail=model['error'], execution_id=bundle['execution_id'],
+        status_detail=model['error'], llm=model, execution_id=bundle['execution_id'],
         test_fixture=draft['test_fixture'] or (request.get('derivation') or {}).get('planted_defect_fixture') is True,
         provenance=provenance_for(request), criticisms=criticisms, checker_admission=assessments,
         object_reviews=objects, drafter_evidence_gaps=deepcopy(draft['evidence_gaps']),
