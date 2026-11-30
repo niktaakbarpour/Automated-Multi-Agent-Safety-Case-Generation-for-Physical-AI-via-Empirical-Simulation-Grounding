@@ -238,19 +238,20 @@ def critic_bindings(critic_request, critic_report):
     if critic_report.get('input_valid') is not True or critic_report.get('review_status') not in (
             'completed', 'completed_llm_failed'):
         issues.append('critic_report_not_usable')
-    provenance = critic_report.get('provenance') or {}
-    if provenance.get('critic_request_sha256') != digest(critic_request):
+    provenance = critic_report.get('provenance')
+    if not isinstance(provenance, dict) or provenance.get('critic_request_sha256') != digest(critic_request):
         issues.append('critic_report_not_bound_to_request')
     if critic_report.get('safety_claim_verified') is not False:
         issues.append('critic_report_verifies_safety')
-    ids = [c.get('criticism_id') for c in critic_report.get('criticisms', []) if isinstance(c, dict)]
-    if len(ids) != len(critic_report.get('criticisms', [])) or len(ids) != len(set(ids)):
+    findings = critic_report.get('criticisms')
+    if not isinstance(findings, list) or any(
+        not isinstance(row, dict) or not isinstance(row.get('criticism_id'), str) or not row['criticism_id']
+        for row in findings
+    ):
+        issues.append('critic_findings_malformed_or_duplicate')
+    elif len({row['criticism_id'] for row in findings}) != len(findings):
         issues.append('critic_findings_malformed_or_duplicate')
     return issues
-
-
-RULE_KEYS = ('check_id', 'phase', 'category', 'severity', 'blocking', 'object_id', 'node_id', 'explanation',
-             'evidence_ids', 'suggested_action', 'additional_evidence_needed', 'human_review_required')
 
 
 def rule_findings_issues(critic_request, critic_report):
@@ -262,11 +263,35 @@ def rule_findings_issues(critic_request, critic_report):
     fresh = review(deepcopy(critic_request), L.NullLLM())
     if not fresh['input_valid']:
         return ['critic_request_invalid_on_recheck']
+    if any(fresh[key] != critic_report.get(key) for key in ('execution_id', 'test_fixture', 'provenance',
+                                                           'checker_admission')):
+        return ['critic_report_context_differs_from_recheck']
 
     def rules(report):
-        return sorted((tuple(json.dumps(f.get(k), sort_keys=True) for k in RULE_KEYS)
-                       for f in report['criticisms'] if f.get('finding_source') == 'deterministic'))
+        return sorted(digest({key: value for key, value in finding.items() if key != 'critic_version'})
+                      for finding in report['criticisms'] if finding.get('finding_source') == 'deterministic')
     return [] if rules(fresh) == rules(critic_report) else ['report_rule_findings_differ_from_recheck']
+
+
+def model_findings_issues(critic_request, critic_report):
+    """Re-screen a saved model reply on CPU before its findings can authorize an edit."""
+    from critic.llm import ScriptedLLM
+    from critic.r1v3 import review
+
+    trace = critic_report.get('llm')
+    if not isinstance(trace, dict) or trace.get('called') is not True or trace.get('ok') is not True:
+        return ['model_finding_requires_completed_trace']
+    reply = trace.get('raw_response')
+    if (not isinstance(reply, str) or trace.get('raw_response_truncated') is not False
+            or trace.get('response_sha256') != sha256_text(reply)
+            or trace.get('request_sha256') != digest(critic_request)):
+        return ['model_finding_trace_not_bound']
+    replay = review(critic_request, ScriptedLLM(reply))
+    if (not replay['llm']['ok'] or replay['llm']['prompt_sha256'] != trace.get('prompt_sha256')
+            or {k: v for k, v in replay.items() if k != 'llm'}
+            != {k: v for k, v in critic_report.items() if k != 'llm'}):
+        return ['model_findings_differ_from_recheck']
+    return []
 
 
 _ARGUMENTS = {}
@@ -317,22 +342,36 @@ def request_issues(request):
         issues.append('critic_report_digest_mismatch')
     binding = critic_bindings(request['critic_request'], request['critic_report'])
     issues += binding
-    if not binding and not request['critic_request'].get('checker_assessments'):
-        issues += rule_findings_issues(request['critic_request'], request['critic_report'])
-    ids = {c['criticism_id'] for c in request['critic_report'].get('criticisms', []) if isinstance(c, dict)}
+    if binding:
+        return issues
+    if request['critic_request'].get('checker_assessments'):
+        return issues + ['revision_checker_admission_reverification_unavailable']
+    issues += rule_findings_issues(request['critic_request'], request['critic_report'])
+    findings = {row['criticism_id']: row for row in request['critic_report']['criticisms']}
     seen = set()
+    recheck_model = False
+    fields = {'criticism_id', 'decision', 'approver', 'approved_on', 'attestation', 'critic_report_sha256'}
     for index, row in enumerate(request['approvals'] if isinstance(request['approvals'], list) else [None]):
-        if not isinstance(row, dict) or set(row) != {'criticism_id', 'decision', 'approver', 'approved_on',
-                                                     'attestation'}:
+        if not isinstance(row, dict) or set(row) != fields:
             issues.append(f'approval_fields:{index}')
             continue
-        if row['criticism_id'] not in ids or row['criticism_id'] in seen:
+        finding_id = row['criticism_id']
+        if not isinstance(finding_id, str) or finding_id not in findings or finding_id in seen:
             issues.append(f'approval_unknown_or_repeated_finding:{index}')
-        seen.add(row['criticism_id'])
-        if row['decision'] not in ('approved', 'declined') or not row['approver'] \
+            continue
+        seen.add(finding_id)
+        model_finding = findings[finding_id].get('finding_source') != 'deterministic'
+        if row['critic_report_sha256'] != request['critic_report_sha256']:
+            issues.append(f'approval_report_digest_mismatch:{index}')
+        if model_finding and row['decision'] == 'approved':
+            recheck_model = True
+        if row['decision'] not in ('approved', 'declined') or not isinstance(row['approver'], str) \
+                or not row['approver'].strip() \
                 or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(row['approved_on'])) \
                 or row['attestation'] != APPROVAL_ATTESTATION:
             issues.append(f'approval_incomplete:{index}')
+    if not issues and recheck_model:
+        issues += model_findings_issues(request['critic_request'], request['critic_report'])
     return issues
 
 
@@ -392,7 +431,8 @@ def permitted_information(request):
             'criticism_id': f['criticism_id'], 'check_id': f['check_id'], 'category': f['category'],
             'category_name': f['category_name'], 'explanation': f['explanation'],
             'suggested_action': f['suggested_action'], 'object_id': obj,
-            'quoted_text': next((f[k] for k in ('quoted_text', 'claim_text', 'unsupported_text') if f.get(k)), None),
+            'evidence_ids': list(f.get('evidence_ids') or []),
+            'quoted_text': node['statement'],
             'target_node': {k: node[k] for k in ('id', 'type', 'statement', 'physical_claim')},
             'object_graph': {'nodes': [{k: n[k] for k in ('id', 'type', 'statement', 'physical_claim', 'evidence_id')}
                                        for n in graphs[obj]['nodes']],
@@ -400,7 +440,7 @@ def permitted_information(request):
             'host_object_outcome': conclusion['object_outcomes'][obj],
             'outcome_backing': {'outcome': backing['outcome'], 'citations': list(backing['citations']),
                                 'admitted_checker_assessment': backing['checker_assessment'] is not None},
-            'evidence_gaps': [g for g in draft['evidence_gaps'] if g['object_id'] == obj],
+            'evidence_gaps': [g['gap'] for g in draft['evidence_gaps'] if g['object_id'] == obj],
         })
     return {
         'requirement': {'id': config['requirement_id'], 'version': config['requirement_version'],
@@ -650,23 +690,29 @@ def followup(revision_request, result, second_request, second_report):
     """Did the revision fix what it answered, add a problem, keep scope and evidence? Facts, not a correctness label."""
     first_request, first_report = revision_request['critic_request'], revision_request['critic_report']
     issues = critic_bindings(second_request, second_report)
+    if second_report.get('review_status') != 'completed':
+        issues.append('second_critic_review_incomplete')
     if result['status'] != 'revised':
         issues.append('followup_requires_revised_result')
     if result.get('revision_request_sha256') != digest(revision_request):
         issues.append('revision_result_not_for_this_request')
-    if second_request.get('derivation') != result['derivation']:
+    if result['status'] == 'revised' and second_request != derived_critic_request(first_request, result['derivation']):
         issues.append('second_critic_request_not_for_this_revision')
     if issues:
         raise _error(issues)
     base = base_critic_argument(first_request)
     revised = base_critic_argument(second_request)
-    first = {fingerprint(f): f for f in first_report['criticisms']}
-    second = {fingerprint(f): f for f in second_report['criticisms']}
+    if (result.get('revised_argument_sha256') != digest(revised)
+            or (second_report.get('provenance') or {}).get('critic_argument_bundle_sha256')
+            != digest(revised['argument_bundle'])):
+        raise _error(['second_critic_argument_digest_mismatch'])
+    first = {fingerprint(f)[1:] for f in first_report['criticisms']}
+    second = {fingerprint(f)[1:]: f for f in second_report['criticisms']}
     answered = {c for e in result['edits'] for c in [e['criticism_id']]}
     targets = []
     for f in first_report['criticisms']:
         if f['criticism_id'] in answered:
-            still = fingerprint(f) in second
+            still = fingerprint(f)[1:] in second
             targets.append({'criticism_id': f['criticism_id'], 'fingerprint': list(fingerprint(f)),
                             'still_flagged': still})
     new = [deepcopy(f) for key, f in second.items() if key not in first]

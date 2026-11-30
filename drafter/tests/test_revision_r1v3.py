@@ -20,7 +20,8 @@ from integration import revision_r1v3 as RUN
 
 # A constructed approval for tests only; the real planted-run approval is recorded by a person.
 TEST_APPROVAL = {'criticism_id': 'CRIT-001', 'decision': 'approved', 'approver': 'unit-test (not a human decision)',
-                 'approved_on': '2026-11-28', 'attestation': RV.APPROVAL_ATTESTATION}
+                 'approved_on': '2026-11-28', 'attestation': RV.APPROVAL_ATTESTATION,
+                 'critic_report_sha256': '78c1d377729f68cdf389b86d1d1d3a63619dea6cc7bfadc486c8608205ef8145'}
 
 
 class Refuses:
@@ -88,23 +89,39 @@ class Classification(Base):
         for change, expected in (({'node_id': None}, RV.NO_NODE),
                                  ({'evidence_ids': ['ev:not-in-this-request']}, RV.UNKNOWN_EVIDENCE),
                                  ({'node_id': 'butter_1:X9'}, RV.TARGET_MISSING)):
-            request = RV.build_request(self.planted, self.with_extra(**change), revision_id='t',
-                                       approvals=[TEST_APPROVAL])
+            report = self.with_extra(**change)
+            request = RV.build_request(self.planted, report, revision_id='t', approvals=[
+                {**TEST_APPROVAL, 'critic_report_sha256': digest(report)}])
             self.assertEqual([s for _, s in RV.classify(request)], [RV.ACTIONABLE, expected], change)
 
     def test_model_findings_need_a_recorded_approval(self):
-        report = self.with_extra()
+        node = next(n for g in self.argument['argument_bundle']['graphs'] if g['object_id'] == 'butter_1'
+                    for n in g['graph']['nodes'] if n['id'] == 'butter_1:S1')
+        candidate = {'category': 'C13', 'object_id': 'butter_1', 'node_id': node['id'],
+                     'claim_quote': node['statement'], 'explanation': 'The assumption needs justification.',
+                     'evidence_ids': [], 'suggested_action': 'Keep the reasoning conditional on reviewed evidence.'}
+        report = review(self.planted, L.ScriptedLLM(json.dumps({'findings': [candidate]})))
 
         def statuses(approvals):
             request = RV.build_request(self.planted, report, revision_id='t', approvals=approvals)
             return [s for _, s in RV.classify(request)]
         self.assertEqual(statuses([]), [RV.NEEDS_DECISION, RV.NEEDS_DECISION])
-        row = {**TEST_APPROVAL, 'criticism_id': 'CRIT-002'}
-        self.assertEqual(statuses([TEST_APPROVAL, row]), [RV.ACTIONABLE, RV.ACTIONABLE])
-        self.assertEqual(statuses([TEST_APPROVAL, {**row, 'decision': 'declined'}]),
+        rule = {**TEST_APPROVAL, 'critic_report_sha256': digest(report)}
+        row = {**rule, 'criticism_id': 'CRIT-002'}
+        self.assertEqual(statuses([rule, row]), [RV.ACTIONABLE, RV.ACTIONABLE])
+        self.assertEqual(statuses([rule, {**row, 'decision': 'declined'}]),
                          [RV.ACTIONABLE, RV.DECLINED_BY_HUMAN])
         with self.assertRaises(ContractError):
             statuses([{**row, 'attestation': 'ok'}])
+        with self.assertRaisesRegex(ContractError, 'approval_report_digest_mismatch'):
+            statuses([{**row, 'critic_report_sha256': '0' * 64}])
+        with self.assertRaisesRegex(ContractError, 'approval_report_digest_mismatch'):
+            statuses([TEST_APPROVAL])
+        tampered = deepcopy(report)
+        tampered['criticisms'][1]['evidence_ids'] = ['ev:invented']
+        with self.assertRaisesRegex(ContractError, 'model_findings_differ_from_recheck'):
+            RV.build_request(self.planted, tampered, revision_id='t',
+                             approvals=[{**row, 'critic_report_sha256': digest(tampered)}])
 
     def test_tampered_or_unbound_reports_are_refused(self):
         report = deepcopy(self.planted_report)
