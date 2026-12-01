@@ -39,6 +39,11 @@ RESULT_VERSION = 'drafter-revision-result/r1v3/0.1.0'
 FOLLOWUP_VERSION = 'revision-followup/r1v3/0.1.0'
 PROMPT_VERSION = 'revision-r1v3-prompt/0.1.0'
 PROMPT_PATH = Path(__file__).resolve().parent / 'prompts' / 'revision_r1v3_v1.md'
+# Separately versioned prompts. 0.1.0 is the frozen prompt of the original Task 8B run and stays the default, so
+# earlier runs and their saved requests are unchanged. 0.2.0-remediation-dev adds one paragraph on claim direction
+# (prompt_remediation_v1/PROMPT_DIFF.patch); it is selected explicitly and recorded in every trace.
+REMEDIATION_PROMPT_VERSION = 'revision-r1v3-prompt/0.2.0-remediation-dev'
+PROMPT_FILES = {PROMPT_VERSION: 'revision_r1v3_v1.md', REMEDIATION_PROMPT_VERSION: 'revision_r1v3_v2.md'}
 CRITIC_REQUEST_VERSION = 'critic-request/r1v3/0.1.0'
 CRITIC_REPORT_VERSION = 'critic-report/r1v3/0.1.0'
 EDIT_KINDS = ('planted_defect', 'revision')
@@ -472,8 +477,17 @@ def reply_schema(info):
                                                                'note': text}}}}}
 
 
-def messages(info):
-    return [{'role': 'system', 'content': PROMPT_PATH.read_text(encoding='utf-8')},
+def prompt_text(prompt_version=None):
+    """The system prompt for a registered version; None keeps the module default (PROMPT_PATH)."""
+    if prompt_version is None:
+        return PROMPT_PATH.read_text(encoding='utf-8')
+    if prompt_version not in PROMPT_FILES:
+        raise ContractError(['unknown_revision_prompt_version:' + str(prompt_version)])
+    return (Path(__file__).resolve().parent / 'prompts' / PROMPT_FILES[prompt_version]).read_text(encoding='utf-8')
+
+
+def messages(info, prompt_version=None):
+    return [{'role': 'system', 'content': prompt_text(prompt_version)},
             {'role': 'user', 'content': canonical(info).decode('utf-8')}]
 
 
@@ -510,16 +524,18 @@ class ModelMethod:
     """One call to the configured OpenAI-compatible endpoint (drafter.llm), constrained by reply_schema."""
     kind = 'model'
 
-    def __init__(self, config):
-        self.config = config
+    def __init__(self, config, prompt_version=None):
+        if prompt_version is not None and prompt_version not in PROMPT_FILES:
+            raise ContractError(['unknown_revision_prompt_version:' + str(prompt_version)])
+        self.config, self.prompt_version = config, prompt_version
         self.name, self.version = config.model_id, config.model_revision or 'unpinned'
 
     def propose(self, info):
         from dataclasses import asdict
         from drafter.llm import LocalModelClient
         client = LocalModelClient(self.config)
-        sent, schema = messages(info), reply_schema(info)
-        trace = {'prompt_version': PROMPT_VERSION, 'messages': sent, 'prompt_sha256': digest(sent),
+        sent, schema = messages(info, self.prompt_version), reply_schema(info)
+        trace = {'prompt_version': self.prompt_version or PROMPT_VERSION, 'messages': sent, 'prompt_sha256': digest(sent),
                  'json_schema': schema, 'configuration': self.config.public_settings(), 'discovery': None,
                  'completion': None}
         discovery = client.discover_models()

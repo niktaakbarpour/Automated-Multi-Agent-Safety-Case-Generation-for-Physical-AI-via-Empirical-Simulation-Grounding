@@ -35,7 +35,10 @@ jobs:
       - run: python -m evaluation.m4_20261127.integration.build_r1v3_request --check
       - name: R1 v3 Revision and second Critic (CPU, no model)
         run: |
-          python -m unittest drafter.tests.test_revision_r1v3 integration.tests.test_revision_r1v3_pipeline -v
+          # the Condition B source check compares runtime code with the pinned execution commit
+          git fetch --no-tags --depth=1 origin eaa5611e788d059f366db5de3cc62ffdb608b07a
+          python -m unittest drafter.tests.test_revision_r1v3 integration.tests.test_revision_r1v3_pipeline integration.tests.test_revision_r1v3_chain -v
+          python -m unittest integration.tests.test_revision_r1v3_production integration.tests.test_framework integration.tests.test_revision_r1v3_regressions -v
           python -m integration.revision_r1v3 check-fixture
           python -m integration.revision_r1v3 run --case genuine --method template --out-dir "$RUNNER_TEMP/task8b-genuine"
           python -m integration.revision_r1v3 verify --out-dir "$RUNNER_TEMP/task8b-genuine"
