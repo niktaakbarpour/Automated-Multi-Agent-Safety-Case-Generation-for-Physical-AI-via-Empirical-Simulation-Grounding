@@ -12,7 +12,7 @@ The workflow is `recorded execution → evidence retrieval → optional requirem
 - **Critic** checks argument structure, links and evidence, using deterministic rules and an optional model route.
 - **Revision** applies only approved, contract-permitted edits and preserves evidence and provenance.
 
-The saved genuine Task 8A argument has five `insufficient_information` conclusions. The deterministic CPU Critic handoff is supported. Human review materials are prepared and human judgments are pending. The model-backed R1 v3 Critic route and compatible downstream Revision path are incomplete, so end-to-end safety-case acceptance has not been demonstrated.
+The saved genuine Task 8A argument has five `insufficient_information` conclusions. The deterministic CPU Critic handoff is supported. A supplementary reasoning review of all five graphs is complete: reviewers agreed on all 30 judgments, found each conclusion justified, and identified no unsupported guarantees. The reviewers were project contributors; this review does not validate physical safety. The model-backed R1 v3 Critic route and compatible downstream Revision path are incomplete, so end-to-end safety-case acceptance has not been demonstrated.
 
 ## Repository guide
 
@@ -127,4 +127,4 @@ The project was developed collaboratively by Nikta Akbarpour, Alex Hashemi, and 
 
 ## Interpretation
 
-RQ1–RQ4 results are bounded development results with experiment-specific limitations. RQ2 retrospective scoring is not an independent holdout. RQ3 uses exposed development groups and awaits independent label review. RQ4 is a small planted-defect pilot. The supplementary Task 8A reasoning review has materials prepared, with judgments pending. No result establishes physical safety or general system effectiveness. Read [Milestone 4 results](evaluation/m4_20261127/MILESTONE4_RESULTS.md), the [current integration status](evaluation/m4_20261127/integration/CURRENT_INTEGRATION_STATUS.md), and the [experiment registry](evaluation/m4_20261127/EXPERIMENT_REGISTRY.md) before interpreting metrics.
+RQ1–RQ4 results are bounded development results with experiment-specific limitations. RQ2 retrospective scoring is not an independent holdout. RQ3 uses exposed development groups and awaits independent label review. RQ4 is a small planted-defect pilot. The supplementary Task 8A reasoning review is complete with 30/30 raw agreement; project-contributor reviewers did not perform independent physical safety validation. No result establishes physical safety or general system effectiveness. Read [Milestone 4 results](evaluation/m4_20261127/MILESTONE4_RESULTS.md), the [current integration status](evaluation/m4_20261127/integration/CURRENT_INTEGRATION_STATUS.md), and the [experiment registry](evaluation/m4_20261127/EXPERIMENT_REGISTRY.md) before interpreting metrics.

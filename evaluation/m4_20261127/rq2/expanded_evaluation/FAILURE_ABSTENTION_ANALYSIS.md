@@ -31,3 +31,7 @@ These CPU checks only inspect committed derived rows and frozen prediction outpu
 - `failure_abstention_results/TABLE.csv` and `TABLE.tex`: publication table.
 - `failure_abstention_results/figure.svg`: editable vector figure of coverage and abstention by partition.
 - `failure_abstention_results/MANIFEST.json`: output and input checksums.
+
+## Supplementary root-cause investigation
+
+This earlier report records the reproduced coverage counts. The subsequent [`SUPPLEMENTARY_FAILURE_ABSTENTION_REPORT.md`](SUPPLEMENTARY_FAILURE_ABSTENTION_REPORT.md) traces all 100 cross-task abstentions through the frozen Checker decision branch, reconstructs the three Task 7C disagreements from checksum-verified saved-frame evidence, and reports the two missing-runner cases. It adds event frequencies, detailed CSVs, frame-level trajectories, LaTeX and a complete supplementary package manifest. The original counts and frozen outputs remain unchanged.

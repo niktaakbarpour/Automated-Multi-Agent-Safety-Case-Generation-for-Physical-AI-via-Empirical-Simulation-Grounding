@@ -80,7 +80,7 @@ def build():
             "prediction_seal_sha256": sha(SEAL),
             "case_rows_file": "evaluation/m4_20261127/rq2/expanded_evaluation/CHECKER_CASE_RESULTS.csv",
             "case_rows_sha256": sha(ROWS),
-            "repository_commit_at_generation": "recorded in committed manifest",
+            "repository_base_commit": "d4bca21",
             "relationship": "Case rows matched bijectively to frozen predictions by execution and object identifiers; prediction digest matches seal.",
         },
         "cohorts": table,
@@ -136,6 +136,7 @@ Cross-task same-scene & 50 & 100 & 150 & 0 & 100 & 0\% \\
     (out / "figure.svg").write_text(svg)
     manifest = {
         "generator": "failure_abstention_analysis.py",
+        "generator_sha256": sha(Path(__file__).resolve()),
         "inputs": result["source"],
         "outputs": {},
         "scope": result["scope"],

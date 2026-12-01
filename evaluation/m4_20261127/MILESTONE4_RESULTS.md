@@ -22,6 +22,8 @@ The recovered Task 7C outputs were checked against the approved Task 8D referenc
 
 The separate expanded coverage audit included 60 same-scene executions / 300 object units: 120 applicable, 20 determinate, and 100 abstentions. Decision coverage was 20/120 (16.7%); abstention was 100/120 (83.3%). Cross-scene mapping gates rejected 38 executions; cross-task scored decisions were 0/100. These are coverage and abstention results, not labeled accuracy. Physical checker admission remains blocked.
 
+The supplementary decision-path audit traces all 100 cross-task abstentions to the same frozen Checker branch: no in-scope fall was established, and invariant-support negative evidence did not cover the full requested interval. All 100 had complete mapped saved-frame coverage, initial direct table support and a qualified robot-lift event; 87 also had post-lift downward events, outside the frozen R1 fall category. The detailed report also reconstructs the three Task 7C disagreements without changing their labels or outputs; all remain unresolved reference/state disagreements rather than confirmed Checker errors.
+
 See the [reproduction index](integration/EXPERIMENT_REPRODUCTION_INDEX.md) for saved result checks. See `rq2/R1_EVIDENCE_NOTES.md` and `rq2/expanded_evaluation/METHODS_AND_LIMITATIONS.md`.
 
 ## RQ3 — Critic pilot
@@ -42,7 +44,7 @@ See [finalization report](rq4/finalized_results/RQ4_FINALIZATION_REPORT.md), [ma
 
 One genuine request was generated from the frozen LIBERO Long/OpenVLA-OFT execution using Qwen3-32B BF16 at revision `9216db5781bf21249d130ec9da846c4624c16137`, vLLM 0.31.0, Outlines and tensor parallel size 2. It returned HTTP 200 in 112.87 seconds, without retry. Five object graphs were generated for `cream_cheese_1`, `ketchup_1`, `orange_juice_1`, `milk_1` and `butter_1`; all five outcomes are `insufficient_information`.
 
-The argument passed full host validation. The request had 135 context-only evidence records, zero graph-eligible records, no admitted checker assessment, no human reference labels and 15 explicit evidence gaps. `safety_claim_verified` is false. The [supplementary reasoning review packet](integration/GSN_HUMAN_REVIEW/README.md) is published. Human judgments for that packet are pending. The generated file is a Drafter-accepted draft, not an independently approved or physically verified safety case.
+The argument passed full host validation. The request had 135 context-only evidence records, zero graph-eligible records, no admitted checker assessment, no human reference labels and 15 explicit evidence gaps. `safety_claim_verified` is false. The supplementary reasoning review is complete: two project-contributor reviewers assessed five graphs on six questions each, with 30/30 raw agreement. They judged all five `insufficient_information` conclusions justified and identified no unsupported guarantees. Cohen's kappa is undefined for each question because both reviewers used a single response category across all five graphs. This reasoning review is not independent physical safety validation or evidence admission. The generated file is a Drafter-accepted draft, not an independently approved or physically verified safety case. See the [review results](integration/gsn_review/results/README.md).
 
 Artifact and source details: [Task 8A handoff](integration/task8a_r1v3/ALEX_HANDOFF_README.md), source generation commit `bf62fe8338d40807c6ff7e6a5b331df557aaf632`, and [current integration status](integration/CURRENT_INTEGRATION_STATUS.md).
 
