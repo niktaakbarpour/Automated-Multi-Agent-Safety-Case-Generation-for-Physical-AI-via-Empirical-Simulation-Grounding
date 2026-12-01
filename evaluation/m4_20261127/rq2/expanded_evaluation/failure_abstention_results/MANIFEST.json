@@ -1,5 +1,6 @@
 {
   "generator": "failure_abstention_analysis.py",
+  "generator_sha256": "dc7cc45548aa0f19112df98710763b38a26650531e524206f2b58e1ede607fe4",
   "inputs": {
     "case_rows_file": "evaluation/m4_20261127/rq2/expanded_evaluation/CHECKER_CASE_RESULTS.csv",
     "case_rows_sha256": "430ef5b23b001fa8769ce4c9c7b4b0a3271112c498ca25494983ac3b2451e008",
@@ -8,10 +9,10 @@
     "prediction_seal_sha256": "487910c8ab6c9e9ee7dce3b2348efe6605c1e7a35286d99acfa26216cac7ae93",
     "prediction_sha256": "0ef93ece9c3d0cb02a49a450979315a4e3be3d5f127aa48105970321f5b34984",
     "relationship": "Case rows matched bijectively to frozen predictions by execution and object identifiers; prediction digest matches seal.",
-    "repository_commit_at_generation": "recorded in committed manifest"
+    "repository_base_commit": "d4bca21"
   },
   "outputs": {
-    "SUMMARY.json": "48cf79673d2d1b8395bc4614a9169aa4e3d84c46e443a0e811fd9c45b4e41972",
+    "SUMMARY.json": "5031d7a135a77a0fcc1edf0c1df71b2b1837b1dd72ea59b9576ae43ece45854f",
     "TABLE.csv": "08bd9209abafbba1b7ed9acad85c53514866d353017d8f00fb09b9f0def25ecd",
     "TABLE.tex": "b2722c237850ab2bc1d2a9a007b3a2fef34a4e45727cc33fb18979dbb6245034",
     "figure.svg": "656164cc34e71c5a63dfdb4a88d79b08c44c932c722c12c934a7921e0789b292"

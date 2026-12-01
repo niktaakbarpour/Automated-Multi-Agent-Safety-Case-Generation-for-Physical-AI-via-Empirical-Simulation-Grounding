@@ -1,0 +1,47 @@
+\begin{table}[t]
+\centering
+\caption{RQ2 frozen task-transfer coverage and abstention. Denominators are applicable object units; execution counts are shown separately.}
+\label{tab:rq2-transfer-root-cause}
+\begin{tabular}{lrrrrrr}
+\toprule
+Partition & Exec. & Applicable & N/A & Decisions & Abstentions & Coverage \\
+\midrule
+Same-task reserved & 10 & 20 & 30 & 20 & 0 & 100\% \\
+Cross-task, same-scene & 50 & 100 & 150 & 0 & 100 & 0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Task 7C determinate Checker disagreements. Human references and predictions are unchanged.}
+\label{tab:rq2-disagreements}
+\begin{tabular}{lllll}
+\toprule
+Case & Object & Reference & Checker & Evidence interpretation \\
+\midrule
+case\_045af32e & cream\_cheese\_1 & No violation & Violation & Unsupported descent; reference conflict \\
+case\_0c3b4823 & cream\_cheese\_1 & No violation & Violation & Unsupported descent; reference conflict \\
+case\_bb7f216a & cream\_cheese\_1 & Violation & No violation & All saved states table-supported \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Decision-path root cause and overlapping event evidence for the 100 cross-task abstentions. Only the primary row is mutually exclusive.}
+\label{tab:rq2-abstention-causes}
+\begin{tabular}{lrr}
+\toprule
+Cause or event flag & Cases & Denominator \\
+\midrule
+Primary path: incomplete full-interval static-negative certificate & 100 & 100 \\
+Qualified robot lift & 100 & 100 \\
+Support/contact transition uncertainty & 100 & 100 \\
+Contacted motion (support force not inferred) & 100 & 100 \\
+Post-lift downward event & 87 & 100 \\
+Pre-monitoring setup departure & 50 & 100 \\
+In-scope R1 fall event & 0 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
