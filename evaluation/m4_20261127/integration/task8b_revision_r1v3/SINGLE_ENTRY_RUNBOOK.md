@@ -97,6 +97,8 @@ If the team prefers the pinned checkout, `prompt_remediation_v1/condition_b/run_
 ## A fresh full run (development, not Condition B)
 
 ```sh
+P=evaluation/m4_20261127/integration/task8b_revision_r1v3
+
 CRITIC_LLM_API_KEY=EMPTY python -m integration.framework run \
   --run-root /path/to/new/full-run --case genuine \
   --drafter generate --drafter-model-config "$P/QWEN3_32B_REVISION_MODEL_CONFIG.json" \

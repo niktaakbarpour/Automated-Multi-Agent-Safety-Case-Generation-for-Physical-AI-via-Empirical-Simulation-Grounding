@@ -75,31 +75,55 @@ class ProductionPath(unittest.TestCase):
                                      approvals=self.approvals, require_model_review=True, **kwargs)
             finally:
                 self.revision_calls, self.critic_calls = client.complete.call_count, url.call_count
+                self.critic_requests = [json.loads(call.args[0].data) for call in url.call_args_list]
 
     def test_completed_failed_and_incomplete_second_critics_are_all_kept_and_reported(self):
-        summary = self.chain([chat(), http_error(), chat(finish='length')])
+        edit = good_reply()['edits'][0]
+        finding = {'category': 'C09', 'object_id': 'milk_1', 'node_id': edit['node_id'],
+                   'evidence_ids': [], 'explanation': 'The goal could say which evidence is missing.',
+                   'suggested_action': 'Name the missing initial-support evidence.'}
+        stale = {**finding, 'claim_quote': RUN.PLANTED['after']}
+        current = {**finding, 'claim_quote': edit['statement']}
+        summary = self.chain([http_error(), chat(finish='length'), chat(json.dumps({'findings': [stale, current]}))])
         self.assertEqual((self.revision_calls, self.critic_calls), (3, 3))  # one call each, no retry
         self.assertEqual(summary['status'], 'completed_with_failures')
-        self.assertEqual(summary['failed_seeds'], [43, 44])
+        self.assertEqual(summary['failed_seeds'], [42, 43])
         self.assertEqual([row['revision'] for row in summary['runs']], ['revised'] * 3)
-        self.assertEqual([row['second_critic'] for row in summary['runs']], ['completed', 'failed', 'incomplete'])
+        self.assertEqual([row['second_critic'] for row in summary['runs']], ['failed', 'incomplete', 'completed'])
         self.assertEqual([row['second_critic_review_status'] for row in summary['runs']],
-                         ['completed', 'completed_llm_failed', 'completed_llm_failed'])
-        self.assertEqual(summary['runs'][0]['followup'], {'all_answered_findings_resolved': True,
-                                                          'new_problem_flagged_by_second_critic': False,
+                         ['completed_llm_failed', 'completed_llm_failed', 'completed'])
+        self.assertEqual(summary['runs'][2]['followup'], {'all_answered_findings_resolved': True,
+                                                          'new_problem_flagged_by_second_critic': True,
                                                           'scope_and_evidence_preserved': True})
-        for row in summary['runs']:
+        for row, wire in zip(summary['runs'], self.critic_requests):
             out = Path(row['out_dir'])
             self.assertEqual(RUN.verify(out), [])  # the Revision run itself verifies on the production path
-            self.assertTrue((out / 'model-second/CRITIC_REPORT_2_MODEL.json').exists())  # failures are saved too
+            report = RUN._load(out / 'model-second/CRITIC_REPORT_2_MODEL.json')
+            request = RUN._load(out / 'CRITIC_REQUEST_2.json')
+            self.assertEqual(report['llm']['request_sha256'], digest(request))
+            self.assertEqual(report['llm']['settings'], self.first['llm']['settings'])
+            self.assertEqual(report['llm']['input_sha256'], digest(wire['messages']))
+            view = json.loads(wire['messages'][-1]['content'].split('Input JSON:\n', 1)[1])
+            graph = next(graph for graph in view['graphs'] if graph['object_id'] == 'milk_1')
+            goal = next(node for node in graph['nodes'] if node['id'] == edit['node_id'])
+            self.assertEqual(goal['statement'], edit['statement'])
             failure = out / 'model-second/SECOND_CRITIC_FAILURE.json'
             self.assertEqual(failure.exists(), row['second_critic'] != 'completed')
             self.assertEqual((out / 'model-second/FOLLOWUP_MODEL.json').exists(), row['second_critic'] == 'completed')
-        failed = json.loads((Path(summary['runs'][1]['out_dir']) / 'model-second/SECOND_CRITIC_FAILURE.json').read_text())
+        failed = RUN._load(Path(summary['runs'][0]['out_dir']) / 'model-second/SECOND_CRITIC_FAILURE.json')
         self.assertEqual((failed['status'], failed['retried'], failed['safety_claim_verified']), ('failed', False, False))
         self.assertIn('HTTP 500', failed['detail'])
-        cut = json.loads((Path(summary['runs'][2]['out_dir']) / 'model-second/CRITIC_REPORT_2_MODEL.json').read_text())
+        cut = RUN._load(Path(summary['runs'][1]['out_dir']) / 'model-second/CRITIC_REPORT_2_MODEL.json')
         self.assertEqual(cut['llm']['response']['finish_reason'], 'length')
+        completed = RUN._load(Path(summary['runs'][2]['out_dir']) / 'model-second/CRITIC_REPORT_2_MODEL.json')
+        [rejected] = completed['rejected_llm_findings']
+        self.assertEqual(rejected['finding'], stale)
+        self.assertIn('quotation does not match', rejected['reason'])
+        [accepted] = completed['criticisms']
+        self.assertEqual((accepted['category'], accepted['node_id']), ('C09', edit['node_id']))
+        self.assertIn(current['claim_quote'], accepted['explanation'])
+        self.assertTrue(accepted['human_review_required'])
+        self.assertFalse(completed['safety_claim_verified'])
         saved = json.loads((self.root / 'planted/CHAIN_SUMMARY_qwen-v2.json').read_text())
         self.assertEqual(saved, summary)
 
