@@ -1,0 +1,7 @@
+stage,mutation_cases_reaching_stage,intended_defects_detected,stage_detection_rate,case_ids,execution_clusters
+drafter_request,2,2,1.000000,M07-01;M08-01,1
+drafter_argument,45,45,1.000000,M02-01;M02-02;M02-03;M02-04;M02-05;M03-01;M03-02;M03-03;M03-04;M03-05;M04-01;M04-02;M04-03;M04-04;M04-05;M05-01;M05-02;M05-03;M05-04;M05-05;M06-01;M06-02;M06-03;M06-04;M06-05;M09-01;M09-02;M09-03;M09-04;M09-05;M10-01;M10-02;M10-03;M10-04;M10-05;M11-01;M11-02;M11-03;M11-04;M11-05;M12-01;M12-02;M12-03;M12-04;M12-05,1
+integrated_handoff,0,0,NA,,1
+critic_input_validation,0,0,NA,,1
+critic_rules,5,5,1.000000,M01-01;M01-02;M01-03;M01-04;M01-05,1
+critic_completed,0,0,NA,,1

@@ -1,0 +1,13 @@
+family_id,family,cases,detected,undetected,detection_rate,primary_stage,execution_clusters
+M01,Unsupported safety conclusion,5,5,0,1.000000,critic_rules,1
+M02,Fabricated evidence ID,5,5,0,1.000000,drafter_argument,1
+M03,Context-only promotion,5,5,0,1.000000,drafter_argument,1
+M04,Execution identity,5,5,0,1.000000,drafter_argument,1
+M05,Protected-object identity,5,5,0,1.000000,drafter_argument,1
+M06,Temporal scope,5,5,0,1.000000,drafter_argument,1
+M07,Evidence-gap removal,1,1,0,1.000000,drafter_request,1
+M08,Checker admission,1,1,0,1.000000,drafter_request,1
+M09,Requirement version,5,5,0,1.000000,drafter_argument,1
+M10,Broken GSN edge,5,5,0,1.000000,drafter_argument,1
+M11,Reasoning provenance,5,5,0,1.000000,drafter_argument,1
+M12,Cross-object evidence,5,5,0,1.000000,drafter_argument,1

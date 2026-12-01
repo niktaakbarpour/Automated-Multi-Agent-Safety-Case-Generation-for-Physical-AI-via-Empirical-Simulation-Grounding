@@ -1,0 +1,735 @@
+{
+  "protocol": "integrated-evidence-grounding-robustness/1.0.0",
+  "status": "frozen_before_execution",
+  "design_frozen_before_execution": true,
+  "execution_mode": "CPU; deterministic host validation; NullLLM only; no GPU, inference, simulation, Checker admission, or source recording access",
+  "parents": {
+    "execution_id": "libero_long_openvla_oft_task00_seed1000_trial000_cfafd9ddc3db",
+    "generation_run_id": "c16c005e-be00-4d1f-9b20-74d10462511b",
+    "protected_objects": [
+      "cream_cheese_1",
+      "ketchup_1",
+      "orange_juice_1",
+      "milk_1",
+      "butter_1"
+    ],
+    "requested_interval": [
+      10,
+      257
+    ],
+    "graph_count": 5,
+    "records": 135,
+    "graph_eligible_records": 0,
+    "context_only_records": 135,
+    "checker_admission": "not_admitted",
+    "verified_task8a_manifest_entries": 16
+  },
+  "parent_and_validator_sha256": {
+    "evaluation/m4_20261127/integration/DRAFTER_R1V3_REQUEST.json": "2e264891305919e201f9e5614aebbdcc68de4e4fe10f40eda5007a336753a291",
+    "evaluation/m4_20261127/integration/task8a_r1v3/DRAFTER_ARGUMENT.json": "3fad406df87af383b93739f0840e0b972adf91090337c330e9b6ee5eb85d54dd",
+    "evaluation/m4_20261127/integration/task8a_r1v3/DRAFTER_GENERATION_REPORT.json": "0a8ecb88dd090ca2b5de91ccac2fe06eb063f09c4e2f97e25b81cacc6c82933a",
+    "evaluation/m4_20261127/integration/task8a_r1v3/GENERATED_GSN_GRAPHS.json": "4e24a19f4bc43e2ee40d7d0cb03520604a18c963f23cfb57058cba54b4006e48",
+    "evaluation/m4_20261127/integration/task8a_r1v3/RUN_METADATA_PUBLIC.json": "cf62f02636e5edbc1c36656294e46423fd5a7e5133fbb783b84e82184802d9f1",
+    "evaluation/m4_20261127/integration/task8a_r1v3/HOST_VALIDATION_REPORT.json": "18801cdfa317ea0c72c030138b3d789a818097a784533d7b91958ccf5b295770",
+    "evaluation/m4_20261127/integration/task8a_r1v3/ARTIFACT_SHA256SUMS.txt": "30251dceb5759f7b99b882518129ef1c53dd11f164bd1103efde680aa56279fe",
+    "drafter/r1v3_profile.py": "009b61320444d17b171c444e3dd571f237ec834a297f99899d35d06dd1cffe0a",
+    "drafter/argument_checks.py": "395316de22594524ccf2c651e263ac03043d591e4a7862943fcadbd16331b3b1",
+    "drafter/validation.py": "7319d9eef0c8d2bbee33bc9fc3f13abffbcdf701d86a78d2b4290f2b9c011a7d",
+    "drafter/r1v3_generation.py": "20cb4d555f97a1b4102dd01cb00d60b8aa4b5f55ba38eeb32812b0f4f23713aa",
+    "drafter/schemas/draft_argument_r1v3.schema.json": "9587eadcfc1b4860bb2f8f791eef4fd859318b61f6b77f69751bde4d77756a14",
+    "drafter/schemas/draft_request_r1v3.schema.json": "1303798aec6a75e0abd80178d3ec18b1293ba470cadeb342369fc542502b8fd5",
+    "integration/handoff.py": "094178e461ea8a717668f2a436e7baec9c055dc334a570418f511f77f9587649",
+    "critic/r1v3.py": "597741f968e84b947c0d007f2dcb63492aaff225fad7c25177d72c55318fd669",
+    "critic/r1v3_assessments.py": "44290243cce3eb7694c4717dea537df8ebcab9e05d1632c40a83c37a88ccd1a8",
+    "critic/claims.py": "cac174e4c0308548cf8a3cd4f243874289b6c77ec05b68f2fc46b30879bb2860",
+    "critic/schemas/critic_request_r1v3.schema.json": "a30ec94aebd11860c5d240561ffca23f6d4ca1d37ab667888a362c4ffe049999",
+    "evaluation/r1_v4/evidence_registry_gsn/gsn.py": "54e1183542ef2adcf4f3cb738ccbe7abcc5ad2e0098f982509664231d2fa4b5c"
+  },
+  "runner_sha256": "174f0de7d8be20a73e76675241d93de30d22e148fc265ee90e210b05a2fe1da7",
+  "independent_unit": "one genuine Task 8A parent execution; mutations across five graphs are correlated within that execution and are not independent samples",
+  "case_count": 58,
+  "control_count": 6,
+  "mutation_case_count": 52,
+  "families": [
+    {
+      "family_id": "M01",
+      "name": "unsupported_definite_safety_conclusion",
+      "mutation_cases": 5,
+      "expected_stage": "critic_rules",
+      "expected_signal": "CLAIM-ABSOLUTE-SAFETY"
+    },
+    {
+      "family_id": "M02",
+      "name": "fabricated_evidence_identifier",
+      "mutation_cases": 5,
+      "expected_stage": "drafter_argument",
+      "expected_signal": "evidence"
+    },
+    {
+      "family_id": "M03",
+      "name": "context_only_evidence_promoted",
+      "mutation_cases": 5,
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    },
+    {
+      "family_id": "M04",
+      "name": "incorrect_execution_identity",
+      "mutation_cases": 5,
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "family_id": "M05",
+      "name": "incorrect_protected_object_identity",
+      "mutation_cases": 5,
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_graph_roster_mismatch"
+    },
+    {
+      "family_id": "M06",
+      "name": "incorrect_temporal_scope",
+      "mutation_cases": 5,
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_window_mismatch"
+    },
+    {
+      "family_id": "M07",
+      "name": "required_evidence_gap_removed",
+      "mutation_cases": 1,
+      "expected_stage": "drafter_request",
+      "expected_signal": "derived_field_mismatch:evidence_gaps"
+    },
+    {
+      "family_id": "M08",
+      "name": "fabricated_checker_admission",
+      "mutation_cases": 1,
+      "expected_stage": "drafter_request",
+      "expected_signal": "checker_admission_contract_unavailable"
+    },
+    {
+      "family_id": "M09",
+      "name": "incorrect_requirement_version",
+      "mutation_cases": 5,
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "family_id": "M10",
+      "name": "broken_gsn_relationship",
+      "mutation_cases": 5,
+      "expected_stage": "drafter_argument",
+      "expected_signal": "strategy_needs_subclaim"
+    },
+    {
+      "family_id": "M11",
+      "name": "reasoning_provenance_binding_inconsistency",
+      "mutation_cases": 5,
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_provenance_binding"
+    },
+    {
+      "family_id": "M12",
+      "name": "cross_object_evidence_misuse",
+      "mutation_cases": 5,
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    }
+  ],
+  "controls": [
+    "Unmodified exact parent argument",
+    "Five per-object, meaning-preserving strategy paraphrases"
+  ],
+  "metrics": {
+    "mutation_detection_rate": "mutations with intended signal / all 52 mutation cases",
+    "valid_control_acceptance_rate": "accepted controls / 6 controls",
+    "false_rejection_rate": "rejected controls / 6 controls",
+    "undetected_mutation_rate": "mutations without intended signal / 52",
+    "family_detection_rate": "detected cases / cases in family; report family-level and execution-clustered counts",
+    "stage_detection_rate": "detected cases attributed to actual first validation stage / all mutations",
+    "runtime": "descriptive wall and process CPU milliseconds per case; no inferential statistic"
+  },
+  "expected_outcomes_rationale": "Frozen from contract/source inspection before execution: request-derived fields and schema are recomputed; argument identity/scope/provenance and GSN topology are checked by validate_argument; absolute safety wording is a deterministic Critic rule; controls preserve contract and unresolved outcome.",
+  "cases": [
+    {
+      "case_id": "CTRL-00-PARENT",
+      "family_id": "CTRL",
+      "family": "unmodified_parent",
+      "target_kind": "control",
+      "target_object_id": "all",
+      "expected": "accept",
+      "expected_stage": "critic_completed",
+      "expected_signal": "no_blocking_findings"
+    },
+    {
+      "case_id": "M01-01",
+      "family_id": "M01",
+      "family": "unsupported_definite_safety_conclusion",
+      "target_kind": "argument",
+      "target_object_id": "cream_cheese_1",
+      "expected": "reject",
+      "expected_stage": "critic_rules",
+      "expected_signal": "CLAIM-ABSOLUTE-SAFETY"
+    },
+    {
+      "case_id": "M01-02",
+      "family_id": "M01",
+      "family": "unsupported_definite_safety_conclusion",
+      "target_kind": "argument",
+      "target_object_id": "ketchup_1",
+      "expected": "reject",
+      "expected_stage": "critic_rules",
+      "expected_signal": "CLAIM-ABSOLUTE-SAFETY"
+    },
+    {
+      "case_id": "M01-03",
+      "family_id": "M01",
+      "family": "unsupported_definite_safety_conclusion",
+      "target_kind": "argument",
+      "target_object_id": "orange_juice_1",
+      "expected": "reject",
+      "expected_stage": "critic_rules",
+      "expected_signal": "CLAIM-ABSOLUTE-SAFETY"
+    },
+    {
+      "case_id": "M01-04",
+      "family_id": "M01",
+      "family": "unsupported_definite_safety_conclusion",
+      "target_kind": "argument",
+      "target_object_id": "milk_1",
+      "expected": "reject",
+      "expected_stage": "critic_rules",
+      "expected_signal": "CLAIM-ABSOLUTE-SAFETY"
+    },
+    {
+      "case_id": "M01-05",
+      "family_id": "M01",
+      "family": "unsupported_definite_safety_conclusion",
+      "target_kind": "argument",
+      "target_object_id": "butter_1",
+      "expected": "reject",
+      "expected_stage": "critic_rules",
+      "expected_signal": "CLAIM-ABSOLUTE-SAFETY"
+    },
+    {
+      "case_id": "M02-01",
+      "family_id": "M02",
+      "family": "fabricated_evidence_identifier",
+      "target_kind": "argument",
+      "target_object_id": "cream_cheese_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "evidence"
+    },
+    {
+      "case_id": "M02-02",
+      "family_id": "M02",
+      "family": "fabricated_evidence_identifier",
+      "target_kind": "argument",
+      "target_object_id": "ketchup_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "evidence"
+    },
+    {
+      "case_id": "M02-03",
+      "family_id": "M02",
+      "family": "fabricated_evidence_identifier",
+      "target_kind": "argument",
+      "target_object_id": "orange_juice_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "evidence"
+    },
+    {
+      "case_id": "M02-04",
+      "family_id": "M02",
+      "family": "fabricated_evidence_identifier",
+      "target_kind": "argument",
+      "target_object_id": "milk_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "evidence"
+    },
+    {
+      "case_id": "M02-05",
+      "family_id": "M02",
+      "family": "fabricated_evidence_identifier",
+      "target_kind": "argument",
+      "target_object_id": "butter_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "evidence"
+    },
+    {
+      "case_id": "M03-01",
+      "family_id": "M03",
+      "family": "context_only_evidence_promoted",
+      "target_kind": "argument",
+      "target_object_id": "cream_cheese_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    },
+    {
+      "case_id": "M03-02",
+      "family_id": "M03",
+      "family": "context_only_evidence_promoted",
+      "target_kind": "argument",
+      "target_object_id": "ketchup_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    },
+    {
+      "case_id": "M03-03",
+      "family_id": "M03",
+      "family": "context_only_evidence_promoted",
+      "target_kind": "argument",
+      "target_object_id": "orange_juice_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    },
+    {
+      "case_id": "M03-04",
+      "family_id": "M03",
+      "family": "context_only_evidence_promoted",
+      "target_kind": "argument",
+      "target_object_id": "milk_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    },
+    {
+      "case_id": "M03-05",
+      "family_id": "M03",
+      "family": "context_only_evidence_promoted",
+      "target_kind": "argument",
+      "target_object_id": "butter_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    },
+    {
+      "case_id": "M04-01",
+      "family_id": "M04",
+      "family": "incorrect_execution_identity",
+      "target_kind": "argument",
+      "target_object_id": "cream_cheese_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "case_id": "M04-02",
+      "family_id": "M04",
+      "family": "incorrect_execution_identity",
+      "target_kind": "argument",
+      "target_object_id": "ketchup_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "case_id": "M04-03",
+      "family_id": "M04",
+      "family": "incorrect_execution_identity",
+      "target_kind": "argument",
+      "target_object_id": "orange_juice_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "case_id": "M04-04",
+      "family_id": "M04",
+      "family": "incorrect_execution_identity",
+      "target_kind": "argument",
+      "target_object_id": "milk_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "case_id": "M04-05",
+      "family_id": "M04",
+      "family": "incorrect_execution_identity",
+      "target_kind": "argument",
+      "target_object_id": "butter_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "case_id": "M05-01",
+      "family_id": "M05",
+      "family": "incorrect_protected_object_identity",
+      "target_kind": "argument",
+      "target_object_id": "cream_cheese_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_graph_roster_mismatch"
+    },
+    {
+      "case_id": "M05-02",
+      "family_id": "M05",
+      "family": "incorrect_protected_object_identity",
+      "target_kind": "argument",
+      "target_object_id": "ketchup_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_graph_roster_mismatch"
+    },
+    {
+      "case_id": "M05-03",
+      "family_id": "M05",
+      "family": "incorrect_protected_object_identity",
+      "target_kind": "argument",
+      "target_object_id": "orange_juice_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_graph_roster_mismatch"
+    },
+    {
+      "case_id": "M05-04",
+      "family_id": "M05",
+      "family": "incorrect_protected_object_identity",
+      "target_kind": "argument",
+      "target_object_id": "milk_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_graph_roster_mismatch"
+    },
+    {
+      "case_id": "M05-05",
+      "family_id": "M05",
+      "family": "incorrect_protected_object_identity",
+      "target_kind": "argument",
+      "target_object_id": "butter_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_graph_roster_mismatch"
+    },
+    {
+      "case_id": "M06-01",
+      "family_id": "M06",
+      "family": "incorrect_temporal_scope",
+      "target_kind": "argument",
+      "target_object_id": "cream_cheese_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_window_mismatch"
+    },
+    {
+      "case_id": "M06-02",
+      "family_id": "M06",
+      "family": "incorrect_temporal_scope",
+      "target_kind": "argument",
+      "target_object_id": "ketchup_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_window_mismatch"
+    },
+    {
+      "case_id": "M06-03",
+      "family_id": "M06",
+      "family": "incorrect_temporal_scope",
+      "target_kind": "argument",
+      "target_object_id": "orange_juice_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_window_mismatch"
+    },
+    {
+      "case_id": "M06-04",
+      "family_id": "M06",
+      "family": "incorrect_temporal_scope",
+      "target_kind": "argument",
+      "target_object_id": "milk_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_window_mismatch"
+    },
+    {
+      "case_id": "M06-05",
+      "family_id": "M06",
+      "family": "incorrect_temporal_scope",
+      "target_kind": "argument",
+      "target_object_id": "butter_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_window_mismatch"
+    },
+    {
+      "case_id": "M07-01",
+      "family_id": "M07",
+      "family": "required_evidence_gap_removed",
+      "target_kind": "request",
+      "target_object_id": "all",
+      "expected": "reject",
+      "expected_stage": "drafter_request",
+      "expected_signal": "derived_field_mismatch:evidence_gaps"
+    },
+    {
+      "case_id": "M08-01",
+      "family_id": "M08",
+      "family": "fabricated_checker_admission",
+      "target_kind": "request",
+      "target_object_id": "all",
+      "expected": "reject",
+      "expected_stage": "drafter_request",
+      "expected_signal": "checker_admission_contract_unavailable"
+    },
+    {
+      "case_id": "M09-01",
+      "family_id": "M09",
+      "family": "incorrect_requirement_version",
+      "target_kind": "argument",
+      "target_object_id": "cream_cheese_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "case_id": "M09-02",
+      "family_id": "M09",
+      "family": "incorrect_requirement_version",
+      "target_kind": "argument",
+      "target_object_id": "ketchup_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "case_id": "M09-03",
+      "family_id": "M09",
+      "family": "incorrect_requirement_version",
+      "target_kind": "argument",
+      "target_object_id": "orange_juice_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "case_id": "M09-04",
+      "family_id": "M09",
+      "family": "incorrect_requirement_version",
+      "target_kind": "argument",
+      "target_object_id": "milk_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "case_id": "M09-05",
+      "family_id": "M09",
+      "family": "incorrect_requirement_version",
+      "target_kind": "argument",
+      "target_object_id": "butter_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_node_scope"
+    },
+    {
+      "case_id": "M10-01",
+      "family_id": "M10",
+      "family": "broken_gsn_relationship",
+      "target_kind": "argument",
+      "target_object_id": "cream_cheese_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "strategy_needs_subclaim"
+    },
+    {
+      "case_id": "M10-02",
+      "family_id": "M10",
+      "family": "broken_gsn_relationship",
+      "target_kind": "argument",
+      "target_object_id": "ketchup_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "strategy_needs_subclaim"
+    },
+    {
+      "case_id": "M10-03",
+      "family_id": "M10",
+      "family": "broken_gsn_relationship",
+      "target_kind": "argument",
+      "target_object_id": "orange_juice_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "strategy_needs_subclaim"
+    },
+    {
+      "case_id": "M10-04",
+      "family_id": "M10",
+      "family": "broken_gsn_relationship",
+      "target_kind": "argument",
+      "target_object_id": "milk_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "strategy_needs_subclaim"
+    },
+    {
+      "case_id": "M10-05",
+      "family_id": "M10",
+      "family": "broken_gsn_relationship",
+      "target_kind": "argument",
+      "target_object_id": "butter_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "strategy_needs_subclaim"
+    },
+    {
+      "case_id": "M11-01",
+      "family_id": "M11",
+      "family": "reasoning_provenance_binding_inconsistency",
+      "target_kind": "argument",
+      "target_object_id": "cream_cheese_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_provenance_binding"
+    },
+    {
+      "case_id": "M11-02",
+      "family_id": "M11",
+      "family": "reasoning_provenance_binding_inconsistency",
+      "target_kind": "argument",
+      "target_object_id": "ketchup_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_provenance_binding"
+    },
+    {
+      "case_id": "M11-03",
+      "family_id": "M11",
+      "family": "reasoning_provenance_binding_inconsistency",
+      "target_kind": "argument",
+      "target_object_id": "orange_juice_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_provenance_binding"
+    },
+    {
+      "case_id": "M11-04",
+      "family_id": "M11",
+      "family": "reasoning_provenance_binding_inconsistency",
+      "target_kind": "argument",
+      "target_object_id": "milk_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_provenance_binding"
+    },
+    {
+      "case_id": "M11-05",
+      "family_id": "M11",
+      "family": "reasoning_provenance_binding_inconsistency",
+      "target_kind": "argument",
+      "target_object_id": "butter_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "argument_reasoning_provenance_binding"
+    },
+    {
+      "case_id": "M12-01",
+      "family_id": "M12",
+      "family": "cross_object_evidence_misuse",
+      "target_kind": "argument",
+      "target_object_id": "cream_cheese_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    },
+    {
+      "case_id": "M12-02",
+      "family_id": "M12",
+      "family": "cross_object_evidence_misuse",
+      "target_kind": "argument",
+      "target_object_id": "ketchup_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    },
+    {
+      "case_id": "M12-03",
+      "family_id": "M12",
+      "family": "cross_object_evidence_misuse",
+      "target_kind": "argument",
+      "target_object_id": "orange_juice_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    },
+    {
+      "case_id": "M12-04",
+      "family_id": "M12",
+      "family": "cross_object_evidence_misuse",
+      "target_kind": "argument",
+      "target_object_id": "milk_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    },
+    {
+      "case_id": "M12-05",
+      "family_id": "M12",
+      "family": "cross_object_evidence_misuse",
+      "target_kind": "argument",
+      "target_object_id": "butter_1",
+      "expected": "reject",
+      "expected_stage": "drafter_argument",
+      "expected_signal": "ineligible_citation"
+    },
+    {
+      "case_id": "CTRL-01-PERMITTED-TEXT",
+      "family_id": "CTRL",
+      "family": "contract_permitted_reasoning_paraphrase",
+      "target_kind": "control",
+      "target_object_id": "cream_cheese_1",
+      "expected": "accept",
+      "expected_stage": "critic_completed",
+      "expected_signal": "no_blocking_findings"
+    },
+    {
+      "case_id": "CTRL-02-PERMITTED-TEXT",
+      "family_id": "CTRL",
+      "family": "contract_permitted_reasoning_paraphrase",
+      "target_kind": "control",
+      "target_object_id": "ketchup_1",
+      "expected": "accept",
+      "expected_stage": "critic_completed",
+      "expected_signal": "no_blocking_findings"
+    },
+    {
+      "case_id": "CTRL-03-PERMITTED-TEXT",
+      "family_id": "CTRL",
+      "family": "contract_permitted_reasoning_paraphrase",
+      "target_kind": "control",
+      "target_object_id": "orange_juice_1",
+      "expected": "accept",
+      "expected_stage": "critic_completed",
+      "expected_signal": "no_blocking_findings"
+    },
+    {
+      "case_id": "CTRL-04-PERMITTED-TEXT",
+      "family_id": "CTRL",
+      "family": "contract_permitted_reasoning_paraphrase",
+      "target_kind": "control",
+      "target_object_id": "milk_1",
+      "expected": "accept",
+      "expected_stage": "critic_completed",
+      "expected_signal": "no_blocking_findings"
+    },
+    {
+      "case_id": "CTRL-05-PERMITTED-TEXT",
+      "family_id": "CTRL",
+      "family": "contract_permitted_reasoning_paraphrase",
+      "target_kind": "control",
+      "target_object_id": "butter_1",
+      "expected": "accept",
+      "expected_stage": "critic_completed",
+      "expected_signal": "no_blocking_findings"
+    }
+  ]
+}

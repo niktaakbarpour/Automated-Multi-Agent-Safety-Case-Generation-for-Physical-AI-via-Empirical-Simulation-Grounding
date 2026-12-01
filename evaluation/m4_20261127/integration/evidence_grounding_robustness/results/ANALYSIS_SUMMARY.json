@@ -1,0 +1,62 @@
+{
+  "protocol_sha256": "231c96348fc2628a9090d431adbe26715922bd4814ac7e5236a0a89adbecd2d0",
+  "mutation_cases": 52,
+  "mutation_families": 12,
+  "families_detected": 12,
+  "mutation_detection": {
+    "detected": 52,
+    "denominator": 52,
+    "rate": 1.0
+  },
+  "valid_control_acceptance": {
+    "accepted": 6,
+    "denominator": 6,
+    "rate": 1.0
+  },
+  "false_rejection": {
+    "rejected": 0,
+    "denominator": 6,
+    "rate": 0.0
+  },
+  "undetected_mutation": {
+    "count": 0,
+    "denominator": 52,
+    "rate": 0.0
+  },
+  "unexpected_acceptances": [],
+  "unexpected_rejections": [],
+  "family_counts": {
+    "M01": 5,
+    "M02": 5,
+    "M03": 5,
+    "M04": 5,
+    "M05": 5,
+    "M06": 5,
+    "M07": 1,
+    "M08": 1,
+    "M09": 5,
+    "M10": 5,
+    "M11": 5,
+    "M12": 5
+  },
+  "stage_counts": {
+    "drafter_request": 2,
+    "drafter_argument": 45,
+    "integrated_handoff": 0,
+    "critic_input_validation": 0,
+    "critic_rules": 5,
+    "critic_completed": 0
+  },
+  "runtime_wall_ms": {
+    "mean": 435.5366896551724,
+    "median": 239.65449999999998,
+    "p95": 1366.889
+  },
+  "runtime_cpu_ms": {
+    "mean": 435.28994827586206,
+    "median": 239.38049999999998
+  },
+  "independent_execution_clusters": 1,
+  "effective_independent_n": 1,
+  "independence_note": "All object-level cases share one Task 8A execution and recurring statement template; rates are descriptive coverage counts."
+}
