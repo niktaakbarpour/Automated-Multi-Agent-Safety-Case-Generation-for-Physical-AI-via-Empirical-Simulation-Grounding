@@ -1,8 +1,8 @@
 {
-  "schema_version": "m4-condition-b-source-approval/0.1.0",
+  "schema_version": "m4-condition-b-source-approval/0.2.0",
   "pinned_commit": "eaa5611e788d059f366db5de3cc62ffdb608b07a",
-  "purpose": "Condition B runs from the integration branch instead of the pinned checkout. Runtime code under drafter/, critic/, integration/, evaluation/r1_v4/ and schemas/ may differ from the pinned commit only by the two replaced files and the new file listed here (plus the clarified prompt, checked by its own hash, tests, and the separate Task 9 evaluation script, which the chain does not run). critic/llm.py, critic/r1v3.py and drafter/llm.py must still equal the pinned blobs.",
-  "approval": "The replacement blobs below take effect when the pull request that adds this record is reviewed and merged. Any later edit to either file changes its blob, and Condition B then refuses to run until this record is updated in a reviewed pull request.",
+  "purpose": "Condition B runs from the integration branch instead of the pinned checkout. Runtime code under drafter/, critic/, integration/, evaluation/r1_v4/ and schemas/ may differ from the pinned commit only by the two replaced files and the new file listed here (plus the clarified prompt, checked by its own hash, tests, and the separate Task 9 evaluation script, which the chain does not run). critic/llm.py, critic/r1v3.py and drafter/llm.py must still equal the pinned blobs. This reviewed replacement also separates the frozen registry raw request-file SHA-256 from canonical request digests and requires both checks before inference.",
+  "approval": "The replacement blobs below take effect when the pull request that adds this record is reviewed and merged. Any later edit to either file changes its blob, and Condition B then refuses to run until this record is updated in a reviewed pull request. The prior v0.1.0 approval record remains unchanged in Git history; its SHA-256 is recorded in previous_record_sha256.",
   "approved_replacement_blobs": {
     "drafter/revision/r1v3.py": {
       "replaces_pinned_blob": "64c1409ca643802db6fdf80db91b43c1c5d6c196",
@@ -11,14 +11,26 @@
     },
     "integration/revision_r1v3.py": {
       "replaces_pinned_blob": "f2e9dee7cc141f46cfbd30cc83880148938500f9",
-      "blob": "a57498c7bf95c302ed9e93d8ad7c73ad6ebad998",
-      "change": "adds run-chain, the framework hooks, second-Critic failure handling, the approval-gate and pre-inference checks, and the Condition B binding check"
+      "blob": "cbca5eb55d7a866e9d51c784d59f532b3ae05cea",
+      "change": "preserves the existing pre-inference bindings and checks saved request raw bytes against the frozen registry SHA-256 separately from exact canonical equality with the rebuilt request; records both representations independently"
     }
   },
   "approved_new_sources": {
     "integration/framework.py": {
-      "blob": "0491f23a392388a86fc3acfce45935df4355931f",
-      "change": "new full-framework entry point; Condition B runs through it"
+      "blob": "93d7bfdc41bc82443ed932ba267d34aa9099e481",
+      "change": "adds the original saved Revision request path as a protected Condition B input and passes it to the pre-inference raw-file and canonical binding checks"
+    },
+    "evaluation/m4_20261127/integration/task8b_revision_r1v3/preflight_v2/CPU_PREFLIGHT.py": {
+      "blob": "824f83830b2c4e986cccf5aebc6449e6f5ccc752",
+      "sha256": "226d202d28aba26047ae8f9bd2f7b50af5cd75b4ee1ba83f0ae349efb8eeff17",
+      "change": "separately versioned CPU-only preflight adds raw request-file SHA-256 and canonical rebuilt-request checks; frozen v1 preflight and package remain unchanged"
     }
+  },
+  "previous_record_sha256": "21b096095db79d5ae98282abc21aad6f1b3cac9b8dc8dbda2bd35d9341491f5e",
+  "portable_preflight_versioning": {
+    "frozen_v1_preserved": true,
+    "replacement": "evaluation/m4_20261127/integration/task8b_revision_r1v3/preflight_v2/CPU_PREFLIGHT.py",
+    "reason": "v1 compares a canonical JSON digest to registry request_sha256, whose frozen semantics are raw saved-file bytes; v2 verifies both representations separately",
+    "manifest": "evaluation/m4_20261127/integration/task8b_revision_r1v3/preflight_v2/SHA256SUMS.txt"
   }
 }
