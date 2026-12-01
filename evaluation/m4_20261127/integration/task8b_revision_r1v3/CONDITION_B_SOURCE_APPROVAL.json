@@ -1,0 +1,24 @@
+{
+  "schema_version": "m4-condition-b-source-approval/0.1.0",
+  "pinned_commit": "eaa5611e788d059f366db5de3cc62ffdb608b07a",
+  "purpose": "Condition B runs from the integration branch instead of the pinned checkout. Runtime code under drafter/, critic/, integration/, evaluation/r1_v4/ and schemas/ may differ from the pinned commit only by the two replaced files and the new file listed here (plus the clarified prompt, checked by its own hash, tests, and the separate Task 9 evaluation script, which the chain does not run). critic/llm.py, critic/r1v3.py and drafter/llm.py must still equal the pinned blobs.",
+  "approval": "The replacement blobs below take effect when the pull request that adds this record is reviewed and merged. Any later edit to either file changes its blob, and Condition B then refuses to run until this record is updated in a reviewed pull request.",
+  "approved_replacement_blobs": {
+    "drafter/revision/r1v3.py": {
+      "replaces_pinned_blob": "64c1409ca643802db6fdf80db91b43c1c5d6c196",
+      "blob": "5892e2eb9823c6e82fcd5c4325fb0654b066de15",
+      "change": "adds the versioned prompt registry (frozen v1 stays the default, byte-identical) and the remediation-v2 prompt selection"
+    },
+    "integration/revision_r1v3.py": {
+      "replaces_pinned_blob": "f2e9dee7cc141f46cfbd30cc83880148938500f9",
+      "blob": "a57498c7bf95c302ed9e93d8ad7c73ad6ebad998",
+      "change": "adds run-chain, the framework hooks, second-Critic failure handling, the approval-gate and pre-inference checks, and the Condition B binding check"
+    }
+  },
+  "approved_new_sources": {
+    "integration/framework.py": {
+      "blob": "0491f23a392388a86fc3acfce45935df4355931f",
+      "change": "new full-framework entry point; Condition B runs through it"
+    }
+  }
+}

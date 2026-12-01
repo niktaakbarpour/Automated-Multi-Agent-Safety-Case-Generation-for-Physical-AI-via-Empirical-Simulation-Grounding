@@ -9,11 +9,13 @@
 | Checker (RQ2) | `--checker reuse` | `--checker replay` with the sealed execution folder | The frozen Checker implementation, config, predictions and seal must match the assessment. The assessment stays `not_admitted`; the independent-review and physical-admission gates are unchanged. |
 | Drafter | `--drafter saved` | `--drafter generate`, `--drafter file` | Saved host-validates the genuine Task 8A run. Generate makes one new model attempt. File reuses an accepted run from an earlier generate. |
 | First Critic | run now (`--critic-base-url`) | `--first-critic-report` | Must be a completed model-backed review (production validation, `require_model_review=True`). |
-| Human approval | mandatory | | If a finding needs a decision and no `--approvals` are given, the run stops with a blank form (exit 3). |
-| Revision | one call per seed | `--revision-prompt frozen-v1` or `remediation-v2` | The Revision request is rebuilt and checked before any model call. Each seed's run is verified on CPU. |
+| Human approval | mandatory | | If a finding needs a decision and no `--approvals` are given, the run stops with a blank form (exit 3). A form that leaves a finding undecided (for example `[]`) also stops there (exit 3). A malformed or incomplete row, or one bound to another report, is refused (exit 1). None of these reach Revision. |
+| Revision | one call per seed | `--revision-prompt frozen-v1` or `remediation-v2` | The Revision request is rebuilt and checked before any model call. Each seed's run is verified on CPU. Only `revised`, `abstained` and `skipped_no_actionable_findings` are valid outcomes; anything else (missing, unparseable, malformed, refused edit, failed validation) is counted as a failure even when the completion itself succeeded. |
 | Second Critic | only for an accepted revision | | Uses the first report's recorded settings. A failed, incomplete or rejected second Critic is saved, reported and not retried, and the next seed still runs. |
 
-Nothing is retried. Every output goes to a new `--run-root` outside the repository, which may not overlap the folders the inputs come from. The final manifest is `FRAMEWORK_MANIFEST.json` (or `FRAMEWORK_MANIFEST.awaiting_decision.json`). It never claims a verified safety case.
+Nothing is retried. Every output goes to a new, empty `--run-root` outside the repository, which may not contain the repository or overlap the folders the inputs come from (saved reports and approvals, a Drafter report, the Checker execution folder, the retrieval index and requests). An input taken from an earlier framework run protects that whole earlier run. All of these checks, and the check that no output file already exists, run before the first model call. The final manifest is `FRAMEWORK_MANIFEST.json` (or `FRAMEWORK_MANIFEST.awaiting_decision.json`). It never claims a verified safety case.
+
+Before the first model call of any kind, the runner also loads the Revision (and, for `--drafter generate`, Drafter) model configuration, checks that the Critic, Drafter and Revision use the same model, and builds the second-Critic client from the first report's settings. If a seed hits an integrity failure (its request differs from the planned one, or `verify` fails), the run stops there and still writes `CHAIN_SUMMARY_<tag>.json` with status `stopped`, the seed it stopped at and the seeds not run. A stopped framework run writes `FRAMEWORK_MANIFEST.stopped.json`, which records any Drafter call already made.
 
 Exit codes: `0` completed, `3` waiting for a human decision, `4` completed with failures (listed in `failed_seeds`), `5` the fresh Drafter attempt was not accepted, `1` refused with a `RunError` or `FrameworkError` (nothing after the failed check was sent).
 
@@ -64,11 +66,22 @@ With `--protocol condition-b`, before any model call the runner checks against t
 - system and user messages (the user message is identical to the frozen prompt's);
 - model configuration for each of seeds 42, 43 and 44, and the seed plan itself;
 - the first report is a completed model review with the same model as the Revision configuration;
-- `critic/llm.py`, `critic/r1v3.py` and `drafter/llm.py` equal the pinned blobs. `drafter/revision/r1v3.py` and `integration/revision_r1v3.py` differ from the pinned commit `eaa5611` only by the prompt selection and the integration code; both blobs are recorded.
+- `critic/llm.py`, `critic/r1v3.py` and `drafter/llm.py` equal the pinned blobs;
+- `drafter/revision/r1v3.py` and `integration/revision_r1v3.py` equal the approved replacement blobs in `CONDITION_B_SOURCE_APPROVAL.json` (any later edit to either file needs a reviewed update of that record);
+- `integration/framework.py` equals its approved blob, and no other runtime file under `drafter/`, `critic/`, `integration/`, `evaluation/r1_v4/` or `schemas/` differs from `eaa5611` (tests, the clarified prompt and the separate Task 9 evaluation script excepted). This needs `eaa5611` in the clone, so use a full clone, not `--depth 1`;
+- the execution checkout is clean (`git status --porcelain` empty, untracked files included), with its commit recorded.
 
 Condition B also forces the saved Drafter run, the planted case and the saved first-Critic report, so the budget is the registry's: 0 first-Critic calls, 3 Revision calls, and 0 to 3 second-Critic calls.
 
 Outputs: `$NEW_RUN_ROOT/task8b/planted/qwen-v2-seed<seed>/` (with `model-second/` for accepted revisions, including `SECOND_CRITIC_FAILURE.json` when the second Critic failed), `$NEW_RUN_ROOT/task8b/planted/CHAIN_SUMMARY_qwen-v2.json` and `$NEW_RUN_ROOT/FRAMEWORK_MANIFEST.json`.
+
+To reproduce a seed independently on CPU afterwards:
+
+```sh
+python -m integration.revision_r1v3 verify --out-dir "$NEW_RUN_ROOT/task8b/planted/qwen-v2-seed42"
+```
+
+For a run on a fresh Drafter generation, add `--drafter-generation-report <run root>/drafter/DRAFTER_GENERATION_REPORT.json` to `verify` and to `followup`.
 
 If the team prefers the pinned checkout, `prompt_remediation_v1/condition_b/run_condition_b.py` plus the manual second-Critic commands in the package runbook remain valid.
 

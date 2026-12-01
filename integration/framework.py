@@ -44,7 +44,12 @@ class FrameworkError(RuntimeError):
 
 
 def _sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    """Streamed, so a large retrieval index is never read into memory at once."""
+    digest_ = hashlib.sha256()
+    with open(path, 'rb') as stream:
+        for block in iter(lambda: stream.read(1 << 20), b''):
+            digest_.update(block)
+    return digest_.hexdigest()
 
 
 def _load(path):
@@ -194,14 +199,48 @@ def run(run_root, *, case, critic_base_url=None, first_critic_report=None, appro
     """Every stage in order. critic_llm is a test hook only."""
     from integration.orchestrator import _source_snapshot
     root, run_root = Path(root).resolve(), Path(run_root).resolve()
-    if run_root.is_relative_to(root):
+    if run_root.is_relative_to(root) or root.is_relative_to(run_root):
         raise FrameworkError('output_dir_must_be_outside_the_repository')
     for protected in protected_paths:
         protected = Path(protected).resolve()
         if run_root.is_relative_to(protected) or protected.is_relative_to(run_root):
             raise FrameworkError('output_dir_overlaps_saved_inputs:' + str(protected))
-    if drafter == 'generate' and first_critic_report is not None:
-        raise FrameworkError('a_saved_first_critic_report_cannot_review_a_new_draft')
+    # Everything that can be decided from the arguments is checked here, before any stage and any model call.
+    if run_root.exists() and any(run_root.iterdir()):
+        raise FrameworkError('run_root_must_be_new_or_empty:' + str(run_root))
+    if drafter == 'generate' and (first_critic_report is not None or approvals is not None):
+        raise FrameworkError('a_saved_first_critic_report_or_approval_cannot_review_a_new_draft')
+    if revision_prompt not in RUN.PROMPT_CHOICES:
+        raise FrameworkError('unknown_prompt_choice:' + str(revision_prompt))
+    if protocol not in ('development', 'condition-b'):
+        raise FrameworkError('unknown_protocol:' + str(protocol))
+    if protocol == 'condition-b' and (case, revision_prompt, drafter, retrieval, checker,
+                                      first_critic_report is None, approvals is None) != (
+            'planted', 'remediation-v2', 'saved', 'reuse', 'reuse', False, False):
+        raise FrameworkError('condition_b_uses_saved_upstream_outputs_saved_report_and_approvals')
+    if not seeds or len(set(seeds)) != len(list(seeds)):
+        raise FrameworkError('seeds_must_be_distinct')
+    if not authorized:
+        raise FrameworkError('model_execution_not_authorized: pass --authorize-model-execution')
+    if first_critic_report is None and not critic_base_url and critic_llm is None:
+        raise FrameworkError('critic_base_url_required_to_run_the_first_critic')
+    if drafter not in ('saved', 'generate', 'file'):
+        raise FrameworkError('unknown_drafter_mode:' + str(drafter))
+    if drafter != 'saved' and (case == 'planted' or protocol == 'condition-b'):
+        raise FrameworkError('planted_case_and_condition_b_use_the_saved_drafter_run')
+    # Model configurations load, and the Critic, Drafter and Revision name the same model, before any call.
+    from drafter.llm import load_local_model_config
+    try:
+        revision_model = load_local_model_config(revision_model_config).model_id
+        drafter_model = load_local_model_config(drafter_model_config).model_id if drafter == 'generate' else None
+    except Exception as error:
+        raise FrameworkError('model_config_invalid: ' + str(error)[:200]) from error
+    if drafter == 'generate' and not drafter_model_config:
+        raise FrameworkError('drafter_model_config_required')
+    critic_model = (RUN._completed_model_settings(first_critic_report)['model'] if first_critic_report is not None
+                    else RUN.CRITIC_DEFAULTS['model'] if critic_llm is None else revision_model)
+    if len({revision_model, critic_model, drafter_model or revision_model}) != 1:
+        raise FrameworkError('critic_drafter_and_revision_model_ids_differ')
     stages = {'requirements': requirements_stage(root)}
     stages['retrieval'] = retrieval_stage(root, retrieval, run_root, index=retrieval_index,
                                           index_sha256=retrieval_index_sha256, requests=retrieval_requests)
@@ -217,12 +256,18 @@ def run(run_root, *, case, critic_base_url=None, first_critic_report=None, appro
     if generation_report is False:
         manifest['final_status'] = 'drafter_not_accepted'
         return _finish(run_root, manifest)
-    chain = RUN.run_chain(case, run_root / 'task8b', prompt=revision_prompt, seeds=seeds,
-                          model_config=revision_model_config, authorized=authorized, base_url=critic_base_url,
-                          first_critic_report=first_critic_report, approvals=approvals,
-                          expected_revision_request_sha256=expected_revision_request_sha256, root=root,
-                          require_model_review=True, critic_llm=critic_llm, protected_paths=protected_paths,
-                          protocol=protocol, generation_report=generation_report)
+    try:
+        chain = RUN.run_chain(case, run_root / 'task8b', prompt=revision_prompt, seeds=seeds,
+                              model_config=revision_model_config, authorized=authorized, base_url=critic_base_url,
+                              first_critic_report=first_critic_report, approvals=approvals,
+                              expected_revision_request_sha256=expected_revision_request_sha256, root=root,
+                              require_model_review=True, critic_llm=critic_llm, protected_paths=protected_paths,
+                              protocol=protocol, generation_report=generation_report)
+    except Exception as error:  # record the upstream stages (and any Drafter call) before stopping
+        manifest['final_status'] = 'stopped'
+        manifest['stop_reason'] = type(error).__name__ + ': ' + str(error)[:300]
+        RUN._new_json(run_root / 'FRAMEWORK_MANIFEST.stopped.json', manifest)
+        raise
     manifest['chain'] = chain
     manifest['final_status'] = chain['status']
     return _finish(run_root, manifest)
@@ -272,8 +317,10 @@ def main(argv=None):
                    drafter_generation_report=args.drafter_generation_report, protocol=args.protocol,
                    authorized=args.authorize_model_execution,
                    expected_revision_request_sha256=args.expected_revision_request_sha256,
-                   protected_paths=RUN._input_run_roots(args.first_critic_report, args.approvals,
-                                                        args.drafter_generation_report))
+                   protected_paths=[*RUN._input_run_roots(args.first_critic_report, args.approvals,
+                                                          args.drafter_generation_report),
+                                    *[Path(p) for p in (args.checker_execution, args.retrieval_index,
+                                                        args.retrieval_requests) if p]])
     print(json.dumps({'final_status': manifest['final_status'], 'run_root': str(Path(args.run_root).resolve()),
                       'stages': {k: v.get('status') for k, v in manifest['stages'].items()},
                       'chain': manifest['chain'] and {k: manifest['chain'].get(k) for k in
