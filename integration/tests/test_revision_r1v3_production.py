@@ -151,11 +151,13 @@ class ConditionBBindings(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def check(self, package=None, **kwargs):
+    def check(self, package=None, clean=True, **kwargs):
+        """The working tree here holds uncommitted changes, so the clean-checkout result is set explicitly."""
         args = dict(prompt_version=RV.REMEDIATION_PROMPT_VERSION, model_config=CONFIG, seeds=[42, 43, 44],
                     package=package)
         args.update(kwargs)
-        return RUN.condition_b_bindings(self.planned, self.first, self.approvals, **args)
+        with patch.object(RUN, 'checkout_status', return_value=('0' * 40, clean)):
+            return RUN.condition_b_bindings(self.planned, self.first, self.approvals, **args)
 
     def consistent_package(self):
         """A copy of the package re-bound to this CPU first report and approval, which the real package does not
@@ -210,6 +212,29 @@ class ConditionBBindings(unittest.TestCase):
             self.assertIn('prompt_text', self.issues(package=package))
         (package / 'RUNBOOK.md').write_text('edited')
         self.assertIn('package_file_changed:RUNBOOK.md', self.issues(package=package))
+
+    def test_a_dirty_execution_checkout_is_refused(self):
+        self.assertIn('execution_checkout_not_clean', self.issues(package=self.consistent_package(), clean=False))
+
+    def test_only_the_approved_replacement_sources_may_run(self):
+        record = json.loads((RUN.ROOT / RUN.CONDITION_B_SOURCE_APPROVAL).read_text())
+        for rel, row in record['approved_replacement_blobs'].items():  # the record matches the files as committed
+            self.assertEqual(RUN._git_blob(RUN.ROOT / rel), row['blob'], rel)
+        package = self.consistent_package()
+        original = RUN._git_blob
+        edited = lambda path: '0' * 40 if str(path).endswith('drafter/revision/r1v3.py') else original(path)
+        with patch.object(RUN, '_git_blob', side_effect=edited):
+            self.assertIn('source_not_approved:drafter/revision/r1v3.py', self.issues(package=package))
+        added = record['approved_new_sources']['integration/framework.py']
+        self.assertEqual(RUN._git_blob(RUN.ROOT / 'integration/framework.py'), added['blob'])
+        self.assertEqual(self.check(package=package)['status'], 'pass')  # every runtime change here is approved
+        for changed, issue in ((['critic/checks.py'], 'unapproved_change_since_pinned_commit:critic/checks.py'),
+                               (None, 'pinned_commit_unavailable')):
+            with patch.object(RUN, 'changed_since', return_value=changed):
+                self.assertIn(issue, self.issues(package=package))
+        with patch.object(RUN, 'CONDITION_B_SOURCE_APPROVAL', Path(self.root / 'missing-record.json')):
+            with self.assertRaises(Exception):
+                self.check(package=package)
 
     def test_condition_b_runs_refuse_before_any_model_call(self):
         with patch('drafter.llm.LocalModelClient') as client_class, patch(URL) as url:

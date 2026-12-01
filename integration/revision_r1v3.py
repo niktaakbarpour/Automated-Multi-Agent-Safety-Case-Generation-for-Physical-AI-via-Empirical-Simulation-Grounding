@@ -491,6 +491,43 @@ CONDITION_B_UNCHANGED_SOURCES = ('critic/llm.py', 'critic/r1v3.py', 'drafter/llm
 CONDITION_B_CHANGED_SOURCES = {
     'drafter/revision/r1v3.py': 'adds the versioned prompt selection; the frozen prompt stays the default',
     'integration/revision_r1v3.py': 'adds run-chain, the framework hooks and this binding check'}
+# Approved git blobs for the two replaced files, kept outside them (a file cannot hold its own hash). Any edit to
+# either file needs a reviewed update of this record, or Condition B refuses to run.
+CONDITION_B_SOURCE_APPROVAL = Path('evaluation/m4_20261127/integration/task8b_revision_r1v3/'
+                                   'CONDITION_B_SOURCE_APPROVAL.json')
+
+
+def checkout_status(root=ROOT):
+    """(commit, clean) for the execution checkout. Untracked files count as changes; ignored files do not."""
+    import subprocess
+    try:
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=str(root), text=True,
+                                         stderr=subprocess.DEVNULL).strip()
+        dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=str(root), text=True,
+                                        stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        return None, False
+    return commit, not dirty.strip()
+
+
+# Runtime code may differ from the pinned commit only by these approved files. Tests and the separate Task 9
+# evaluation script are not executed by the chain or the framework.
+CONDITION_B_RUNTIME_PATHS = ('drafter', 'critic', 'integration', 'evaluation/r1_v4', 'schemas')
+CONDITION_B_NOT_EXECUTED = ('integration/evaluate_critic_r1v3.py',)
+
+
+def changed_since(root, commit, paths=CONDITION_B_RUNTIME_PATHS):
+    """Files under paths that differ from commit in the working tree, untracked files included. None if the pinned
+    commit is not in this clone."""
+    import subprocess
+    try:
+        changed = subprocess.check_output(['git', 'diff', '--name-only', commit, '--', *paths], cwd=str(root),
+                                          text=True, stderr=subprocess.DEVNULL).split()
+        new = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '--', *paths],
+                                      cwd=str(root), text=True, stderr=subprocess.DEVNULL).split()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return sorted(set(changed) | set(new))
 
 
 def _git_blob(path):
@@ -570,10 +607,30 @@ def condition_b_bindings(planned_request, first_report, approvals, *, prompt_ver
     except RunError:
         issues.append('first_critic_report_not_a_completed_model_review')
         critic_settings = None
-    # sources
+    # sources: three unchanged from the pinned commit, two replaced by approved versions, in a clean checkout
     blobs = {rel: _git_blob(root / rel) for rel in (*CONDITION_B_UNCHANGED_SOURCES, *CONDITION_B_CHANGED_SOURCES)}
     pinned = registry['source_component_git_blobs']
     issues += ['source_changed:' + rel for rel in CONDITION_B_UNCHANGED_SOURCES if blobs[rel] != pinned[rel]]
+    approval = _load(root / CONDITION_B_SOURCE_APPROVAL)
+    approved = approval.get('approved_replacement_blobs') or {}
+    if set(approved) != set(CONDITION_B_CHANGED_SOURCES) or approval.get('pinned_commit') != registry['execution_commit']:
+        issues.append('source_approval_record')
+    issues += ['source_not_approved:' + rel for rel in CONDITION_B_CHANGED_SOURCES
+               if blobs[rel] != approved.get(rel, {}).get('blob') or pinned[rel] != approved.get(rel, {}).get(
+                   'replaces_pinned_blob')]
+    added = approval.get('approved_new_sources') or {}
+    issues += ['source_not_approved:' + rel for rel, row in added.items() if _git_blob(root / rel) != row.get('blob')]
+    changed = changed_since(root, registry['execution_commit'])
+    if changed is None:
+        issues.append('pinned_commit_unavailable')
+    else:
+        allowed = {*CONDITION_B_CHANGED_SOURCES, *added, *CONDITION_B_NOT_EXECUTED,
+                   'drafter/revision/prompts/' + RV.PROMPT_FILES[prompt_version] if prompt_version in RV.PROMPT_FILES else ''}
+        issues += ['unapproved_change_since_pinned_commit:' + rel for rel in changed
+                   if rel not in allowed and '/tests/' not in '/' + rel]
+    commit, clean = checkout_status(root)
+    if not clean:
+        issues.append('execution_checkout_not_clean')
     if issues:
         raise RunError('condition_b_binding_mismatch: ' + ', '.join(issues))
     return {'schema_version': 'm4-condition-b-binding-check/0.1.0', 'status': 'pass', 'model_requests_sent': 0,
@@ -583,10 +640,17 @@ def condition_b_bindings(planned_request, first_report, approvals, *, prompt_ver
             'approvals_sha256': digest(approvals), 'permitted_information_sha256': digest(info),
             'response_schema_sha256': digest(schema), 'messages_sha256': digest(sent),
             'model_configuration': registry['model_configuration'], 'seeds': list(seeds),
-            'second_critic_settings': critic_settings,
+            'second_critic_settings': critic_settings, 'execution_commit': commit, 'execution_checkout_clean': clean,
+            'source_approval_sha256': digest(approval), 'changed_since_pinned_commit': changed,
             'sources': {rel: {'blob': blobs[rel], 'pinned_blob': pinned[rel],
                               'equal_to_pinned': blobs[rel] == pinned[rel],
+                              'approved_replacement': rel in CONDITION_B_CHANGED_SOURCES,
                               'note': CONDITION_B_CHANGED_SOURCES.get(rel)} for rel in blobs}}
+
+
+# A host-accepted revision, a schema-valid abstention, or no actionable finding. Anything else (missing, unparseable,
+# malformed, findings not answered once, refused edit, failed validation) is a failure even if the completion was ok.
+VALID_REVISION_OUTCOMES = ('revised', 'abstained', 'skipped_no_actionable_findings')
 
 
 def _second_critic(out, second_request, llm, require_model_review, root, generation_report):
@@ -595,7 +659,7 @@ def _second_critic(out, second_request, llm, require_model_review, root, generat
     record = {'status': None, 'review_status': None, 'detail': None, 'report': None, 'followup': None}
     second = None
     try:
-        from critic.r1v3 import review
+        from critic.critic import review  # the same entry point as `python -m critic`
         second = review(second_request, llm)
     except Exception as error:  # the call itself raised: nothing to save but the error
         record.update(status='failed', detail=type(error).__name__ + ': ' + str(error)[:300])
@@ -643,7 +707,7 @@ def run_chain(case, run_root, *, prompt, seeds, model_config=None, authorized=Fa
     """
     from drafter.revision import r1v3 as RV
     root, run_root = Path(root).resolve(), Path(run_root).resolve()
-    if run_root.is_relative_to(root):
+    if run_root.is_relative_to(root) or root.is_relative_to(run_root):
         raise RunError('output_dir_must_be_outside_the_repository')
     for protected in protected_paths:  # saved inputs (e.g. the original run) stay read-only
         protected = Path(protected).resolve()
@@ -662,6 +726,33 @@ def run_chain(case, run_root, *, prompt, seeds, model_config=None, authorized=Fa
     if revision_method is None and not authorized:
         raise RunError('model_execution_not_authorized: pass --authorize-model-execution')
     case_dir, first_dir = run_root / case, run_root / case / 'first'
+    tag = {'frozen-v1': 'qwen-v1', 'remediation-v2': 'qwen-v2'}[prompt]
+    outs = [case_dir / f'{tag}-seed{seed}' for seed in seeds]
+    # Every output this run could write is checked now, before the first model call, so a collision can never
+    # surface after a request has been spent.
+    planned_outputs = [*outs, case_dir / f'CHAIN_SUMMARY_{tag}.json', case_dir / 'CONDITION_B_BINDING_CHECK.json']
+    if first_critic_report is None:
+        planned_outputs += [first_dir / name for name in ('CRITIC_REQUEST_1.json', 'CRITIC_REPORT_1.json',
+                                                          'APPROVALS.blank.json')]
+    existing = [str(path) for path in planned_outputs if path.exists()]
+    if existing:
+        raise RunError('output_directory_exists:' + ', '.join(existing))
+    revision_model = None
+    if revision_method is None:  # the Revision configuration must load before any request, Critic included
+        if not model_config:
+            raise RunError('model_config_required')
+        from drafter.llm import load_local_model_config
+        try:
+            revision_model = load_local_model_config(model_config).model_id
+        except Exception as error:
+            raise RunError('model_config_invalid: ' + str(error)[:200]) from error
+    if first_critic_report is None and critic_llm is None and not base_url:
+        raise RunError('base_url_required_to_run_the_first_critic')
+    if require_model_review and revision_model is not None:
+        critic_model = (_completed_model_settings(first_critic_report)['model'] if first_critic_report is not None
+                        else CRITIC_DEFAULTS['model'] if critic_llm is None else revision_model)
+        if critic_model != revision_model:
+            raise RunError('critic_and_revision_model_ids_differ')
     request, report, argument = load_inputs(root, generation_report)
     objects = request['requirement_configuration']['protected_objects']
     summary = {'schema_version': 'm4-revision-r1v3-chain/0.2.0', 'case': case, 'protocol': protocol,
@@ -690,11 +781,26 @@ def run_chain(case, run_root, *, prompt, seeds, model_config=None, authorized=Fa
         _new_json(first_dir / 'APPROVALS.blank.json', blank)
         summary['status'] = 'awaiting_human_decision'
         summary['approval_form'] = str(first_dir / 'APPROVALS.blank.json')
+        summary['pending_findings'] = [row['criticism_id'] for row in blank]
         return summary
-    approvals = approvals or []
+    approvals = [] if approvals is None else approvals
     # Check the exact Revision request before any model call, so a binding mismatch never spends a request.
-    planned = RV.build_request(first_request, first_critic_report, revision_id=case + '-revision-1', approvals=approvals)
+    try:
+        planned = RV.build_request(first_request, first_critic_report, revision_id=case + '-revision-1',
+                                   approvals=approvals)
+    except RV.ContractError as error:
+        raise RunError('approvals_invalid: ' + ', '.join(getattr(error, 'issues', [str(error)]))) from error
     summary['revision_request_sha256'] = digest(planned)
+    # An approval form that is malformed, incomplete or bound to another report is refused; one that leaves a
+    # finding undecided keeps the run at the approval gate. Neither can reach Revision or a completed status.
+    approval_problems = RV.request_issues(planned)
+    if approval_problems:
+        raise RunError('approvals_invalid: ' + ', '.join(approval_problems))
+    pending = [finding['criticism_id'] for finding, status in RV.classify(planned) if status == RV.NEEDS_DECISION]
+    if pending:
+        summary['status'] = 'awaiting_human_decision'
+        summary['pending_findings'] = pending
+        return summary
     if expected_revision_request_sha256 and digest(planned) != expected_revision_request_sha256:
         raise RunError('revision_request_differs_from_the_expected_saved_request')
     if protocol == 'condition-b':
@@ -702,11 +808,34 @@ def run_chain(case, run_root, *, prompt, seeds, model_config=None, authorized=Fa
                                      model_config=model_config, seeds=seeds, root=root)
         _new_json(case_dir / 'CONDITION_B_BINDING_CHECK.json', check)
         summary['binding_check'] = str(case_dir / 'CONDITION_B_BINDING_CHECK.json')
-    tag = {'frozen-v1': 'qwen-v1', 'remediation-v2': 'qwen-v2'}[prompt]
-    outs = [case_dir / f'{tag}-seed{seed}' for seed in seeds]
-    existing = [str(out) for out in outs if out.exists()]
-    if existing:
-        raise RunError('output_directory_exists:' + ', '.join(existing))
+    second_llm = critic_llm if critic_llm is not None else critic_llm_from_settings(
+        _completed_model_settings(first_critic_report)) if require_model_review else None
+    try:
+        _run_seeds(case, seeds, outs, summary, root=root, approvals=approvals, prompt_version=prompt_version,
+                   model_config=model_config, authorized=authorized, revision_method=revision_method,
+                   first_critic_report=first_critic_report, require_model_review=require_model_review,
+                   generation_report=generation_report, second_llm=second_llm)
+    except Exception as error:  # an integrity stop: record what already ran, then stop
+        done = len(summary['runs'])
+        summary.update(status='stopped', stop_reason=type(error).__name__ + ': ' + str(error)[:300],
+                       stopped_at_seed=seeds[done] if done < len(seeds) else None,
+                       stopped_at_out_dir=str(outs[done]) if done < len(seeds) else None,
+                       not_run_seeds=list(seeds[done + 1:]), failed_seeds=list(seeds[done:done + 1]))
+        _new_json(case_dir / f'CHAIN_SUMMARY_{tag}.json', summary)
+        raise
+    failed = [row['seed'] for row in summary['runs'] if row['second_critic'] in ('failed', 'incomplete', 'rejected')
+              or row['revision_outcome'] != 'valid'
+              or row['model_inference'].get('status') in ('failed_before_request', 'attempted_failed')]
+    summary['status'] = 'completed_with_failures' if failed else 'completed'
+    summary['failed_seeds'] = failed
+    _new_json(case_dir / f'CHAIN_SUMMARY_{tag}.json', summary)
+    return summary
+
+
+def _run_seeds(case, seeds, outs, summary, *, root, approvals, prompt_version, model_config, authorized,
+               revision_method, first_critic_report, require_model_review, generation_report, second_llm):
+    """One Revision call per seed, verify, and the second Critic for an accepted revision. Rows go into summary
+    as each seed finishes, so a stop still leaves a record of every request already sent."""
     for seed, out in zip(seeds, outs):
         method = revision_method(seed, prompt_version) if revision_method else make_method(
             'model', model_config, authorized, seed, prompt_version)
@@ -720,22 +849,18 @@ def run_chain(case, run_root, *, prompt, seeds, model_config=None, authorized=Fa
         if issues:
             raise RunError('verify_failed:' + str(out) + ': ' + ', '.join(issues))
         row = {'seed': seed, 'out_dir': str(out), 'revision': manifest['stages']['revision'],
+               'revision_outcome': ('valid' if manifest['stages']['revision'] in VALID_REVISION_OUTCOMES
+                                    else 'invalid_or_missing'),
                'model_inference': manifest['model_inference'], 'revision_request_sha256': digest(revision_request),
                'second_critic': 'not_applicable', 'second_critic_detail': None, 'followup': None}
         if (out / 'CRITIC_REQUEST_2.json').exists():
-            llm2 = critic_llm if critic_llm is not None else critic_llm_from_settings(
+            llm2 = second_llm if second_llm is not None else critic_llm_from_settings(
                 _completed_model_settings(first_critic_report))
             record = _second_critic(out, _load(out / 'CRITIC_REQUEST_2.json'), llm2, require_model_review, root,
                                     generation_report)
             row.update(second_critic=record['status'], second_critic_review_status=record['review_status'],
                        second_critic_detail=record['detail'], followup=record['followup'])
         summary['runs'].append(row)
-    failed = [row['seed'] for row in summary['runs'] if row['second_critic'] in ('failed', 'incomplete', 'rejected')
-              or row['model_inference'].get('status') in ('failed_before_request', 'attempted_failed')]
-    summary['status'] = 'completed_with_failures' if failed else 'completed'
-    summary['failed_seeds'] = failed
-    _new_json(case_dir / f'CHAIN_SUMMARY_{tag}.json', summary)
-    return summary
 
 
 def _input_run_roots(*files):
@@ -747,7 +872,13 @@ def _input_run_roots(*files):
             f = Path(f).resolve()
             run_root = f.parents[2] if f.parent.name == 'first' and len(f.parents) > 2 else f.parent
             # a framework run keeps the chain under <run root>/task8b: protect the whole framework run
-            roots.append(run_root.parent if run_root.name == 'task8b' else run_root)
+            run_root = run_root.parent if run_root.name == 'task8b' else run_root
+            # any input inside an earlier framework run (e.g. its drafter/ report) protects that whole run
+            for folder in (f.parent, *f.parent.parents):
+                if any(folder.glob('FRAMEWORK_MANIFEST*.json')):
+                    run_root = folder if run_root.is_relative_to(folder) else run_root
+                    break
+            roots.append(run_root)
     return roots
 
 
@@ -797,6 +928,9 @@ def main(argv=None):
     f.add_argument('--run-dir', required=True)
     f.add_argument('--second-critic-report', required=True)
     f.add_argument('--out', required=True)
+    for command in (v, f):
+        command.add_argument('--drafter-generation-report',
+                             help='the accepted Drafter run the chain used, if not the saved Task 8A run')
     for command in (approvals, r, f):
         command.add_argument('--require-model-review', action='store_true',
                              help='require completed model-backed Critic review')
@@ -852,10 +986,13 @@ def main(argv=None):
         return {'awaiting_human_decision': 3, 'completed_with_failures': 4}.get(summary['status'], 0)
     if args.command == 'followup':
         attach_second_critic_report(args.run_dir, _load(args.second_critic_report), args.out,
-                                    require_model_review=args.require_model_review)
+                                    require_model_review=args.require_model_review,
+                                    generation_report=_load(args.drafter_generation_report)
+                                    if args.drafter_generation_report else None)
         print('PASS: second Critic follow-up saved to', args.out)
         return 0
-    issues = verify(args.out_dir, allow_other_source=args.allow_other_source)
+    issues = verify(args.out_dir, allow_other_source=args.allow_other_source,
+                    generation_report=_load(args.drafter_generation_report) if args.drafter_generation_report else None)
     print('PASS: all saved outputs recomputed' if not issues else 'FAIL:\n- ' + '\n- '.join(issues))
     return 0 if not issues else 1
 
