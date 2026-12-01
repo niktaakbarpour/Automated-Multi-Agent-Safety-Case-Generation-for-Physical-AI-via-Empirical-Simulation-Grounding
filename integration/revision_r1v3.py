@@ -59,9 +59,12 @@ def _load(path):
     return strict_loads(Path(path).read_text(encoding='utf-8'))
 
 
-def load_inputs(root=ROOT):
+def load_inputs(root=ROOT, generation_report=None):
+    """The frozen Drafter request and an accepted generation report: the saved Task 8A run by default, or a fresh
+    accepted run from the framework's Drafter stage. Either way it is host-validated against the frozen request."""
     from drafter.r1v3_generation import validate_accepted_run
-    request, report = _load(root / REQUEST), _load(root / RUN)
+    request = _load(root / REQUEST)
+    report = _load(root / RUN) if generation_report is None else generation_report
     argument = validate_accepted_run(request, report)
     return request, report, argument
 
@@ -140,11 +143,11 @@ def _completed_model_settings(report):
     return settings
 
 
-def prepare_approvals(case, first_report, *, root=ROOT, require_model_review=False):
+def prepare_approvals(case, first_report, *, root=ROOT, require_model_review=False, generation_report=None):
     """Build blank review rows for eligible findings in the exact first report."""
     from drafter.revision import r1v3 as RV
 
-    request, report, argument = load_inputs(root)
+    request, report, argument = load_inputs(root, generation_report)
     first_request = first_critic_request(case, request, report, argument, root)
     objects = request['requirement_configuration']['protected_objects']
     validate_saved_critic_report(first_request, first_report, objects)
@@ -199,10 +202,11 @@ def inference_status(result):
     return {'status': 'completed' if ok else 'attempted_failed', 'request_sent': True, 'completion_ok': ok}
 
 
-def pipeline(case, method, *, root=ROOT, approvals=(), critic_llm=None, first_critic_report=None):
+def pipeline(case, method, *, root=ROOT, approvals=(), critic_llm=None, first_critic_report=None,
+             generation_report=None):
     """All stages in memory. Returns {file name: value} plus a stage summary."""
     from drafter.revision import r1v3 as RV
-    request, report, argument = load_inputs(root)
+    request, report, argument = load_inputs(root, generation_report)
     objects = request['requirement_configuration']['protected_objects']
     out = {}
     critic_request_1 = first_critic_request(case, request, report, argument, root)
@@ -259,7 +263,7 @@ def _file_sha256(value):
 
 def run(case, method_name, out_dir, *, root=ROOT, model_config=None, authorized=False, approvals_path=None,
         approvals=None, seed=None, method=None, first_critic_report=None, require_model_review=False,
-        prompt_version=None):
+        prompt_version=None, generation_report=None):
     """Run every stage and write a new (or byte-identical) output directory. `method` is for tests only."""
     from integration.orchestrator import _source_snapshot
     started = time.monotonic()
@@ -276,7 +280,7 @@ def run(case, method_name, out_dir, *, root=ROOT, model_config=None, authorized=
         if method_name == 'model' and model != method.config.model_id:
             raise RunError('critic_and_revision_model_ids_differ')
     files, stages = pipeline(case, method, root=Path(root), approvals=approvals,
-                             first_critic_report=first_critic_report)
+                             first_critic_report=first_critic_report, generation_report=generation_report)
     hashes = _write(Path(out_dir), files)
     result = files['REVISION_RESULT.json']
     config = getattr(method, 'config', None)
@@ -368,7 +372,7 @@ def manifest_issues(manifest, saved, recomputed_stages, current_snapshot, *, all
     return issues
 
 
-def verify(out_dir, *, root=ROOT, allow_other_source=False):
+def verify(out_dir, *, root=ROOT, allow_other_source=False, generation_report=None):
     """Recompute every deterministic step from saved outputs, replay a saved model reply, and check the manifest
     against all of it. Returns a list of issues (empty: verified)."""
     from drafter.revision import r1v3 as RV
@@ -393,7 +397,8 @@ def verify(out_dir, *, root=ROOT, allow_other_source=False):
             replay.kind = method['kind']
         approvals = saved['REVISION_REQUEST.json']['approvals']
         files, stages = pipeline(manifest.get('case'), replay, root=Path(root), approvals=approvals,
-                                 first_critic_report=saved['CRITIC_REPORT_1.json'])
+                                 first_critic_report=saved['CRITIC_REPORT_1.json'],
+                                 generation_report=generation_report)
         issues = manifest_issues(manifest, saved, stages, _source_snapshot(Path(root)),
                                  allow_other_source=allow_other_source)
         if isinstance(manifest.get('artifacts'), dict):
@@ -409,7 +414,8 @@ def verify(out_dir, *, root=ROOT, allow_other_source=False):
     return sorted(set(issues))
 
 
-def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT, require_model_review=False):
+def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT, require_model_review=False,
+                                generation_report=None):
     """Build a follow-up from a verified revision and its separately run second Critic."""
     from integration.orchestrator import _atomic_new_or_identical
 
@@ -417,7 +423,7 @@ def attach_second_critic_report(run_dir, second_report, out_path, *, root=ROOT, 
     out_path = Path(out_path)
     if out_path.resolve().parent == run_dir.resolve():
         raise RunError('separate_followup_requires_a_subdirectory_or_external_path')
-    issues = verify(run_dir, root=root)
+    issues = verify(run_dir, root=root, generation_report=generation_report)
     if issues:
         raise RunError('revision_run_verification_failed: ' + ', '.join(issues))
     followup = confirmed_second_critic_followup(run_dir, second_report, require_model_review=require_model_review)
@@ -480,17 +486,160 @@ def _new_json(path, value):
     return _atomic_new_or_identical(path, canonical(value) + b'\n')
 
 
+CONDITION_B_PACKAGE = Path('evaluation/m4_20261127/integration/task8b_revision_r1v3/prompt_remediation_v1')
+CONDITION_B_UNCHANGED_SOURCES = ('critic/llm.py', 'critic/r1v3.py', 'drafter/llm.py')
+CONDITION_B_CHANGED_SOURCES = {
+    'drafter/revision/r1v3.py': 'adds the versioned prompt selection; the frozen prompt stays the default',
+    'integration/revision_r1v3.py': 'adds run-chain, the framework hooks and this binding check'}
+
+
+def _git_blob(path):
+    data = Path(path).read_bytes()
+    return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+
+
+def condition_b_bindings(planned_request, first_report, approvals, *, prompt_version, model_config, seeds, root=ROOT,
+                         package=None):
+    """Check, before any model call, every binding the frozen remediation package fixes: package files, prompt,
+    request, report and approval, permitted information, response schema, messages, model configuration and the
+    Critic and model-client sources. Returns the check record; raises RunError listing every mismatch."""
+    from dataclasses import replace
+    from jsonschema import Draft202012Validator
+    from drafter.llm import load_local_model_config
+    from drafter.revision import r1v3 as RV
+    root = Path(root)
+    package = root / (package or CONDITION_B_PACKAGE)
+    registry, readiness = _load(package / 'REGISTRY.json'), _load(package / 'CPU_READINESS.json')
+    issues = []
+    # the package itself is unchanged
+    for line in (package / 'SHA256SUMS.txt').read_text(encoding='utf-8').splitlines():
+        if line.strip():
+            expected, name = line.split(None, 1)
+            target = package / name.strip().lstrip('*')
+            if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != expected:
+                issues.append('package_file_changed:' + name.strip())
+    # prompts
+    b, a = registry['condition_b'], registry['condition_a']
+    prompt = RV.prompt_text(prompt_version)
+    if prompt_version != b['prompt_version']:
+        issues.append('prompt_version')
+    if hashlib.sha256(prompt.encode('utf-8')).hexdigest() != b['prompt_sha256'] or prompt != (
+            package / b['prompt_path']).read_text(encoding='utf-8'):
+        issues.append('prompt_text')
+    frozen = RV.prompt_text(RV.PROMPT_VERSION)
+    if hashlib.sha256(frozen.encode('utf-8')).hexdigest() != a['prompt_sha256'] or RV.PROMPT_VERSION != a['prompt_version']:
+        issues.append('frozen_prompt_changed')
+    # first report, approval and request
+    binding = registry['approval_binding']
+    if digest(first_report) != binding['report_sha256']:
+        issues.append('first_critic_report')
+    if digest(approvals) != binding['approval_sha256']:
+        issues.append('approvals')
+    if [(row.get('criticism_id'), row.get('decision'), row.get('critic_report_sha256')) for row in approvals] != [
+            (binding['finding_id'], 'approved', binding['report_sha256'])]:
+        issues.append('approval_row')
+    if {row['request_sha256'] for row in a['saved_responses']} != {digest(planned_request)}:
+        issues.append('revision_request')
+    # permitted information, schema and messages
+    info = RV.permitted_information(planned_request)
+    schema = RV.reply_schema(info)
+    try:
+        Draft202012Validator.check_schema(schema)
+    except Exception:
+        issues.append('response_schema_invalid')
+    if digest(info) != readiness['permitted_information_sha256']:
+        issues.append('permitted_information')
+    if digest(schema) != readiness['response_schema_sha256']:
+        issues.append('response_schema')
+    sent, frozen_sent = RV.messages(info, prompt_version), RV.messages(info, RV.PROMPT_VERSION)
+    if [m['role'] for m in sent] != ['system', 'user'] or sent[0]['content'] != prompt or \
+            sent[1]['content'] != canonical(info).decode('utf-8') or sent[1] != frozen_sent[1]:
+        issues.append('messages')
+    # model configuration and seeds
+    config = load_local_model_config(model_config)
+    if list(seeds) != list(b['planned_seeds']):
+        issues.append('seeds')
+    for seed in seeds:
+        if replace(config, seed=seed).public_settings() != {**registry['model_configuration'], 'seed': seed}:
+            issues.append('model_configuration:seed' + str(seed))
+    # the first report's Critic settings are the ones the second Critic will reuse
+    try:
+        critic_settings = _completed_model_settings(first_report)
+        if critic_settings['model'] != config.model_id:
+            issues.append('critic_and_revision_model_ids_differ')
+    except RunError:
+        issues.append('first_critic_report_not_a_completed_model_review')
+        critic_settings = None
+    # sources
+    blobs = {rel: _git_blob(root / rel) for rel in (*CONDITION_B_UNCHANGED_SOURCES, *CONDITION_B_CHANGED_SOURCES)}
+    pinned = registry['source_component_git_blobs']
+    issues += ['source_changed:' + rel for rel in CONDITION_B_UNCHANGED_SOURCES if blobs[rel] != pinned[rel]]
+    if issues:
+        raise RunError('condition_b_binding_mismatch: ' + ', '.join(issues))
+    return {'schema_version': 'm4-condition-b-binding-check/0.1.0', 'status': 'pass', 'model_requests_sent': 0,
+            'package': str(package), 'registry_sha256': digest(registry),
+            'prompt_version': prompt_version, 'prompt_sha256': b['prompt_sha256'],
+            'revision_request_sha256': digest(planned_request), 'first_critic_report_sha256': digest(first_report),
+            'approvals_sha256': digest(approvals), 'permitted_information_sha256': digest(info),
+            'response_schema_sha256': digest(schema), 'messages_sha256': digest(sent),
+            'model_configuration': registry['model_configuration'], 'seeds': list(seeds),
+            'second_critic_settings': critic_settings,
+            'sources': {rel: {'blob': blobs[rel], 'pinned_blob': pinned[rel],
+                              'equal_to_pinned': blobs[rel] == pinned[rel],
+                              'note': CONDITION_B_CHANGED_SOURCES.get(rel)} for rel in blobs}}
+
+
+def _second_critic(out, second_request, llm, require_model_review, root, generation_report):
+    """One second-Critic call for an accepted revision. A failed, incomplete or rejected review is saved and reported,
+    never retried, and does not stop the remaining seeds."""
+    record = {'status': None, 'review_status': None, 'detail': None, 'report': None, 'followup': None}
+    second = None
+    try:
+        from critic.r1v3 import review
+        second = review(second_request, llm)
+    except Exception as error:  # the call itself raised: nothing to save but the error
+        record.update(status='failed', detail=type(error).__name__ + ': ' + str(error)[:300])
+    if second is not None:
+        _new_json(out / 'model-second' / 'CRITIC_REPORT_2_MODEL.json', second)
+        record.update(report=str(out / 'model-second' / 'CRITIC_REPORT_2_MODEL.json'),
+                      review_status=second.get('review_status'), detail=second.get('status_detail'))
+        try:
+            followup = attach_second_critic_report(out, second, out / 'model-second' / 'FOLLOWUP_MODEL.json',
+                                                   root=root, require_model_review=require_model_review,
+                                                   generation_report=generation_report)
+        except Exception as error:
+            finish = ((second.get('llm') or {}).get('response') or {}).get('finish_reason')
+            status = ('rejected' if second.get('review_status') == 'completed'
+                      else 'incomplete' if finish not in (None, 'stop') else 'failed')
+            record.update(status=status, detail=(record['detail'] + '; ' if record['detail'] else '') + str(error)[:300])
+        else:
+            record.update(status='completed', followup={
+                'all_answered_findings_resolved': followup['all_answered_findings_resolved'],
+                'new_problem_flagged_by_second_critic': followup['new_problem_flagged_by_second_critic'],
+                'scope_and_evidence_preserved': followup['scope_and_evidence_preserved']})
+    if record['status'] != 'completed':
+        _new_json(out / 'model-second' / 'SECOND_CRITIC_FAILURE.json',
+                  {'status': record['status'], 'review_status': record['review_status'], 'detail': record['detail'],
+                   'retried': False, 'safety_claim_verified': False})
+    return record
+
+
 def run_chain(case, run_root, *, prompt, seeds, model_config=None, authorized=False, base_url=None,
               first_critic_report=None, approvals=None, expected_revision_request_sha256=None, root=ROOT,
-              require_model_review=True, critic_llm=None, revision_method=None, protected_paths=()):
-    """The complete Task 8B chain from one entry point.
+              require_model_review=True, critic_llm=None, revision_method=None, protected_paths=(),
+              protocol='development', generation_report=None):
+    """The Task 8B part of the framework from one entry point.
 
     1. First Critic: reuse a saved report (--first-critic-report) or run the model-backed Critic now and save it with
        a blank approval form. If findings need a human decision and no approvals are given, stop there.
-    2. For each seed: one Revision call with the chosen prompt, then `verify`.
-    3. Only for an accepted revision: one model-backed second Critic with the first report's exact settings, then the
-       follow-up comparison. No retries; every output directory must be new.
-    critic_llm and revision_method are test hooks (scripted replies); the command line never sets them.
+    2. Before any Revision call: rebuild the Revision request and check its bindings (for protocol condition-b,
+       against the frozen remediation package).
+    3. For each seed: one Revision call with the chosen prompt, then `verify`.
+    4. Only for an accepted revision: one model-backed second Critic with the first report's exact settings, then the
+       follow-up comparison. A failed second Critic is saved and reported, and the next seed still runs.
+    No retries; every output directory must be new. critic_llm and revision_method are test hooks (scripted replies);
+    the command line never sets them. generation_report is a fresh accepted Drafter run from the framework; the
+    saved Task 8A run is used when it is None.
     """
     from drafter.revision import r1v3 as RV
     root, run_root = Path(root).resolve(), Path(run_root).resolve()
@@ -502,87 +651,103 @@ def run_chain(case, run_root, *, prompt, seeds, model_config=None, authorized=Fa
             raise RunError('output_dir_overlaps_saved_inputs:' + str(protected))
     if prompt not in PROMPT_CHOICES:
         raise RunError('unknown_prompt_choice:' + str(prompt))
+    if protocol not in ('development', 'condition-b'):
+        raise RunError('unknown_protocol:' + str(protocol))
+    if protocol == 'condition-b' and (case, prompt, generation_report, first_critic_report is None, approvals is None,
+                                      require_model_review) != ('planted', 'remediation-v2', None, False, False, True):
+        raise RunError('condition_b_requires_planted_remediation_v2_saved_report_approvals_and_model_review')
+    if len(set(seeds)) != len(list(seeds)):
+        raise RunError('duplicate_seeds')
     prompt_version = PROMPT_CHOICES[prompt]
     if revision_method is None and not authorized:
         raise RunError('model_execution_not_authorized: pass --authorize-model-execution')
     case_dir, first_dir = run_root / case, run_root / case / 'first'
-    request, report, argument = load_inputs(root)
+    request, report, argument = load_inputs(root, generation_report)
     objects = request['requirement_configuration']['protected_objects']
-    summary = {'schema_version': 'm4-revision-r1v3-chain/0.1.0', 'case': case, 'prompt_choice': prompt,
-               'prompt_version': prompt_version, 'prompt_sha256': hashlib.sha256(
+    summary = {'schema_version': 'm4-revision-r1v3-chain/0.2.0', 'case': case, 'protocol': protocol,
+               'prompt_choice': prompt, 'prompt_version': prompt_version, 'prompt_sha256': hashlib.sha256(
                    RV.prompt_text(prompt_version).encode('utf-8')).hexdigest(),
-               'seeds': list(seeds), 'first_critic': None, 'runs': [], 'safety_claim_verified': False}
+               'drafter_generation_report_sha256': digest(report), 'seeds': list(seeds), 'first_critic': None,
+               'runs': [], 'retries': 0, 'safety_claim_verified': False}
+    first_request = first_critic_request(case, request, report, argument, root)
     if first_critic_report is None:
         if critic_llm is None and not base_url:
             raise RunError('base_url_required_to_run_the_first_critic')
-        first_request = first_critic_request(case, request, report, argument, root)
         first_critic_report = critic(first_request, objects, critic_llm or new_critic_llm(base_url))
         _new_json(first_dir / 'CRITIC_REQUEST_1.json', first_request)
         _new_json(first_dir / 'CRITIC_REPORT_1.json', first_critic_report)
         summary['first_critic'] = {'source': 'run_now', 'report': str(first_dir / 'CRITIC_REPORT_1.json')}
     else:
-        validate_saved_critic_report(first_critic_request(case, request, report, argument, root),
-                                     first_critic_report, objects)
+        validate_saved_critic_report(first_request, first_critic_report, objects)
         summary['first_critic'] = {'source': 'saved_report'}
     summary['first_critic']['report_sha256'] = digest(first_critic_report)
-    blank = prepare_approvals(case, first_critic_report, root=root, require_model_review=require_model_review)
-    if blank and approvals is None:
+    summary['first_critic']['review_status'] = first_critic_report.get('review_status')
+    if require_model_review:  # the production path: the first review must be a completed model-backed review
+        _completed_model_settings(first_critic_report)
+    blank = prepare_approvals(case, first_critic_report, root=root, require_model_review=require_model_review,
+                              generation_report=generation_report)
+    if blank and approvals is None:  # mandatory human approval gate
         _new_json(first_dir / 'APPROVALS.blank.json', blank)
         summary['status'] = 'awaiting_human_decision'
         summary['approval_form'] = str(first_dir / 'APPROVALS.blank.json')
         return summary
     approvals = approvals or []
     # Check the exact Revision request before any model call, so a binding mismatch never spends a request.
-    planned = RV.build_request(first_critic_request(case, request, report, argument, root), first_critic_report,
-                               revision_id=case + '-revision-1', approvals=approvals)
+    planned = RV.build_request(first_request, first_critic_report, revision_id=case + '-revision-1', approvals=approvals)
     summary['revision_request_sha256'] = digest(planned)
     if expected_revision_request_sha256 and digest(planned) != expected_revision_request_sha256:
         raise RunError('revision_request_differs_from_the_expected_saved_request')
+    if protocol == 'condition-b':
+        check = condition_b_bindings(planned, first_critic_report, approvals, prompt_version=prompt_version,
+                                     model_config=model_config, seeds=seeds, root=root)
+        _new_json(case_dir / 'CONDITION_B_BINDING_CHECK.json', check)
+        summary['binding_check'] = str(case_dir / 'CONDITION_B_BINDING_CHECK.json')
     tag = {'frozen-v1': 'qwen-v1', 'remediation-v2': 'qwen-v2'}[prompt]
-    for seed in seeds:
-        out = case_dir / f'{tag}-seed{seed}'
-        if out.exists():
-            raise RunError('output_directory_exists:' + str(out))
+    outs = [case_dir / f'{tag}-seed{seed}' for seed in seeds]
+    existing = [str(out) for out in outs if out.exists()]
+    if existing:
+        raise RunError('output_directory_exists:' + ', '.join(existing))
+    for seed, out in zip(seeds, outs):
         method = revision_method(seed, prompt_version) if revision_method else make_method(
             'model', model_config, authorized, seed, prompt_version)
         manifest = run(case, 'model', out, root=root, approvals=approvals, method=method,
-                       first_critic_report=first_critic_report, require_model_review=require_model_review)
+                       first_critic_report=first_critic_report, require_model_review=require_model_review,
+                       generation_report=generation_report)
         revision_request = _load(out / 'REVISION_REQUEST.json')
         if digest(revision_request) != summary['revision_request_sha256']:
             raise RunError('revision_request_differs_from_the_planned_request:' + str(out))
-        issues = verify(out, root=root)
+        issues = verify(out, root=root, generation_report=generation_report)
         if issues:
             raise RunError('verify_failed:' + str(out) + ': ' + ', '.join(issues))
         row = {'seed': seed, 'out_dir': str(out), 'revision': manifest['stages']['revision'],
                'model_inference': manifest['model_inference'], 'revision_request_sha256': digest(revision_request),
-               'second_critic': 'not_applicable', 'followup': None}
+               'second_critic': 'not_applicable', 'second_critic_detail': None, 'followup': None}
         if (out / 'CRITIC_REQUEST_2.json').exists():
-            second_request = _load(out / 'CRITIC_REQUEST_2.json')
-            if critic_llm is not None:
-                llm2 = critic_llm
-            else:
-                llm2 = critic_llm_from_settings(_completed_model_settings(first_critic_report))
-            second = critic(second_request, objects, llm2)
-            _new_json(out / 'model-second' / 'CRITIC_REPORT_2_MODEL.json', second)
-            followup = attach_second_critic_report(out, second, out / 'model-second' / 'FOLLOWUP_MODEL.json', root=root,
-                                                   require_model_review=require_model_review)
-            row.update(second_critic=second['review_status'],
-                       followup={'all_answered_findings_resolved': followup['all_answered_findings_resolved'],
-                                 'new_problem_flagged_by_second_critic': followup['new_problem_flagged_by_second_critic'],
-                                 'scope_and_evidence_preserved': followup['scope_and_evidence_preserved']})
+            llm2 = critic_llm if critic_llm is not None else critic_llm_from_settings(
+                _completed_model_settings(first_critic_report))
+            record = _second_critic(out, _load(out / 'CRITIC_REQUEST_2.json'), llm2, require_model_review, root,
+                                    generation_report)
+            row.update(second_critic=record['status'], second_critic_review_status=record['review_status'],
+                       second_critic_detail=record['detail'], followup=record['followup'])
         summary['runs'].append(row)
-    summary['status'] = 'completed'
+    failed = [row['seed'] for row in summary['runs'] if row['second_critic'] in ('failed', 'incomplete', 'rejected')
+              or row['model_inference'].get('status') in ('failed_before_request', 'attempted_failed')]
+    summary['status'] = 'completed_with_failures' if failed else 'completed'
+    summary['failed_seeds'] = failed
     _new_json(case_dir / f'CHAIN_SUMMARY_{tag}.json', summary)
     return summary
 
 
 def _input_run_roots(*files):
-    """The run directory each saved input belongs to (<run root>/<case>/first/<file> -> <run root>)."""
+    """The run directory each saved input belongs to (<run root>/<case>/first/<file> -> <run root>, and
+    <framework run>/task8b/<case>/first/<file> -> <framework run>)."""
     roots = []
     for f in files:
         if f:
             f = Path(f).resolve()
-            roots.append(f.parents[2] if f.parent.name == 'first' and len(f.parents) > 2 else f.parent)
+            run_root = f.parents[2] if f.parent.name == 'first' and len(f.parents) > 2 else f.parent
+            # a framework run keeps the chain under <run root>/task8b: protect the whole framework run
+            roots.append(run_root.parent if run_root.name == 'task8b' else run_root)
     return roots
 
 
@@ -621,6 +786,8 @@ def main(argv=None):
     chain.add_argument('--approvals', help='recorded decisions bound to the first Critic report')
     chain.add_argument('--expected-revision-request-sha256',
                        help='stop unless each Revision request equals this saved request digest')
+    chain.add_argument('--protocol', choices=('development', 'condition-b'), default='development',
+                       help='condition-b checks every binding against the frozen remediation package first')
     chain.add_argument('--authorize-model-execution', action='store_true')
     v = sub.add_parser('verify')
     v.add_argument('--out-dir', required=True)
@@ -679,9 +846,10 @@ def main(argv=None):
                             first_critic_report=_load(args.first_critic_report) if args.first_critic_report else None,
                             approvals=_load(args.approvals) if args.approvals else None,
                             expected_revision_request_sha256=args.expected_revision_request_sha256,
-                            protected_paths=_input_run_roots(args.first_critic_report, args.approvals))
+                            protected_paths=_input_run_roots(args.first_critic_report, args.approvals),
+                            protocol=args.protocol)
         print(json.dumps(summary, indent=2))
-        return 3 if summary['status'] == 'awaiting_human_decision' else 0
+        return {'awaiting_human_decision': 3, 'completed_with_failures': 4}.get(summary['status'], 0)
     if args.command == 'followup':
         attach_second_critic_report(args.run_dir, _load(args.second_critic_report), args.out,
                                     require_model_review=args.require_model_review)
