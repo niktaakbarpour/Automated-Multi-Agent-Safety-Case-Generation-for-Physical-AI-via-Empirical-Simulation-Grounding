@@ -1,0 +1,3 @@
+partition,executions,object_units,applicable_units,not_applicable_units,determinate_decisions,abstentions,decision_coverage,abstention_rate
+same_task_reserved,10,50,20,30,20,0,1.0,0.0
+cross_task_same_scene,50,250,100,150,0,100,0.0,1.0

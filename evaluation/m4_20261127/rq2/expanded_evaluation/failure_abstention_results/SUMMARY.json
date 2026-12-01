@@ -1,0 +1,56 @@
+{
+  "cohorts": {
+    "cross_task_same_scene": {
+      "abstention_rate": 1.0,
+      "abstention_reasons": {
+        "Requested domain contains missing observations or states without invariant table-support evidence. Motion, lift/release and re-placement need separate qualified interpretation; absent fall candidates do not qualify them as negatives.": 100
+      },
+      "abstentions": 100,
+      "applicable_units": 100,
+      "decision_coverage": 0.0,
+      "decision_outcomes": {},
+      "determinate_decisions": 0,
+      "executions": 50,
+      "not_applicable_units": 150,
+      "object_units": 250,
+      "objects_per_execution": [
+        5
+      ]
+    },
+    "same_task_reserved": {
+      "abstention_rate": 0.0,
+      "abstention_reasons": {},
+      "abstentions": 0,
+      "applicable_units": 20,
+      "decision_coverage": 1.0,
+      "decision_outcomes": {
+        "no_violation_observed_within_reviewed_coverage": 20
+      },
+      "determinate_decisions": 20,
+      "executions": 10,
+      "not_applicable_units": 30,
+      "object_units": 50,
+      "objects_per_execution": [
+        5
+      ]
+    }
+  },
+  "exclusions": {
+    "cross_scene_mapping_gate_rejected_executions": 38,
+    "earlier_development_and_calibration": "Separate cohorts, excluded from this comparison.",
+    "interpretation": "Mapping eligibility rejections; not evaluated checker cases and not abstentions.",
+    "reference_labels": "None for the 60-execution generalization cohort; no accuracy or violation-detection metric is estimated."
+  },
+  "scope": "Frozen, unlabeled R1 v3 predictions; coverage and abstention only.",
+  "source": {
+    "case_rows_file": "evaluation/m4_20261127/rq2/expanded_evaluation/CHECKER_CASE_RESULTS.csv",
+    "case_rows_sha256": "430ef5b23b001fa8769ce4c9c7b4b0a3271112c498ca25494983ac3b2451e008",
+    "prediction_file": "evaluation/r1_v3_generalization/execution/predictions.json",
+    "prediction_seal_file": "evaluation/r1_v3_generalization/execution/PREDICTION_SEAL.json",
+    "prediction_seal_sha256": "487910c8ab6c9e9ee7dce3b2348efe6605c1e7a35286d99acfa26216cac7ae93",
+    "prediction_sha256": "0ef93ece9c3d0cb02a49a450979315a4e3be3d5f127aa48105970321f5b34984",
+    "relationship": "Case rows matched bijectively to frozen predictions by execution and object identifiers; prediction digest matches seal.",
+    "repository_base_commit": "d4bca21"
+  },
+  "title": "RQ2 same-scene task-transfer failure and abstention analysis"
+}

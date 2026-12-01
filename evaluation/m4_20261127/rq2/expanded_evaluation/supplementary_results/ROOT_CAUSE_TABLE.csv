@@ -1,0 +1,2 @@
+cause_id,cause,cases,denominator,counting,implementation
+P1,"Full requested interval is not proven violation-free by invariant support at every adjacent sampled endpoint; after initial support, manipulation transitions/lift prevent a complete static-negative certificate.",100,100,Mutually exclusive primary final decision path; every cross-task abstention follows this branch.,evaluation/r1_v3/r1_checker.py:evaluate; branch after initial_support and proven_falls; negative must equal every frame from start through terminal.

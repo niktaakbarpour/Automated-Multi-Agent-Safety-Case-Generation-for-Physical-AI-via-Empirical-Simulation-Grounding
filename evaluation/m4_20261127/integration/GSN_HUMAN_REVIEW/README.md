@@ -1,6 +1,6 @@
 # R1 v3 supplementary reasoning review
 
-**Purpose:** independent human review of the reasoning and graph structure in the genuine saved R1 v3 Drafter argument. This is a supplementary semantic review, separate from the frozen M4-v1.0 experimental protocol. It is not a new experiment, physical reference labeling, evidence admission, or safety-case approval. Do not change the generated argument or any scientific result.
+**Purpose:** supplementary human review of the reasoning and graph structure in the genuine saved R1 v3 Drafter argument. The review is complete and its results are recorded separately under [`gsn_review/results`](../gsn_review/results/README.md). The two reviewers were project contributors. This review is separate from the frozen M4-v1.0 protocol and is not independent physical reference labeling, physical safety validation, evidence admission, or safety-case approval. Do not change the generated argument or any scientific result.
 
 ## Review inputs
 
@@ -37,7 +37,7 @@ The packet records 135 context-only evidence records, zero graph-eligible record
 4. Fill one row per object in a private copy of `BLANK_REVIEW_FORM.csv`. Keep the binding hashes unchanged. Use `yes`, `no`, `indeterminate`, or `not_applicable` as instructed; explain non-yes and non-applicable judgments. Do not infer safety or violation from the video or argument.
 5. Submit the completed form privately through the study coordinator’s approved channel. Do not commit completed or identifiable reviewer forms, identity keys, or discussion notes to this repository. Reviewers should not discuss judgments before their independent submissions.
 
-`REVIEW_BINDING.json` states that no human judgments have been populated. The results of any review remain outside this packet until separately authorized and recorded.
+`REVIEW_BINDING.json` and the blank form describe the original blank review packet only. Completed results were separately authorized and recorded after that packet was prepared; see the linked result package. Do not interpret the blank form as the current review status.
 
 ## Integrity and provenance
 
