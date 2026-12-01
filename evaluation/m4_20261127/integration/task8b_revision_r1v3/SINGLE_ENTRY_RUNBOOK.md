@@ -35,15 +35,17 @@ Serve Qwen3-32B exactly as in `prompt_remediation_v1/RUNBOOK.md` (checkpoint rev
 From a clean checkout of this branch, CPU checks first:
 
 ```sh
+export TASK8B_ORIGINAL_RUN_ROOT=/path/to/original/task8b-run     # read-only
 python -m evaluation.m4_20261127.integration.build_r1v3_request --check
 python -m integration.revision_r1v3 check-fixture
 python evaluation/m4_20261127/integration/task8b_revision_r1v3/prompt_remediation_v1/PACKAGE_PREFLIGHT.py
+python evaluation/m4_20261127/integration/task8b_revision_r1v3/preflight_v2/CPU_PREFLIGHT.py \
+  --execution-root "$PWD" --runs-root "$TASK8B_ORIGINAL_RUN_ROOT"
 ```
 
 Then the run:
 
 ```sh
-export TASK8B_ORIGINAL_RUN_ROOT=/path/to/original/task8b-run     # read-only
 export NEW_RUN_ROOT=/path/to/new/condition-b-run                 # must not exist yet, outside the repo
 P=evaluation/m4_20261127/integration/task8b_revision_r1v3
 
@@ -51,6 +53,7 @@ CRITIC_LLM_API_KEY=EMPTY python -m integration.framework run \
   --run-root "$NEW_RUN_ROOT" --case planted --protocol condition-b \
   --first-critic-report "$TASK8B_ORIGINAL_RUN_ROOT/planted/first/CRITIC_REPORT_1.json" \
   --approvals "$TASK8B_ORIGINAL_RUN_ROOT/planted/first/APPROVALS.json" \
+  --original-revision-request "$TASK8B_ORIGINAL_RUN_ROOT/planted/qwen-seed42/REVISION_REQUEST.json" \
   --revision-prompt remediation-v2 --seeds 42 43 44 \
   --revision-model-config "$P/QWEN3_32B_REVISION_MODEL_CONFIG.json" \
   --authorize-model-execution
@@ -61,7 +64,7 @@ With `--protocol condition-b`, before any model call the runner checks against t
 - package files unchanged;
 - prompt version and text (sha256 `b8ac64fe…`), and the frozen v1 prompt unchanged;
 - first-Critic report (`23608d23…`), approval (`0f53cf73…`) and the approved finding row;
-- the rebuilt Revision request equals the saved request (`e0016e05…`);
+- the saved request's raw bytes equal the frozen registry hash (`e0016e05…`), and the rebuilt request equals the parsed saved request canonically (`897e174c…`); these are distinct checks over distinct representations;
 - permitted information (`1560c3b1…`) and the Draft 2020-12 response schema (`c0f7b7fe…`);
 - system and user messages (the user message is identical to the frozen prompt's);
 - model configuration for each of seeds 42, 43 and 44, and the seed plan itself;
@@ -70,6 +73,12 @@ With `--protocol condition-b`, before any model call the runner checks against t
 - `drafter/revision/r1v3.py` and `integration/revision_r1v3.py` equal the approved replacement blobs in `CONDITION_B_SOURCE_APPROVAL.json` (any later edit to either file needs a reviewed update of that record);
 - `integration/framework.py` equals its approved blob, and no other runtime file under `drafter/`, `critic/`, `integration/`, `evaluation/r1_v4/` or `schemas/` differs from `eaa5611` (tests, the clarified prompt and the separate Task 9 evaluation script excepted). This needs `eaa5611` in the clone, so use a full clone, not `--depth 1`;
 - the execution checkout is clean (`git status --porcelain` empty, untracked files included), with its commit recorded.
+
+The original `prompt_remediation_v1/CPU_PREFLIGHT.py` remains frozen and unchanged. The separately versioned
+`preflight_v2/CPU_PREFLIGHT.py` adds explicit raw-file SHA-256 checks for all three saved request files and canonical
+equivalence checks against the rebuilt request. Run it against the external original-run directory before Condition B.
+The integrated binding output records the registry raw-file digest and the rebuilt and saved canonical digests
+separately. The v2 preflight has a separate `SHA256SUMS.txt` manifest.
 
 Condition B also forces the saved Drafter run, the planted case and the saved first-Critic report, so the budget is the registry's: 0 first-Critic calls, 3 Revision calls, and 0 to 3 second-Critic calls.
 
