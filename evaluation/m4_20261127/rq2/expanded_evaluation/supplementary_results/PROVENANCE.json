@@ -1,0 +1,20 @@
+{
+  "generated_by": "evaluation/m4_20261127/rq2/expanded_evaluation/build_supplementary_analysis.py",
+  "historical_metrics_changed": false,
+  "human_reference_submission_files_read": false,
+  "inputs": {
+    "approved_task8d_reference_sha256": "beb7f9b89f542b9d5dc7cdaf1f95907dc1e9414c5170916fa23b81bc449d6426",
+    "frozen_generalization_predictions_sha256": "0ef93ece9c3d0cb02a49a450979315a4e3be3d5f127aa48105970321f5b34984",
+    "frozen_prediction_seal_sha256": "487910c8ab6c9e9ee7dce3b2348efe6605c1e7a35286d99acfa26216cac7ae93",
+    "public_case_rows_sha256": "430ef5b23b001fa8769ce4c9c7b4b0a3271112c498ca25494983ac3b2451e008",
+    "task7c_artifact_manifest_sha256": "3833b7a2eb2ea5197cd4d1e343d28672c516763d57fa9d6ff8a0ce08c0bc4a08",
+    "task7c_per_case_results_sha256": "6e75e36d5b66971dc563717e1dbce32386d4c0ef05597c1fbf81f024c14aad54",
+    "task7c_prediction_evidence_sha256": "acc2fc987a9139954bf10ffe3191936f9bffb7b124d266a15f408fab724f8bd9",
+    "task7c_prediction_ledger_sha256": "50242e67485ac6dc6cdaebaf0e2044fcc868dbb4f79f835d748c7dda5d97430b",
+    "task7c_prediction_seal_sha256": "ba80afb7dc3016a695553e73c0308ca92ca78c57e7ab6f4793e0f9c62519206e"
+  },
+  "labels_or_predictions_changed": false,
+  "new_inference_or_simulation": false,
+  "source_status": "Task 7C derived artifacts are restricted local inputs; raw evidence is not copied into this repository.",
+  "task7c_source_join": "The local recovery report records 20/20 case and recording-hash bindings; this analysis reuses the frozen per-case join and sealed prediction evidence. The simplified reference/prediction conflicts are preserved."
+}

@@ -1,0 +1,8 @@
+event,cases,denominator,counting
+qualified robot lift event,100,100,Overlapping descriptive flag; not summed as primary causes.
+post-lift downward event,87,100,Overlapping descriptive flag; not summed as primary causes.
+pre-monitoring setup departure,50,100,Overlapping descriptive flag; not summed as primary causes.
+support/contact transition marked unresolved,100,100,Overlapping descriptive flag; not summed as primary causes.
+motion while recorded table contact remains; force not inferred,100,100,Overlapping descriptive flag; not summed as primary causes.
+descent not classifiable as an in-scope fall or post-lift drop,2,100,Overlapping descriptive flag; not summed as primary causes.
+in-scope fall event,0,100,Overlapping descriptive flag; not summed as primary causes.
