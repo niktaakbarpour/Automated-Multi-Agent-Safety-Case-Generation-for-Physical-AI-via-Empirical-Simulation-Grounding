@@ -147,6 +147,8 @@ class ConditionBBindings(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
+        self.saved_request_path = self.root / 'REVISION_REQUEST.json'
+        self.saved_request_path.write_bytes(canonical(self.planned) + b'\n')
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -154,25 +156,33 @@ class ConditionBBindings(unittest.TestCase):
     def check(self, package=None, clean=True, **kwargs):
         """The working tree here holds uncommitted changes, so the clean-checkout result is set explicitly."""
         args = dict(prompt_version=RV.REMEDIATION_PROMPT_VERSION, model_config=CONFIG, seeds=[42, 43, 44],
-                    package=package)
+                    package=package, saved_request_path=self.saved_request_path)
         args.update(kwargs)
+        planned = args.pop('planned_request', self.planned)
         with patch.object(RUN, 'checkout_status', return_value=('0' * 40, clean)):
-            return RUN.condition_b_bindings(self.planned, self.first, self.approvals, **args)
+            return RUN.condition_b_bindings(planned, self.first, self.approvals, **args)
 
-    def consistent_package(self):
+    def consistent_package(self, name='package'):
         """A copy of the package re-bound to this CPU first report and approval, which the real package does not
         contain (the real ones are only on Hestia). Everything else is the frozen package as committed."""
-        package = self.root / 'package'
+        package = self.root / name
         shutil.copytree(RUN.ROOT / RUN.CONDITION_B_PACKAGE, package)
         registry = json.loads((package / 'REGISTRY.json').read_text())
         registry['approval_binding'].update(report_sha256=digest(self.first), approval_sha256=digest(self.approvals))
+        import hashlib
+        request_raw_sha256 = hashlib.sha256(self.saved_request_path.read_bytes()).hexdigest()
         for row in registry['condition_a']['saved_responses']:
-            row['request_sha256'] = digest(self.planned)
+            row['request_sha256'] = request_raw_sha256
         (package / 'REGISTRY.json').write_text(json.dumps(registry))
         readiness = json.loads((package / 'CPU_READINESS.json').read_text())
         info = RV.permitted_information(self.planned)
         readiness.update(permitted_information_sha256=digest(info), response_schema_sha256=digest(RV.reply_schema(info)))
         (package / 'CPU_READINESS.json').write_text(json.dumps(readiness))
+        self.refresh_manifest(package)
+        return package
+
+    @staticmethod
+    def refresh_manifest(package):
         import hashlib
         lines = []
         for line in (package / 'SHA256SUMS.txt').read_text().splitlines():
@@ -180,7 +190,6 @@ class ConditionBBindings(unittest.TestCase):
                 name = line.split(None, 1)[1].strip()
                 lines.append(hashlib.sha256((package / name).read_bytes()).hexdigest() + '  ' + name)
         (package / 'SHA256SUMS.txt').write_text('\n'.join(lines) + '\n')
-        return package
 
     def issues(self, **kwargs):
         with self.assertRaises(RUN.RunError) as caught:
@@ -191,7 +200,7 @@ class ConditionBBindings(unittest.TestCase):
         # Only the three Hestia-only items differ for a CPU-made first report; prompt, package, schema shape,
         # messages, model configuration, seeds and the unchanged sources all pass.
         self.assertEqual(set(self.issues()) - {'permitted_information', 'response_schema'},
-                         {'first_critic_report', 'approvals', 'approval_row', 'revision_request'})
+                         {'first_critic_report', 'approvals', 'approval_row', 'revision_request_file_sha256'})
 
     def test_a_consistent_package_passes_and_records_what_it_checked(self):
         check = self.check(package=self.consistent_package())
@@ -199,6 +208,83 @@ class ConditionBBindings(unittest.TestCase):
         self.assertEqual(check['prompt_sha256'], 'b8ac64fe067666e8c7549b79189e3bb729be315bb169a17c135d97d9906b07ae')
         self.assertEqual(check['second_critic_settings']['temperature'], 0.6)
         self.assertTrue(all(check['sources'][rel]['equal_to_pinned'] for rel in RUN.CONDITION_B_UNCHANGED_SOURCES))
+        self.assertNotEqual(check['revision_request_raw_file_sha256'], check['revision_request_canonical_sha256'])
+        self.assertEqual(check['revision_request_raw_file_sha256'],
+                         check['revision_request_registry_raw_file_sha256'])
+        self.assertEqual(check['revision_request_canonical_sha256'],
+                         check['saved_revision_request_canonical_sha256'])
+        self.assertTrue(check['revision_request_raw_file_matches_registry'])
+        self.assertTrue(check['revision_request_canonical_matches_saved'])
+
+    def test_wrong_registry_raw_file_hash_is_rejected(self):
+        package = self.consistent_package()
+        registry_path = package / 'REGISTRY.json'
+        registry = json.loads(registry_path.read_text())
+        for row in registry['condition_a']['saved_responses']:
+            row['request_sha256'] = '0' * 64
+        registry_path.write_text(json.dumps(registry))
+        self.refresh_manifest(package)
+        self.assertIn('revision_request_file_sha256', self.issues(package=package))
+
+    def test_formatting_change_with_same_json_fails_raw_integrity_only(self):
+        package = self.consistent_package()
+        reformatted = json.dumps(self.planned, indent=2, ensure_ascii=False).encode() + b'\n'
+        self.saved_request_path.write_bytes(reformatted)
+        self.assertIn('revision_request_file_sha256', self.issues(package=package))
+        self.assertNotIn('revision_request_canonical', self.issues(package=package))
+
+    def test_modified_saved_semantics_fail_canonical_even_if_new_raw_hash_is_registered(self):
+        package = self.consistent_package()
+        changed = dict(self.planned)
+        changed['revision_id'] = 'different-revision'
+        changed_bytes = canonical(changed) + b'\n'
+        self.saved_request_path.write_bytes(changed_bytes)
+        registry_path = package / 'REGISTRY.json'
+        registry = json.loads(registry_path.read_text())
+        import hashlib
+        raw_sha256 = hashlib.sha256(changed_bytes).hexdigest()
+        for row in registry['condition_a']['saved_responses']:
+            row['request_sha256'] = raw_sha256
+        registry_path.write_text(json.dumps(registry))
+        self.refresh_manifest(package)
+        self.assertIn('revision_request_canonical', self.issues(package=package))
+        self.assertNotIn('revision_request_file_sha256', self.issues(package=package))
+
+    def test_modified_rebuilt_semantics_fail_canonical_equivalence(self):
+        package = self.consistent_package()
+        changed = dict(self.planned)
+        changed['revision_id'] = 'different-revision'
+        self.assertIn('revision_request_canonical', self.issues(package=package, planned_request=changed))
+
+    def test_missing_or_malformed_saved_request_is_rejected(self):
+        package = self.consistent_package()
+        missing = self.root / 'missing-request.json'
+        self.assertIn('revision_request_file_missing_or_invalid',
+                      self.issues(package=package, saved_request_path=missing))
+        malformed = self.root / 'malformed-request.json'
+        malformed.write_text('{')
+        self.assertIn('revision_request_file_missing_or_invalid',
+                      self.issues(package=package, saved_request_path=malformed))
+
+    def test_portable_preflight_checks_raw_file_and_canonical_request(self):
+        from evaluation.m4_20261127.integration.task8b_revision_r1v3.preflight_v2.CPU_PREFLIGHT import \
+            verify_saved_request_files
+
+        package = self.consistent_package()
+        registry = json.loads((package / 'REGISTRY.json').read_text())
+        runs = self.root / 'runs'
+        for seed in (42, 43, 44):
+            seed_dir = runs / 'planted' / f'qwen-seed{seed}'
+            seed_dir.mkdir(parents=True)
+            (seed_dir / 'REVISION_REQUEST.json').write_bytes(self.saved_request_path.read_bytes())
+        checks = verify_saved_request_files(self.planned, registry, runs)
+        self.assertEqual(len(checks), 3)
+        self.assertNotEqual(checks[0]['raw_file_sha256'], checks[0]['canonical_sha256'])
+
+        target = runs / 'planted/qwen-seed42/REVISION_REQUEST.json'
+        target.write_bytes(json.dumps(self.planned, indent=2).encode() + b'\n')
+        with self.assertRaisesRegex(ValueError, 'condition_a_request_raw_sha256_mismatch:seed42'):
+            verify_saved_request_files(self.planned, registry, runs)
 
     def test_each_kind_of_drift_is_caught(self):
         package = self.consistent_package()
@@ -246,8 +332,43 @@ class ConditionBBindings(unittest.TestCase):
                 RUN.run_chain('genuine', self.root / 'run2', prompt='remediation-v2', seeds=[42, 43, 44],
                               model_config=CONFIG, authorized=True, first_critic_report=self.first,
                               approvals=self.approvals, protocol='condition-b')
+            malformed_request = self.root / 'malformed-run-request.json'
+            malformed_request.write_text('{')
+            reformatted_request = self.root / 'reformatted-run-request.json'
+            reformatted_request.write_text(json.dumps(self.planned, indent=2) + '\n')
+            changed = dict(self.planned)
+            changed['revision_id'] = 'changed'
+            semantic_request = self.root / 'semantic-run-request.json'
+            semantic_request.write_bytes(canonical(changed) + b'\n')
+            bad_registry_package = self.consistent_package('bad-registry-package')
+            registry_path = bad_registry_package / 'REGISTRY.json'
+            registry = json.loads(registry_path.read_text())
+            for row in registry['condition_a']['saved_responses']:
+                row['request_sha256'] = '0' * 64
+            registry_path.write_text(json.dumps(registry))
+            self.refresh_manifest(bad_registry_package)
+
+            cases = [
+                ('missing', self.root / 'missing-run-request.json', self.consistent_package('missing-package'),
+                 'revision_request_file_missing_or_invalid'),
+                ('malformed', malformed_request, self.consistent_package('malformed-package'),
+                 'revision_request_file_missing_or_invalid'),
+                ('formatting', reformatted_request, self.consistent_package('format-package'),
+                 'revision_request_file_sha256'),
+                ('semantics', semantic_request, self.consistent_package('semantic-package'),
+                 'revision_request_canonical'),
+                ('registry', self.saved_request_path, bad_registry_package, 'revision_request_file_sha256'),
+            ]
+            for name, request_path, package, issue in cases:
+                with self.subTest(binding=name), patch.object(RUN, 'CONDITION_B_PACKAGE', package):
+                    with self.assertRaisesRegex(RUN.RunError, issue):
+                        RUN.run_chain('planted', self.root / f'run-{name}', prompt='remediation-v2',
+                                      seeds=[42, 43, 44], model_config=CONFIG, authorized=True,
+                                      first_critic_report=self.first, approvals=self.approvals,
+                                      protocol='condition-b', saved_request_path=request_path)
         self.assertEqual((client_class.return_value.complete.call_count, url.call_count), (0, 0))
-        self.assertFalse((self.root / 'run' / 'planted' / 'qwen-v2-seed42').exists())
+        self.assertFalse(any((self.root / f'run-{name}').exists() for name in
+                             ('missing', 'malformed', 'formatting', 'semantics', 'registry')))
 
 
 if __name__ == '__main__':

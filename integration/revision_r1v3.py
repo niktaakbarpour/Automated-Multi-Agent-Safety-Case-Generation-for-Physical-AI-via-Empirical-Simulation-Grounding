@@ -490,7 +490,8 @@ CONDITION_B_PACKAGE = Path('evaluation/m4_20261127/integration/task8b_revision_r
 CONDITION_B_UNCHANGED_SOURCES = ('critic/llm.py', 'critic/r1v3.py', 'drafter/llm.py')
 CONDITION_B_CHANGED_SOURCES = {
     'drafter/revision/r1v3.py': 'adds the versioned prompt selection; the frozen prompt stays the default',
-    'integration/revision_r1v3.py': 'adds run-chain, the framework hooks and this binding check'}
+    'integration/revision_r1v3.py': ('adds run-chain and framework hooks; checks saved request raw bytes against '
+                                    'the frozen registry hash separately from rebuilt/saved canonical equality')}
 # Approved git blobs for the two replaced files, kept outside them (a file cannot hold its own hash). Any edit to
 # either file needs a reviewed update of this record, or Condition B refuses to run.
 CONDITION_B_SOURCE_APPROVAL = Path('evaluation/m4_20261127/integration/task8b_revision_r1v3/'
@@ -535,13 +536,14 @@ def _git_blob(path):
     return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
 
 
-def condition_b_bindings(planned_request, first_report, approvals, *, prompt_version, model_config, seeds, root=ROOT,
-                         package=None):
+def condition_b_bindings(planned_request, first_report, approvals, *, prompt_version, model_config, seeds,
+                         saved_request_path, root=ROOT, package=None):
     """Check, before any model call, every binding the frozen remediation package fixes: package files, prompt,
     request, report and approval, permitted information, response schema, messages, model configuration and the
     Critic and model-client sources. Returns the check record; raises RunError listing every mismatch."""
     from dataclasses import replace
     from jsonschema import Draft202012Validator
+    from evaluation.r1_v4.provenance import strict_loads
     from drafter.llm import load_local_model_config
     from drafter.revision import r1v3 as RV
     root = Path(root)
@@ -575,8 +577,28 @@ def condition_b_bindings(planned_request, first_report, approvals, *, prompt_ver
     if [(row.get('criticism_id'), row.get('decision'), row.get('critic_report_sha256')) for row in approvals] != [
             (binding['finding_id'], 'approved', binding['report_sha256'])]:
         issues.append('approval_row')
-    if {row['request_sha256'] for row in a['saved_responses']} != {digest(planned_request)}:
-        issues.append('revision_request')
+    # The registry's request_sha256 is a byte hash of the saved artifact. The request writer emits
+    # canonical JSON followed by a newline, so this raw hash intentionally differs from digest(obj),
+    # which hashes canonical JSON without the newline. Check both representations independently.
+    saved_request_bytes = None
+    saved_request = None
+    try:
+        saved_request_bytes = Path(saved_request_path).read_bytes()
+        saved_request = strict_loads(saved_request_bytes.decode('utf-8'))
+    except (OSError, UnicodeDecodeError, ValueError, TypeError):
+        issues.append('revision_request_file_missing_or_invalid')
+    registry_request_hashes = {row['request_sha256'] for row in a['saved_responses']}
+    if len(registry_request_hashes) != 1:
+        issues.append('revision_request_registry_hash_inconsistent')
+    request_raw_sha256 = hashlib.sha256(saved_request_bytes).hexdigest() if saved_request_bytes is not None else None
+    request_canonical_sha256 = digest(planned_request)
+    saved_request_canonical_sha256 = digest(saved_request) if saved_request is not None else None
+    request_canonical_matches_saved = (saved_request is not None and
+                                       canonical(planned_request) == canonical(saved_request))
+    if registry_request_hashes and request_raw_sha256 not in registry_request_hashes:
+        issues.append('revision_request_file_sha256')
+    if not request_canonical_matches_saved:
+        issues.append('revision_request_canonical')
     # permitted information, schema and messages
     info = RV.permitted_information(planned_request)
     schema = RV.reply_schema(info)
@@ -633,10 +655,17 @@ def condition_b_bindings(planned_request, first_report, approvals, *, prompt_ver
         issues.append('execution_checkout_not_clean')
     if issues:
         raise RunError('condition_b_binding_mismatch: ' + ', '.join(issues))
-    return {'schema_version': 'm4-condition-b-binding-check/0.1.0', 'status': 'pass', 'model_requests_sent': 0,
+    return {'schema_version': 'm4-condition-b-binding-check/0.2.0', 'status': 'pass', 'model_requests_sent': 0,
             'package': str(package), 'registry_sha256': digest(registry),
             'prompt_version': prompt_version, 'prompt_sha256': b['prompt_sha256'],
             'revision_request_sha256': digest(planned_request), 'first_critic_report_sha256': digest(first_report),
+            'revision_request_raw_file_sha256': request_raw_sha256,
+            'revision_request_registry_raw_file_sha256': next(iter(registry_request_hashes))
+            if len(registry_request_hashes) == 1 else None,
+            'revision_request_canonical_sha256': request_canonical_sha256,
+            'saved_revision_request_canonical_sha256': saved_request_canonical_sha256,
+            'revision_request_raw_file_matches_registry': request_raw_sha256 in registry_request_hashes,
+            'revision_request_canonical_matches_saved': request_canonical_matches_saved,
             'approvals_sha256': digest(approvals), 'permitted_information_sha256': digest(info),
             'response_schema_sha256': digest(schema), 'messages_sha256': digest(sent),
             'model_configuration': registry['model_configuration'], 'seeds': list(seeds),
@@ -691,7 +720,7 @@ def _second_critic(out, second_request, llm, require_model_review, root, generat
 def run_chain(case, run_root, *, prompt, seeds, model_config=None, authorized=False, base_url=None,
               first_critic_report=None, approvals=None, expected_revision_request_sha256=None, root=ROOT,
               require_model_review=True, critic_llm=None, revision_method=None, protected_paths=(),
-              protocol='development', generation_report=None):
+              protocol='development', generation_report=None, saved_request_path=None):
     """The Task 8B part of the framework from one entry point.
 
     1. First Critic: reuse a saved report (--first-critic-report) or run the model-backed Critic now and save it with
@@ -717,6 +746,10 @@ def run_chain(case, run_root, *, prompt, seeds, model_config=None, authorized=Fa
         raise RunError('unknown_prompt_choice:' + str(prompt))
     if protocol not in ('development', 'condition-b'):
         raise RunError('unknown_protocol:' + str(protocol))
+    if protocol == 'condition-b' and saved_request_path is None:
+        raise RunError('condition_b_requires_original_saved_revision_request')
+    if protocol != 'condition-b' and saved_request_path is not None:
+        raise RunError('original_saved_revision_request_only_valid_for_condition_b')
     if protocol == 'condition-b' and (case, prompt, generation_report, first_critic_report is None, approvals is None,
                                       require_model_review) != ('planted', 'remediation-v2', None, False, False, True):
         raise RunError('condition_b_requires_planted_remediation_v2_saved_report_approvals_and_model_review')
@@ -805,7 +838,8 @@ def run_chain(case, run_root, *, prompt, seeds, model_config=None, authorized=Fa
         raise RunError('revision_request_differs_from_the_expected_saved_request')
     if protocol == 'condition-b':
         check = condition_b_bindings(planned, first_critic_report, approvals, prompt_version=prompt_version,
-                                     model_config=model_config, seeds=seeds, root=root)
+                                     model_config=model_config, seeds=seeds,
+                                     saved_request_path=saved_request_path, root=root)
         _new_json(case_dir / 'CONDITION_B_BINDING_CHECK.json', check)
         summary['binding_check'] = str(case_dir / 'CONDITION_B_BINDING_CHECK.json')
     second_llm = critic_llm if critic_llm is not None else critic_llm_from_settings(
@@ -915,6 +949,8 @@ def main(argv=None):
     chain.add_argument('--base-url', help='Critic endpoint; needed only to run the first Critic now')
     chain.add_argument('--first-critic-report', help='reuse this saved first Critic report')
     chain.add_argument('--approvals', help='recorded decisions bound to the first Critic report')
+    chain.add_argument('--original-revision-request',
+                       help='original saved seed-42 Revision request used for Condition B byte-integrity binding')
     chain.add_argument('--expected-revision-request-sha256',
                        help='stop unless each Revision request equals this saved request digest')
     chain.add_argument('--protocol', choices=('development', 'condition-b'), default='development',
@@ -980,8 +1016,9 @@ def main(argv=None):
                             first_critic_report=_load(args.first_critic_report) if args.first_critic_report else None,
                             approvals=_load(args.approvals) if args.approvals else None,
                             expected_revision_request_sha256=args.expected_revision_request_sha256,
-                            protected_paths=_input_run_roots(args.first_critic_report, args.approvals),
-                            protocol=args.protocol)
+                            protected_paths=_input_run_roots(args.first_critic_report, args.approvals,
+                                                             args.original_revision_request),
+                            protocol=args.protocol, saved_request_path=args.original_revision_request)
         print(json.dumps(summary, indent=2))
         return {'awaiting_human_decision': 3, 'completed_with_failures': 4}.get(summary['status'], 0)
     if args.command == 'followup':
