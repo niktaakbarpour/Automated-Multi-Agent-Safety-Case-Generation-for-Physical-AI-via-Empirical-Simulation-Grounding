@@ -1,0 +1,5 @@
+# Runner development note
+
+During runner preflight, a direct edit to the accepted generation report's embedded argument was rejected by the unchanged generation validator with `handoff_completion_argument_mismatch`. This is expected: the saved completion trace binds the original argument. The preliminary 58-row run recorded 47/52 intended detections and accepted 1/6 controls; all five absolute-claim variants and five paraphrase controls were rejected at the handoff boundary. Those ten rejections were caused by the invalid report rewrite, not their intended defect or control status.
+
+That preliminary run is excluded from every reported denominator and result. The scored protocol was frozen only after this path issue was resolved. Statement-level variants in the final suite use the existing `argument-derivation/r1v3/0.1.0` contract over the immutable accepted report; field-level contract violations are tested directly against the existing host validators. The primary results are generated only from the frozen `PROTOCOL.json`.

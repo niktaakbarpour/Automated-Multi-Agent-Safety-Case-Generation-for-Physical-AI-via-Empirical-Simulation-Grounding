@@ -1,0 +1,11 @@
+## Methodology
+
+We conducted a CPU-only, deterministic robustness evaluation using the genuine Task 8A R1 v3 request, accepted GSN argument, and generation report as immutable parent artifacts. Before scored execution, we froze 12 mutation families, case-level expected outcomes and diagnostic signals, six controls, denominators, source hashes, and metrics. The suite comprised 52 mutations across five related object graphs plus two request-level probes, and six controls. Mutated copies were evaluated with the existing Drafter request and argument validators, followed by the supported R1 v3 handoff and deterministic Critic rules where host validation permitted. The Critic used `NullLLM`; no model inference, GPU computation, simulation, physical source replay, or Checker admission occurred. All cases belong to one parent execution and are treated as correlated coverage probes rather than independent observations.
+
+## Results
+
+The deterministic pipeline detected 52/52 controlled mutations across all 12 families and accepted 6/6 controls. Forty-seven mutations were stopped at Drafter request or argument validation; five unsupported absolute-safety statements passed structural host validation and were flagged at the deterministic Critic rule stage with `CLAIM-ABSOLUTE-SAFETY` (C12). No unexpected acceptance, unrelated rejection, or control false rejection occurred. Median case runtime was 240 ms wall-clock and 239 ms CPU time (mean wall-clock 436 ms; p95 1,367 ms). Since all cases derive from one execution, these rates describe coverage of the frozen suite and do not estimate performance on independent runs.
+
+## Limitations
+
+The evaluation uses one genuine execution and repeated object-specific graphs with a common statement template. Many mutation families overlap existing isolated unit tests, Critic mutation experiments, or Revision experiments; novelty lies in their frozen integrated evaluation against the authentic Task 8A request/report/argument chain, not in inventing each defect type. The deterministic checks establish contract consistency for tested mutations only. They do not establish the truth of free-form reasoning, authenticate underlying physical measurements, validate real-world safety, or characterize model-backed Critic/Revision performance.

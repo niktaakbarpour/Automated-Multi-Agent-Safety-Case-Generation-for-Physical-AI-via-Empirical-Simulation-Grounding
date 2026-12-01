@@ -1,0 +1,12 @@
+{
+  "protocol_sha256": "231c96348fc2628a9090d431adbe26715922bd4814ac7e5236a0a89adbecd2d0",
+  "case_count": 58,
+  "mutation_count": 52,
+  "control_count": 6,
+  "detected_mutations": 52,
+  "valid_controls_accepted": 6,
+  "unexpected_acceptances": [],
+  "unexpected_rejections": [],
+  "independent_execution_clusters": 1,
+  "statistics_note": "Repeated object-level mutations share one genuine parent execution and are reported descriptively; no inferential independence is assumed."
+}
