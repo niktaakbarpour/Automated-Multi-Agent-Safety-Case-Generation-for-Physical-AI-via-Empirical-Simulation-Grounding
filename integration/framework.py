@@ -195,7 +195,7 @@ def run(run_root, *, case, critic_base_url=None, first_critic_report=None, appro
         seeds, revision_model_config, retrieval='reuse', retrieval_index=None, retrieval_index_sha256=None,
         retrieval_requests=None, checker='reuse', checker_execution=None, drafter='saved', drafter_model_config=None,
         drafter_generation_report=None, protocol='development', authorized=False, expected_revision_request_sha256=None,
-        root=ROOT, protected_paths=(), critic_llm=None):
+        original_revision_request=None, root=ROOT, protected_paths=(), critic_llm=None):
     """Every stage in order. critic_llm is a test hook only."""
     from integration.orchestrator import _source_snapshot
     root, run_root = Path(root).resolve(), Path(run_root).resolve()
@@ -205,6 +205,14 @@ def run(run_root, *, case, critic_base_url=None, first_critic_report=None, appro
         protected = Path(protected).resolve()
         if run_root.is_relative_to(protected) or protected.is_relative_to(run_root):
             raise FrameworkError('output_dir_overlaps_saved_inputs:' + str(protected))
+    if protocol == 'condition-b' and original_revision_request is None:
+        raise FrameworkError('condition_b_requires_original_saved_revision_request')
+    if protocol != 'condition-b' and original_revision_request is not None:
+        raise FrameworkError('original_saved_revision_request_only_valid_for_condition_b')
+    if original_revision_request is not None:
+        protected = Path(original_revision_request).resolve()
+        if run_root.is_relative_to(protected) or protected.is_relative_to(run_root):
+            raise FrameworkError('run_root_overlaps_original_revision_request:' + str(protected))
     # Everything that can be decided from the arguments is checked here, before any stage and any model call.
     if run_root.exists() and any(run_root.iterdir()):
         raise FrameworkError('run_root_must_be_new_or_empty:' + str(run_root))
@@ -262,7 +270,8 @@ def run(run_root, *, case, critic_base_url=None, first_critic_report=None, appro
                               first_critic_report=first_critic_report, approvals=approvals,
                               expected_revision_request_sha256=expected_revision_request_sha256, root=root,
                               require_model_review=True, critic_llm=critic_llm, protected_paths=protected_paths,
-                              protocol=protocol, generation_report=generation_report)
+                              protocol=protocol, generation_report=generation_report,
+                              saved_request_path=original_revision_request)
     except Exception as error:  # record the upstream stages (and any Drafter call) before stopping
         manifest['final_status'] = 'stopped'
         manifest['stop_reason'] = type(error).__name__ + ': ' + str(error)[:300]
@@ -298,6 +307,8 @@ def main(argv=None):
     r.add_argument('--critic-base-url', help='Critic endpoint, to run the first Critic now')
     r.add_argument('--first-critic-report', help='reuse this saved first Critic report')
     r.add_argument('--approvals', help='recorded human decisions bound to the first Critic report')
+    r.add_argument('--original-revision-request',
+                   help='original saved seed-42 Revision request; required for --protocol condition-b')
     r.add_argument('--revision-prompt', choices=sorted(RUN.PROMPT_CHOICES), required=True)
     r.add_argument('--seeds', type=int, nargs='+', required=True)
     r.add_argument('--revision-model-config', required=True)
@@ -317,8 +328,10 @@ def main(argv=None):
                    drafter_generation_report=args.drafter_generation_report, protocol=args.protocol,
                    authorized=args.authorize_model_execution,
                    expected_revision_request_sha256=args.expected_revision_request_sha256,
+                   original_revision_request=args.original_revision_request,
                    protected_paths=[*RUN._input_run_roots(args.first_critic_report, args.approvals,
                                                           args.drafter_generation_report),
+                                    *RUN._input_run_roots(args.original_revision_request),
                                     *[Path(p) for p in (args.checker_execution, args.retrieval_index,
                                                         args.retrieval_requests) if p]])
     print(json.dumps({'final_status': manifest['final_status'], 'run_root': str(Path(args.run_root).resolve()),
