@@ -1,0 +1,4 @@
+repetition,findings,categories
+1,10,{'C02': 10}
+2,0,{}
+3,11,"{'C02': 5, 'C09': 5, 'C12': 1}"
