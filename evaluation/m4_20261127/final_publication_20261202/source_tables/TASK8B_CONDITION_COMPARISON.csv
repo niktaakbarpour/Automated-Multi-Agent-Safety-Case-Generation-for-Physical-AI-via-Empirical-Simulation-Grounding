@@ -1,0 +1,4 @@
+condition,protocol,inference_calls,accepted_revisions,valid_abstentions,repairs,revision_input_tokens,revision_output_tokens,recorded_runtime_s,second_critic_calls,verification
+A — historical baseline,frozen-v1; original saved responses,3,0/3,3/3,0/3,3732,280,35.857,0,Original recorded result; noncontemporaneous
+B — remediation prompt,remediation-v2; planted case,3,0/3,3/3,0/3,3954,279,32.519,0,"Production CPU verifier PASS, seeds 42–44"
+Fresh integrated genuine case,remediation-v2; requirements rebuild; retrieval/checker reuse,2,n/a; no actionable findings,n/a,n/a,7808,2319,117.688478,0,Production CPU verifier PASS; Drafter accepted; Critic 0 findings; Revision correctly skipped

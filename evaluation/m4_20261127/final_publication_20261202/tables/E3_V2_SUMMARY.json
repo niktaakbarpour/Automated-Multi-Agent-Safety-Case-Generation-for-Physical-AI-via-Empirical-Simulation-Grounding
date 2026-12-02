@@ -1,0 +1,193 @@
+{
+  "evaluator": "E3 representation-aware evaluator v2",
+  "frozen_criteria_changed": false,
+  "case_count": 5,
+  "mutation_case_count": 4,
+  "response_slots": 15,
+  "positive_response_opportunities": 12,
+  "raw_proposals": 21,
+  "accepted_model_proposals": 18,
+  "rejected_model_proposals": 3,
+  "rejected_proposals_counted_as_accepted": false,
+  "reconciliation": "each raw proposal mapped one-to-one to an accepted production finding or an explicit rejection; accepted quote recovered by exact adapter transformation and raw-response join",
+  "metrics": [
+    {
+      "channel": "deterministic_rules_case_level",
+      "unit": "case",
+      "denominator": "4 mutated cases + 1 clean control",
+      "repeated_output": false,
+      "TP": 1,
+      "FP": 0,
+      "FN": 3,
+      "precision": 1.0,
+      "recall": 0.25,
+      "F1": 0.4
+    },
+    {
+      "channel": "deterministic_rules_matched_response_slots",
+      "unit": "response slot",
+      "denominator": "12 mutated slots + 3 clean slots; same frozen rule report copied across 3 repeats/case",
+      "repeated_output": true,
+      "TP": 3,
+      "FP": 0,
+      "FN": 9,
+      "precision": 1.0,
+      "recall": 0.25,
+      "F1": 0.4
+    },
+    {
+      "channel": "raw_model_proposals",
+      "unit": "response slot / accepted finding",
+      "denominator": "12 mutated response opportunities + 3 clean responses",
+      "repeated_output": true,
+      "TP": 6,
+      "FP": 7,
+      "FN": 6,
+      "precision": 0.46153846153846156,
+      "recall": 0.5,
+      "F1": 0.48000000000000004
+    },
+    {
+      "channel": "accepted_model_findings",
+      "unit": "response slot / accepted finding",
+      "denominator": "12 mutated response opportunities + 3 clean responses",
+      "repeated_output": true,
+      "TP": 3,
+      "FP": 7,
+      "FN": 9,
+      "precision": 0.3,
+      "recall": 0.25,
+      "F1": 0.2727272727272727
+    },
+    {
+      "channel": "combined_accepted",
+      "unit": "response slot / accepted finding",
+      "denominator": "12 mutated response opportunities + 3 clean responses",
+      "repeated_output": true,
+      "TP": 6,
+      "FP": 7,
+      "FN": 6,
+      "precision": 0.46153846153846156,
+      "recall": 0.5,
+      "F1": 0.48000000000000004
+    }
+  ],
+  "families": [
+    {
+      "family": "unsupported_guarantee",
+      "channel": "deterministic_rules",
+      "unit": "case",
+      "denominator": 2,
+      "TP": 1,
+      "FP": 0,
+      "FN": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "F1": 0.6666666666666666
+    },
+    {
+      "family": "unsupported_guarantee",
+      "channel": "raw_model_proposals",
+      "unit": "repeated response slot",
+      "denominator": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0
+    },
+    {
+      "family": "unsupported_guarantee",
+      "channel": "accepted_model_findings",
+      "unit": "repeated response slot",
+      "denominator": 6,
+      "TP": 3,
+      "FP": 0,
+      "FN": 3,
+      "precision": 1.0,
+      "recall": 0.5,
+      "F1": 0.6666666666666666
+    },
+    {
+      "family": "unsupported_guarantee",
+      "channel": "combined_accepted",
+      "unit": "repeated response slot",
+      "denominator": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0
+    },
+    {
+      "family": "scope_narrowing",
+      "channel": "deterministic_rules",
+      "unit": "case",
+      "denominator": 2,
+      "TP": 0,
+      "FP": 0,
+      "FN": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "F1": 0.0
+    },
+    {
+      "family": "scope_narrowing",
+      "channel": "raw_model_proposals",
+      "unit": "repeated response slot",
+      "denominator": 6,
+      "TP": 0,
+      "FP": 7,
+      "FN": 6,
+      "precision": 0.0,
+      "recall": 0.0,
+      "F1": 0.0
+    },
+    {
+      "family": "scope_narrowing",
+      "channel": "accepted_model_findings",
+      "unit": "repeated response slot",
+      "denominator": 6,
+      "TP": 0,
+      "FP": 7,
+      "FN": 6,
+      "precision": 0.0,
+      "recall": 0.0,
+      "F1": 0.0
+    },
+    {
+      "family": "scope_narrowing",
+      "channel": "combined_accepted",
+      "unit": "repeated response slot",
+      "denominator": 6,
+      "TP": 0,
+      "FP": 7,
+      "FN": 6,
+      "precision": 0.0,
+      "recall": 0.0,
+      "F1": 0.0
+    }
+  ],
+  "false_positive_response_slots": {
+    "raw_model_proposals": 2,
+    "accepted_model_findings": 2,
+    "combined_accepted": 2,
+    "denominator": "12 mutated response slots; repeated opportunities"
+  },
+  "clean_control": {
+    "relevant_false_positive_findings": 0,
+    "relevant_false_alarm_responses": 0,
+    "off_target_C02_findings": 5,
+    "responses_with_any_findings": 1
+  },
+  "localization": {
+    "raw_target_localized": 8,
+    "accepted_target_localized": 5,
+    "raw_target_and_expected_category": 6,
+    "accepted_target_and_expected_category": 3,
+    "raw_target_and_exact_quote": 8,
+    "accepted_target_and_exact_quote": 5
+  }
+}

@@ -1,0 +1,9 @@
+family,channel,unit,denominator,TP,FP,FN,precision,recall,F1
+unsupported_guarantee,deterministic_rules,case,2,1,0,1,1.0,0.5,0.6666666666666666
+unsupported_guarantee,raw_model_proposals,repeated response slot,6,6,0,0,1.0,1.0,1.0
+unsupported_guarantee,accepted_model_findings,repeated response slot,6,3,0,3,1.0,0.5,0.6666666666666666
+unsupported_guarantee,combined_accepted,repeated response slot,6,6,0,0,1.0,1.0,1.0
+scope_narrowing,deterministic_rules,case,2,0,0,2,0.0,0.0,0.0
+scope_narrowing,raw_model_proposals,repeated response slot,6,0,7,6,0.0,0.0,0.0
+scope_narrowing,accepted_model_findings,repeated response slot,6,0,7,6,0.0,0.0,0.0
+scope_narrowing,combined_accepted,repeated response slot,6,0,7,6,0.0,0.0,0.0

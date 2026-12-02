@@ -1,0 +1,4 @@
+seed,condition_a,a_input_tokens,a_output_tokens,a_runtime_s,condition_b,b_input_tokens,b_output_tokens,b_runtime_s,b_production_verification
+42,abstained,1244,76,11.339,valid abstention: no_justified_edit,1318,98,11.594,PASS
+43,abstained,1244,118,13.005,valid abstention: insufficient_evidence,1318,93,10.621,PASS
+44,abstained,1244,86,11.513,valid abstention: insufficient_evidence,1318,88,10.304,PASS

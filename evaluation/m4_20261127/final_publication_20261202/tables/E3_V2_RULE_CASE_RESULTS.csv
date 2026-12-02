@@ -1,0 +1,6 @@
+case_id,family,reference_case_denominator,TP,FP,FN,correct_detection
+CLEAN,clean,0,0,0,0,False
+UG_ORANGE,unsupported_guarantee,1,1,0,0,True
+UG_BUTTER,unsupported_guarantee,1,0,0,1,False
+SCOPE_CREAM_TIME,scope_narrowing,1,0,0,1,False
+SCOPE_KETCHUP_OBJECT,scope_narrowing,1,0,0,1,False
