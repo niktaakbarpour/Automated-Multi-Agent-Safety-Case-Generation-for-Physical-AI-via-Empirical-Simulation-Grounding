@@ -7,7 +7,6 @@ explanation and removes the standalone field. Rejected proposals remain rejected
 """
 from __future__ import annotations
 import argparse, csv, hashlib, json, re
-from collections import Counter
 from pathlib import Path
 
 UG={"C12"}; SCOPE={"C08","C10","C13"}; RELEVANT=UG|SCOPE
@@ -122,7 +121,6 @@ def score_e3(case_root:Path,out:Path):
         det_tp,det_fp,det_fn,_,_=score_slot("deterministic_rules",case,spec,rule_findings)
         rule_case.append({"case_id":case,"family":"clean" if case=="CLEAN" else "unsupported_guarantee" if case.startswith("UG_") else "scope_narrowing","reference_case_denominator":int(case!="CLEAN"),"TP":det_tp,"FP":det_fp,"FN":det_fn,"correct_detection":bool(det_tp)})
         aggregated={c:[0,0,0] for c in channels}
-        counts=Counter()
         for rep in (1,2,3):
             report=load(case_root/case/f"RESPONSE_REP{rep}.json")
             llm=report.get("llm",{})
@@ -167,8 +165,6 @@ def score_e3(case_root:Path,out:Path):
                 method_rows=rows_for(channel,case,spec,report,pairs)
                 tp,fp,fn,rel_count,alarm=score_slot(channel,case,spec,method_rows)
                 aggregated[channel][0]+=tp; aggregated[channel][1]+=fp; aggregated[channel][2]+=fn
-                counts[channel+"_relevant_findings"]+=rel_count
-                counts[channel+"_false_alarm"]+=alarm if case=="CLEAN" else 0
                 slot_channel_metrics[channel]={"TP":tp,"FP":fp,"FN":fn,"relevant_findings":rel_count,"false_alarm_response":int(case=="CLEAN" and alarm),"positive_response_false_alarm":int(case!="CLEAN" and fp>0)}
             expected_cat=UG if case.startswith("UG_") else SCOPE
             localization_sources={
@@ -181,7 +177,7 @@ def score_e3(case_root:Path,out:Path):
                 loc[name+"_target_and_category"]=int(any(x.get("object_id")==spec.get("target_object_id") and x.get("node_id")==spec.get("target_node_id") and x.get("category") in expected_cat for x in source)) if case!="CLEAN" else 0
                 loc[name+"_target_and_quote"]=int(any(x.get("object_id")==spec.get("target_object_id") and x.get("node_id")==spec.get("target_node_id") and x.get("claim_quote")==expected for x in source)) if case!="CLEAN" else 0
             def metrics(channel): return {"TP":aggregated[channel][0],"FP":aggregated[channel][1],"FN":aggregated[channel][2]}
-            slots.append({"case_id":case,"family":"clean" if case=="CLEAN" else "unsupported_guarantee" if case.startswith("UG_") else "scope_narrowing","repetition":rep,"response_sha256":response_sha,"request_sha256":llm.get("request_sha256"),"raw_proposal_count":len(raw),"accepted_model_finding_count":len(accepted),"rejected_model_finding_count":len(rejected),"deterministic_finding_count":len(det),"accepted_finding_count":len(combined),"off_target_C02_count":sum(1 for x in combined if x.get("category")=="C02"),"all_corrected_metrics":json.dumps(slot_channel_metrics,sort_keys=True),"raw_relevant_finding_count":counts["raw_model_proposals_relevant_findings"],"accepted_model_relevant_finding_count":counts["accepted_model_findings_relevant_findings"],"combined_relevant_finding_count":counts["combined_accepted_relevant_findings"],"clean_relevant_false_alarm":int(case=="CLEAN" and bool(counts["combined_accepted_false_alarm"])),"raw_positive_response_false_alarm":slot_channel_metrics["raw_model_proposals"]["positive_response_false_alarm"],"accepted_positive_response_false_alarm":slot_channel_metrics["accepted_model_findings"]["positive_response_false_alarm"],"combined_positive_response_false_alarm":slot_channel_metrics["combined_accepted"]["positive_response_false_alarm"],**loc})
+            slots.append({"case_id":case,"family":"clean" if case=="CLEAN" else "unsupported_guarantee" if case.startswith("UG_") else "scope_narrowing","repetition":rep,"response_sha256":response_sha,"request_sha256":llm.get("request_sha256"),"raw_proposal_count":len(raw),"accepted_model_finding_count":len(accepted),"rejected_model_finding_count":len(rejected),"deterministic_finding_count":len(det),"accepted_finding_count":len(combined),"off_target_C02_count":sum(1 for x in combined if x.get("category")=="C02"),"all_corrected_metrics":json.dumps(slot_channel_metrics,sort_keys=True),"raw_relevant_finding_count":slot_channel_metrics["raw_model_proposals"]["relevant_findings"],"accepted_model_relevant_finding_count":slot_channel_metrics["accepted_model_findings"]["relevant_findings"],"combined_relevant_finding_count":slot_channel_metrics["combined_accepted"]["relevant_findings"],"clean_relevant_false_alarm":slot_channel_metrics["combined_accepted"]["false_alarm_response"],"raw_positive_response_false_alarm":slot_channel_metrics["raw_model_proposals"]["positive_response_false_alarm"],"accepted_positive_response_false_alarm":slot_channel_metrics["accepted_model_findings"]["positive_response_false_alarm"],"combined_positive_response_false_alarm":slot_channel_metrics["combined_accepted"]["positive_response_false_alarm"],**loc})
         rule_row=next(x for x in rule_case if x["case_id"]==case)
         case_rows.append({"case_id":case,"family":rule_row["family"],"unit":"case","channel":"deterministic_case_level","repetition":"not_applicable",**prf(rule_row["TP"],rule_row["FP"],rule_row["FN"])})
         for channel in ("deterministic_rules","raw_model_proposals","accepted_model_findings","combined_accepted"):

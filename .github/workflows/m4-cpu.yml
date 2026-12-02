@@ -92,5 +92,6 @@ jobs:
       - name: Verify supplementary E1-E3 audit regressions (CPU only)
         run: python -m unittest evaluation.m4_20261127.final_publication_20261202.test_analyze_supplementary evaluation.m4_20261127.final_publication_20261202.test_supplementary_v2 -v
       - name: Verify final scientific publication package checksums
-        run: sha256sum -c evaluation/m4_20261127/final_publication_20261202/SHA256SUMS.txt
+        working-directory: evaluation/m4_20261127/final_publication_20261202
+        run: sha256sum -c SHA256SUMS.txt
       - run: git diff --exit-code
