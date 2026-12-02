@@ -1,0 +1,3 @@
+# E3 v1 historical score files
+
+`E3_METRICS.csv`, `E3_CASE_RESULTS.csv`, `E3_DETERMINISTIC_CASE_RESULTS.csv`, `E3_FAMILY_METRICS.csv`, and `E3_REPETITION_RESULTS.csv` preserve the earlier v1 historical scores without edits. They are not the final corrected E3 estimates because v1 checked a standalone `claim_quote` field omitted by accepted production findings. Use the separately versioned `E3_V2_*` tables and `E3_V1_TO_V2_SCORE_COMPARISON.csv` for the corrected final metrics. Frozen references, criteria, responses and production validation are unchanged; details are in `../E3_EVALUATOR_CORRECTION_V2.md`.

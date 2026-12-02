@@ -1,0 +1,8 @@
+stage,mode,status,requests,input_tokens,output_tokens,runtime_s
+Requirements,rebuilt,rebuilt_and_matched,0,0,0,
+Retrieval,reuse,reused_validated_saved_record (15 queries),0,0,0,
+Checker,reuse,reused; assessment remains not_admitted,0,0,0,
+Drafter,fresh Qwen3-32B,accepted by host validation,1,4418,2313,113.815478
+First Critic,fresh Qwen3-32B,completed; 0 actionable findings,1,3390,6,1.128
+Revision,not applicable,skipped_no_actionable_findings,0,0,0,
+Second Critic,not applicable,not_applicable,0,0,0,

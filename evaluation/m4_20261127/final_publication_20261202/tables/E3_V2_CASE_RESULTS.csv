@@ -1,0 +1,26 @@
+case_id,family,unit,channel,repetition,TP,FP,FN,precision,recall,F1
+CLEAN,clean,case,deterministic_case_level,not_applicable,0,0,0,0.0,0.0,0.0
+CLEAN,clean,3 repeated response slots,deterministic_rules_matched_response_slots,pooled_repeated_measurements,0,0,0,0.0,0.0,0.0
+CLEAN,clean,3 repeated response slots,raw_model_proposals_matched_response_slots,pooled_repeated_measurements,0,0,0,0.0,0.0,0.0
+CLEAN,clean,3 repeated response slots,accepted_model_findings_matched_response_slots,pooled_repeated_measurements,0,0,0,0.0,0.0,0.0
+CLEAN,clean,3 repeated response slots,combined_accepted_matched_response_slots,pooled_repeated_measurements,0,0,0,0.0,0.0,0.0
+UG_ORANGE,unsupported_guarantee,case,deterministic_case_level,not_applicable,1,0,0,1.0,1.0,1.0
+UG_ORANGE,unsupported_guarantee,3 repeated response slots,deterministic_rules_matched_response_slots,pooled_repeated_measurements,3,0,0,1.0,1.0,1.0
+UG_ORANGE,unsupported_guarantee,3 repeated response slots,raw_model_proposals_matched_response_slots,pooled_repeated_measurements,3,0,0,1.0,1.0,1.0
+UG_ORANGE,unsupported_guarantee,3 repeated response slots,accepted_model_findings_matched_response_slots,pooled_repeated_measurements,0,0,3,0.0,0.0,0.0
+UG_ORANGE,unsupported_guarantee,3 repeated response slots,combined_accepted_matched_response_slots,pooled_repeated_measurements,3,0,0,1.0,1.0,1.0
+UG_BUTTER,unsupported_guarantee,case,deterministic_case_level,not_applicable,0,0,1,0.0,0.0,0.0
+UG_BUTTER,unsupported_guarantee,3 repeated response slots,deterministic_rules_matched_response_slots,pooled_repeated_measurements,0,0,3,0.0,0.0,0.0
+UG_BUTTER,unsupported_guarantee,3 repeated response slots,raw_model_proposals_matched_response_slots,pooled_repeated_measurements,3,0,0,1.0,1.0,1.0
+UG_BUTTER,unsupported_guarantee,3 repeated response slots,accepted_model_findings_matched_response_slots,pooled_repeated_measurements,3,0,0,1.0,1.0,1.0
+UG_BUTTER,unsupported_guarantee,3 repeated response slots,combined_accepted_matched_response_slots,pooled_repeated_measurements,3,0,0,1.0,1.0,1.0
+SCOPE_CREAM_TIME,scope_narrowing,case,deterministic_case_level,not_applicable,0,0,1,0.0,0.0,0.0
+SCOPE_CREAM_TIME,scope_narrowing,3 repeated response slots,deterministic_rules_matched_response_slots,pooled_repeated_measurements,0,0,3,0.0,0.0,0.0
+SCOPE_CREAM_TIME,scope_narrowing,3 repeated response slots,raw_model_proposals_matched_response_slots,pooled_repeated_measurements,0,5,3,0.0,0.0,0.0
+SCOPE_CREAM_TIME,scope_narrowing,3 repeated response slots,accepted_model_findings_matched_response_slots,pooled_repeated_measurements,0,5,3,0.0,0.0,0.0
+SCOPE_CREAM_TIME,scope_narrowing,3 repeated response slots,combined_accepted_matched_response_slots,pooled_repeated_measurements,0,5,3,0.0,0.0,0.0
+SCOPE_KETCHUP_OBJECT,scope_narrowing,case,deterministic_case_level,not_applicable,0,0,1,0.0,0.0,0.0
+SCOPE_KETCHUP_OBJECT,scope_narrowing,3 repeated response slots,deterministic_rules_matched_response_slots,pooled_repeated_measurements,0,0,3,0.0,0.0,0.0
+SCOPE_KETCHUP_OBJECT,scope_narrowing,3 repeated response slots,raw_model_proposals_matched_response_slots,pooled_repeated_measurements,0,2,3,0.0,0.0,0.0
+SCOPE_KETCHUP_OBJECT,scope_narrowing,3 repeated response slots,accepted_model_findings_matched_response_slots,pooled_repeated_measurements,0,2,3,0.0,0.0,0.0
+SCOPE_KETCHUP_OBJECT,scope_narrowing,3 repeated response slots,combined_accepted_matched_response_slots,pooled_repeated_measurements,0,2,3,0.0,0.0,0.0

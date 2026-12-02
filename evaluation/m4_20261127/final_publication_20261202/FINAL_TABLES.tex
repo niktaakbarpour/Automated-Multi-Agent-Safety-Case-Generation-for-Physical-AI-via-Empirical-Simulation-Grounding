@@ -1,0 +1,50 @@
+% Consolidated publication tables. Values preserve the unit shown in each caption.
+\begin{table}[t]
+\centering
+\caption{Final bounded RQ1--RQ4 results. Cohorts and denominators differ and must not be pooled.}
+\begin{tabular}{llrrl}
+\toprule
+Study & Outcome & Numerator & Denominator & Notes \\
+\midrule
+RQ1 Phase 5K & Verified complete & 133 & 216 queries & 71 abstentions; 12 unavailable \\
+RQ1 source faults & Correct rejection/abstention & 12 & 12 faults & Separate fault suite \\
+RQ2 Task 7C & TP / FP / TN / FN & 7 / 2 / 8 / 1 & 18 cases & 2 of 20 not executed \\
+RQ2 same-scene & Determinate applicable units & 20 & 120 objects & 100 abstentions \\
+RQ2 cross-task & Determinate decisions & 0 & 100 objects & Coverage only \\
+RQ3 T / R / C & Mutation detections & 8 / 9 / 10 & 24 per condition & 3 repeated responses per case \\
+RQ4 Qwen & Correct planted repairs & 9 & 9 outputs & Three cases, one defect family \\
+Task 8A review & Raw agreement & 30 & 30 judgments & Two project contributors \\
+Robustness & Mutations detected / controls accepted & 52 / 6 & 52 / 6 & CPU validators \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{E3 representation-aware evaluator correction. The frozen protocol is unchanged.}
+\begin{tabular}{lrrrcc}
+\toprule
+Channel & v1 TP/FP/FN & v2 TP/FP/FN & v2 P & v2 R & v2 F1 \\
+\midrule
+Deterministic rules (case-level) & 1/0/3 & 1/0/3 & 1.000 & .250 & .400 \\
+Accepted model findings & 0/10/12 & 3/7/9 & .300 & .250 & .273 \\
+Combined accepted rules + model & 3/10/9 & 6/7/6 & .462 & .500 & .480 \\
+Raw proposals (diagnostic only) & -- & 6/7/6 & .462 & .500 & .480 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent TP/FN count detected or missed mutated response opportunities; FP counts relevant findings failing the frozen criteria. There were 12 mutated response slots and 3 clean response slots; repeated responses are not independent cases. Raw-proposal scoring includes three Orange proposals rejected as production duplicates, so it is diagnostic only. The original v1 scores are preserved as historical.
+
+\begin{table}[t]
+\centering
+\caption{Supplementary E1--E2 repeated-run analysis.}
+\begin{tabular}{llrrrr}
+\toprule
+Experiment/channel & Unit & TP & FP & FN & Precision / Recall / F1 \\
+\midrule
+E1 second Critic & Repetition findings & \multicolumn{4}{l}{10, 0, 11 findings; target reflag 0/3; five shared signatures (1 vs 3)} \\
+E2 stability & Drafter run & \multicolumn{4}{l}{5/5 structurally accepted; 25/25 object outcomes unresolved} \\
+\bottomrule
+\end{tabular}
+\end{table}
