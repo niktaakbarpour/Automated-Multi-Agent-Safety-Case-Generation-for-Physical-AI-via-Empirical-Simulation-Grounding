@@ -43,4 +43,27 @@ Private human-review packets, answer keys, restricted evidence, and confidential
 
 ## Integrity
 
-`SHA256SUMS.txt` covers all files under this publication package except itself. Verify from the repository root with `sha256sum -c evaluation/m4_20261127/final_publication_20261202/SHA256SUMS.txt` (or `shasum -a 256 -c` on macOS). Source-manifest discrepancies are documented in `INPUT_SOURCE_CHECKSUM_AUDIT.csv` and `tables/SUPPLEMENTARY_SOURCE_PROVENANCE_FINDINGS.csv`; original manifests remain immutable.
+`SHA256SUMS.txt` covers the 80 intended publication files, excluding itself, Python `__pycache__` directories, and `.pyc`/`.pyo` files. The repository `.gitignore` also excludes bytecode and cache directories. Verify from the repository root with `sha256sum -c evaluation/m4_20261127/final_publication_20261202/SHA256SUMS.txt` (or `shasum -a 256 -c` on macOS).
+
+To regenerate the manifest, run this from the publication package directory; the explicit filters keep test-generated caches out of future manifests:
+
+```python
+from pathlib import Path
+import hashlib
+
+root = Path.cwd()
+manifest = root / "SHA256SUMS.txt"
+files = sorted(
+    p for p in root.rglob("*")
+    if p.is_file()
+    and p != manifest
+    and "__pycache__" not in p.parts
+    and p.suffix not in {".pyc", ".pyo"}
+)
+manifest.write_text("".join(
+    f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(root).as_posix()}\n"
+    for p in files
+), encoding="utf-8")
+```
+
+Source-manifest discrepancies are documented in `INPUT_SOURCE_CHECKSUM_AUDIT.csv` and `tables/SUPPLEMENTARY_SOURCE_PROVENANCE_FINDINGS.csv`; original manifests remain immutable.
