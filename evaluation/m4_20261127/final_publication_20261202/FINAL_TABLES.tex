@@ -21,16 +21,30 @@ Robustness & Mutations detected / controls accepted & 52 / 6 & 52 / 6 & CPU vali
 
 \begin{table}[t]
 \centering
-\caption{Supplementary E1--E3 analysis. Case-level and repeated-response units are distinguished.}
+\caption{E3 representation-aware evaluator correction. The frozen protocol is unchanged.}
+\begin{tabular}{lrrrcc}
+\toprule
+Channel & v1 TP/FP/FN & v2 TP/FP/FN & v2 P & v2 R & v2 F1 \\
+\midrule
+Deterministic rules (case-level) & 1/0/3 & 1/0/3 & 1.000 & .250 & .400 \\
+Accepted model findings & 0/10/12 & 3/7/9 & .300 & .250 & .273 \\
+Combined accepted rules + model & 3/10/9 & 6/7/6 & .462 & .500 & .480 \\
+Raw proposals (diagnostic only) & -- & 6/7/6 & .462 & .500 & .480 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent TP/FN count detected or missed mutated response opportunities; FP counts relevant findings failing the frozen criteria. There were 12 mutated response slots and 3 clean response slots; repeated responses are not independent cases. Raw-proposal scoring includes three Orange proposals rejected as production duplicates, so it is diagnostic only. The original v1 scores are preserved as historical.
+
+\begin{table}[t]
+\centering
+\caption{Supplementary E1--E2 repeated-run analysis.}
 \begin{tabular}{llrrrr}
 \toprule
 Experiment/channel & Unit & TP & FP & FN & Precision / Recall / F1 \\
 \midrule
 E1 second Critic & Repetition findings & \multicolumn{4}{l}{10, 0, 11 findings; target reflag 0/3; five shared signatures (1 vs 3)} \\
-E3 deterministic & Input case & 1 & 0 & 3 & 1.00 / 0.25 / 0.40 \\
-E3 model proposals & Response repetition & 0 & 10 & 12 & 0.00 / 0.00 / 0.00 \\
-E3 combined & Response repetition & 3 & 10 & 9 & 0.23 / 0.25 / 0.24 \\
-E2 stability & Drafter run & \multicolumn{4}{l}{5/5 accepted; same graph/outcome structure; 25/25 outcomes unresolved} \\
+E2 stability & Drafter run & \multicolumn{4}{l}{5/5 structurally accepted; 25/25 object outcomes unresolved} \\
 \bottomrule
 \end{tabular}
 \end{table}

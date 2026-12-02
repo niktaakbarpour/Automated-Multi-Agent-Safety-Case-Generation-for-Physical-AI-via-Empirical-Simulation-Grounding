@@ -1,0 +1,35 @@
+{
+  "planned_slots": 34,
+  "actual_rows": 26,
+  "actual_unique_mapped_request_ids": 26,
+  "duplicate_actual_ids": 0,
+  "unexpected_ids": [],
+  "missing_planned_ids": [
+    "E2_REVISION_43",
+    "E2_SECOND_CRITIC_43",
+    "E2_REVISION_44",
+    "E2_SECOND_CRITIC_44",
+    "E2_REVISION_45",
+    "E2_SECOND_CRITIC_45",
+    "E2_REVISION_46",
+    "E2_SECOND_CRITIC_46"
+  ],
+  "actual_by_experiment": {
+    "E1": 3,
+    "E2": 8,
+    "E3": 15
+  },
+  "conditional_skips_derived_from_recorded_outcomes": 8,
+  "actual_post_count_in_server_log": 26,
+  "server_log_role": "aggregate successful POST count only; not per-request identity verification",
+  "all_executed_model_completions_have_valid_recorded_response_digest": true,
+  "all_execution_artifact_digests_match_correct_artifact_level": true,
+  "exact_request_object_retained_count": 23,
+  "request_object_binding_gaps": [
+    "E1_SECOND_CRITIC_1",
+    "E1_SECOND_CRITIC_2",
+    "E1_SECOND_CRITIC_3"
+  ],
+  "e1_argument_binding_checked_against_exact_revised_bundle": true,
+  "errors": []
+}

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Recompute sanitized E1-E3 audit tables from frozen local artifacts.
+"""Historical v1 supplementary audit. Use analyze_supplementary_v2.py for final metrics.
 
 No inference is performed. Exact source packages remain outside the repository;
 the generated tables intentionally omit raw model text and review identities.
+The v1 E3 scorer has a known accepted-finding representation mismatch and is retained
+only to reproduce the historical scores; it must not be cited as the corrected result.
 """
 from __future__ import annotations
 
@@ -70,6 +72,13 @@ def e3_correct(case: str, finding: dict, spec: dict) -> bool:
     )
 
 
+def host_validation_label(doc: dict) -> str:
+    """Return a recorded validation label; missing records never default to accepted."""
+    validation=doc.get("validation")
+    if not isinstance(validation,dict): return "missing"
+    return validation.get("overall_status",validation.get("status","missing"))
+
+
 def prf(tp: int, fp: int, fn: int) -> dict:
     p = tp / (tp + fp) if tp + fp else 0.0
     r = tp / (tp + fn) if tp + fn else 0.0
@@ -135,7 +144,7 @@ def extract_e2(supp: Path, fresh: Path, out: Path) -> dict:
         bundle_hashes[seed] = canonical_hash(bundle)
         critic = read_json(critic_paths[seed])
         llm = critic.get("llm", {})
-        rows.append({"seed": seed, "argument_path_class": "existing fresh integrated run" if seed == 42 else "supplementary E2 run", "argument_bundle_sha256": bundle_hashes[seed], "normalized_semantics_sha256": feature["node_semantics_sha256"], "graph_count": feature["graph_count"], "object_count": feature["object_count"], "node_count": feature["node_count"], "edge_count": feature["edge_count"], "outcome_labels": ";".join(feature["distinct_outcome_labels"]), "object_outcomes_all_identical": len(set(feature["object_outcomes"].values())) == 1, "citation_count": feature["citation_count"], "empirical_admission_enabled": feature["empirical_admission_enabled"], "safety_claim_verified": feature["safety_claim_verified"], "host_validation": doc.get("validation", {}).get("overall_status", doc.get("validation", {}).get("status", "accepted")), "critic_backend": llm.get("backend", "none"), "critic_model_called": llm.get("called", False), "critic_valid": llm.get("ok", False), "critic_findings": len(critic.get("criticisms", [])), "critic_prompt_tokens": llm.get("response", {}).get("usage", {}).get("prompt_tokens"), "critic_completion_tokens": llm.get("response", {}).get("usage", {}).get("completion_tokens"), "critic_runtime_s": llm.get("latency_s"), "critic_request_sha256": llm.get("request_sha256"), "critic_response_sha256": llm.get("response_sha256"), "argument_file_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+        rows.append({"seed": seed, "argument_path_class": "existing fresh integrated run" if seed == 42 else "supplementary E2 run", "argument_bundle_sha256": bundle_hashes[seed], "normalized_semantics_sha256": feature["node_semantics_sha256"], "graph_count": feature["graph_count"], "object_count": feature["object_count"], "node_count": feature["node_count"], "edge_count": feature["edge_count"], "outcome_labels": ";".join(feature["distinct_outcome_labels"]), "object_outcomes_all_identical": len(set(feature["object_outcomes"].values())) == 1, "citation_count": feature["citation_count"], "empirical_admission_enabled": feature["empirical_admission_enabled"], "safety_claim_verified": feature["safety_claim_verified"], "host_validation": host_validation_label(doc), "critic_backend": llm.get("backend", "none"), "critic_model_called": llm.get("called", False), "critic_valid": llm.get("ok", False), "critic_findings": len(critic.get("criticisms", [])), "critic_prompt_tokens": llm.get("response", {}).get("usage", {}).get("prompt_tokens"), "critic_completion_tokens": llm.get("response", {}).get("usage", {}).get("completion_tokens"), "critic_runtime_s": llm.get("latency_s"), "critic_request_sha256": llm.get("request_sha256"), "critic_response_sha256": llm.get("response_sha256"), "argument_file_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
     write_csv(out / "E2_FIVE_RUN_COMPARISON.csv", rows)
     pair_rows = []
     seeds = sorted(bundles)
