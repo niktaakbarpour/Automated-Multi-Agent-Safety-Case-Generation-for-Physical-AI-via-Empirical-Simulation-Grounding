@@ -1,0 +1,7 @@
+channel,measure,numerator,denominator,rate,unit
+raw_model_proposals,target object+node localization,8,12,0.6666666666666666,mutated response slot; repeated measurement
+raw_model_proposals,target localization+expected category,6,12,0.5,mutated response slot; repeated measurement
+raw_model_proposals,target localization+exact mutation quote,8,12,0.6666666666666666,mutated response slot; repeated measurement
+accepted_model_findings,target object+node localization,5,12,0.4166666666666667,mutated response slot; repeated measurement
+accepted_model_findings,target localization+expected category,3,12,0.25,mutated response slot; repeated measurement
+accepted_model_findings,target localization+exact mutation quote,5,12,0.4166666666666667,mutated response slot; repeated measurement

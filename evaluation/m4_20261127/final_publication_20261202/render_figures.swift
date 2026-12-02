@@ -107,3 +107,13 @@ render("E3_CRITIC_DETECTION", "E3 targeted Critic diagnostic under frozen exact-
     Bar(label: "Combined · recall", value: 25, color: blue),
     Bar(label: "Combined · F1", value: 24, color: navy)
 ], 100, "Deterministic rules scored once per mutation case; model and combined are 12 response opportunities. FP means frozen matching-rule FP.", 650, output)
+render("E3_CRITIC_DETECTION_V2", "E3 corrected Critic scoring under frozen criteria", "Representation-aware v2 · one parent · four development mutations · three repeats/case", [
+    Bar(label: "Deterministic rules · case-level precision", value: 100, color: teal),
+    Bar(label: "Deterministic rules · case-level recall", value: 25, color: teal),
+    Bar(label: "Accepted model · precision", value: 30, color: orange),
+    Bar(label: "Accepted model · recall", value: 25, color: orange),
+    Bar(label: "Accepted model · F1", value: 27.27, color: orange),
+    Bar(label: "Combined accepted · precision", value: 46.15, color: blue),
+    Bar(label: "Combined accepted · recall", value: 50, color: blue),
+    Bar(label: "Combined accepted · F1", value: 48, color: navy)
+], 100, "TP/FN are response slots; FP counts false-positive findings. Repetitions are not independent cases. See corrected tables for denominators.", 720, output)

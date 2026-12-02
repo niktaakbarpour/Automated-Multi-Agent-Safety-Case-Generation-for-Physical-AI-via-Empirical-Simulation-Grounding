@@ -1,0 +1,9 @@
+channel,evaluator_version,TP,FP,FN,precision,recall,F1,unit_and_denominator,change
+Deterministic,version_1_historical,1,0,3,1.0000,0.2500,0.4000,case; 4 mutated cases + 1 clean control,case-level score unchanged
+Deterministic,version_2_corrected_case_level,1,0,3,1.0000,0.2500,0.4000,case; 4 mutated cases + 1 clean control,case-level score unchanged
+Deterministic,version_2_corrected_repeated_slots,3,0,9,1.0000,0.2500,0.4000,15 slots; same frozen rule output repeated 3 times per case,reported separately as repeated measurements
+Accepted model findings,version_1_historical,0,10,12,0.0000,0.0000,0.0000,12 mutated response opportunities; accepted production findings,quote field mismatch hid 3 correct accepted proposals
+Accepted model findings,version_2_corrected,3,7,9,0.3000,0.2500,0.2727,12 mutated response opportunities + 3 clean responses; accepted findings,3 TP and 3 FP scores corrected via exact raw-to-production mapping
+Combined accepted,version_1_historical,3,10,9,0.2308,0.2500,0.2400,12 mutated response opportunities + 3 clean responses; repeated slots,model quote mismatch hid 3 correct accepted proposals
+Combined accepted,version_2_corrected,6,7,6,0.4615,0.5000,0.4800,12 mutated response opportunities + 3 clean responses; repeated slots,3 additional true detections; 3 fewer false positives; 3 fewer misses
+Raw model proposals,version_2_diagnostic_only,6,7,6,0.4615,0.5000,0.4800,12 mutated response opportunities + 3 clean responses; raw proposals,includes 3 Orange proposals later rejected as duplicates; not accepted-finding score

@@ -1,0 +1,6 @@
+channel,unit,denominator,repeated_output,TP,FP,FN,precision,recall,F1
+deterministic_rules_case_level,case,4 mutated cases + 1 clean control,False,1,0,3,1.0,0.25,0.4
+deterministic_rules_matched_response_slots,response slot,12 mutated slots + 3 clean slots; same frozen rule report copied across 3 repeats/case,True,3,0,9,1.0,0.25,0.4
+raw_model_proposals,response slot / accepted finding,12 mutated response opportunities + 3 clean responses,True,6,7,6,0.46153846153846156,0.5,0.48000000000000004
+accepted_model_findings,response slot / accepted finding,12 mutated response opportunities + 3 clean responses,True,3,7,9,0.3,0.25,0.2727272727272727
+combined_accepted,response slot / accepted finding,12 mutated response opportunities + 3 clean responses,True,6,7,6,0.46153846153846156,0.5,0.48000000000000004

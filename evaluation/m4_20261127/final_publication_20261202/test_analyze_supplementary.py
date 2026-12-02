@@ -13,6 +13,11 @@ class SupplementaryAnalysisTests(unittest.TestCase):
         self.assertEqual(mod.prf(1, 1, 2), {"TP": 1, "FP": 1, "FN": 2, "precision": 0.5, "recall": 1 / 3, "F1": 0.4})
         self.assertEqual(mod.prf(0, 0, 0)["F1"], 0.0)
 
+    def test_missing_validation_status_does_not_default_to_accepted(self):
+        self.assertEqual(mod.host_validation_label({}), "missing")
+        self.assertEqual(mod.host_validation_label({"validation": {}}), "missing")
+        self.assertEqual(mod.host_validation_label({"validation": {"status": "rejected"}}), "rejected")
+
     def test_exact_mutation_contract_requires_target_category_and_quote(self):
         spec = {"target_object_id": "o", "target_node_id": "o:G1", "after": "guaranteed safe"}
         finding = {"object_id": "o", "node_id": "o:G1", "category": "C12", "finding_source": "llm_proposed", "claim_quote": "guaranteed safe"}
