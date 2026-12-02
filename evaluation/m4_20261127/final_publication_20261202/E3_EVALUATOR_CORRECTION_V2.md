@@ -8,6 +8,8 @@ The frozen protocol requires an exact `claim_quote` match for accepted Critic fi
 
 Evaluator v2 verifies the raw completion digest, parses the request-bound raw response, and joins each raw proposal one-to-one to either (a) an accepted production finding using the exact, lossless production transformation, or (b) an explicit rejected-finding record. It does not use fuzzy quote matching or accept a rejected finding as an accepted detection. Duplicate ambiguous proposals, missing mappings, altered embedded text, or inconsistent acceptance counters fail closed. The three Orange proposals are raw correct proposals, but production rejected them as duplicate findings because the deterministic rule already covered the same target/category; they remain excluded from accepted-model detections.
 
+The response-slot table stores relevant-finding counts and clean-control false-alarm flags from that response's own `all_corrected_metrics` entry. These diagnostics are not cumulative across repetitions. This accounting correction changes no aggregate score.
+
 ## Before and after
 
 | Channel | v1 historical TP/FP/FN (P/R/F1) | v2 corrected TP/FP/FN (P/R/F1) | Unit |

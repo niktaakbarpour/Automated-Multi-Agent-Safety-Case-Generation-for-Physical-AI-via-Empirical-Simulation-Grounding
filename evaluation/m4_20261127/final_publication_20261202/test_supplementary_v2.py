@@ -69,6 +69,70 @@ class RepresentationAwareTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             e3.accepted_raw_pairs(report, [self.proposal])
 
+    def test_response_slot_diagnostics_are_per_response_not_cumulative(self):
+        def proposal(category, object_id, node_id, quote, idx):
+            row = {"category": category, "object_id": object_id, "node_id": node_id,
+                   "claim_quote": quote, "explanation": f"Finding {idx}.",
+                   "suggested_action": f"Action {idx}.", "evidence_ids": []}
+            accepted = {"finding_source": "llm_proposed", "category": category,
+                        "object_id": object_id, "node_id": node_id,
+                        "explanation": f"Quoted statement: {quote}\nFinding {idx}.",
+                        "suggested_action": f"Action {idx}.", "evidence_ids": []}
+            return row, accepted
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cases = Path(tmp) / "cases"
+            out = Path(tmp) / "out"
+            cases.mkdir()
+            specs = [
+                {"case_id": "CLEAN", "target_object_id": "clean", "target_node_id": "clean:G1", "after": ""},
+                {"case_id": "UG_ORANGE", "target_object_id": "orange", "target_node_id": "orange:G1", "after": "unsupported guarantee"},
+                {"case_id": "UG_BUTTER", "target_object_id": "butter", "target_node_id": "butter:G1", "after": "unsupported guarantee"},
+                {"case_id": "SCOPE_CREAM_TIME", "target_object_id": "cream", "target_node_id": "cream:G1", "after": "only frames 1-2"},
+                {"case_id": "SCOPE_KETCHUP_OBJECT", "target_object_id": "ketchup", "target_node_id": "ketchup:G1", "after": "only handled objects"},
+            ]
+            (cases / "FROZEN_CASE_LEDGER.json").write_text(json.dumps({"cases": specs}))
+            for spec in specs:
+                case = spec["case_id"]
+                case_dir = cases / case
+                case_dir.mkdir()
+                (case_dir / "RULE_REPORT.json").write_text(json.dumps({"criticisms": []}))
+                response_counts = (1, 2, 0) if case == "UG_ORANGE" else (2, 0, 0) if case == "CLEAN" else (0, 0, 0)
+                for rep, n_findings in enumerate(response_counts, 1):
+                    raw, accepted = [], []
+                    # The first clean response has two relevant false alarms; the next has none.
+                    for idx in range(n_findings):
+                        category = "C12" if case == "CLEAN" else "C12"
+                        row, prod = proposal(category, f"offtarget_{idx}" if case == "CLEAN" else spec["target_object_id"],
+                                             f"offtarget_{idx}:G1" if case == "CLEAN" else spec["target_node_id"],
+                                             f"quote {case} {rep} {idx}", idx)
+                        raw.append(row)
+                        accepted.append(prod)
+                    raw_response = json.dumps({"findings": raw})
+                    report = {"review_status": "completed", "criticisms": accepted,
+                              "rejected_llm_findings": [],
+                              "llm": {"called": True, "ok": True, "accepted": len(accepted), "rejected": 0,
+                                      "raw_response": raw_response,
+                                      "response_sha256": hashlib.sha256(raw_response.encode()).hexdigest(),
+                                      "request_sha256": "a" * 64}}
+                    (case_dir / f"RESPONSE_REP{rep}.json").write_text(json.dumps(report))
+
+            summary = e3.score_e3(cases, out)
+            import csv
+            with (out / "E3_V2_RESPONSE_SLOTS.csv").open(newline="", encoding="utf-8") as stream:
+                slots = list(csv.DictReader(stream))
+            for slot in slots:
+                metrics = json.loads(slot["all_corrected_metrics"])
+                self.assertEqual(int(slot["raw_relevant_finding_count"]), metrics["raw_model_proposals"]["relevant_findings"])
+                self.assertEqual(int(slot["accepted_model_relevant_finding_count"]), metrics["accepted_model_findings"]["relevant_findings"])
+                self.assertEqual(int(slot["combined_relevant_finding_count"]), metrics["combined_accepted"]["relevant_findings"])
+                self.assertEqual(int(slot["clean_relevant_false_alarm"]), metrics["combined_accepted"]["false_alarm_response"])
+            clean_slots = [x for x in slots if x["case_id"] == "CLEAN"]
+            self.assertEqual([int(x["clean_relevant_false_alarm"]) for x in clean_slots], [1, 0, 0])
+            orange_slots = [x for x in slots if x["case_id"] == "UG_ORANGE"]
+            self.assertEqual([int(x["raw_relevant_finding_count"]) for x in orange_slots], [1, 2, 0])
+            self.assertEqual(summary["metrics"][2]["TP"], 0)
+
     def test_digest_must_be_nonempty_valid_sha256(self):
         for value in (None, "", "0", "z" * 64):
             self.assertFalse(audit.valid_digest(value))
