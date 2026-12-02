@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660">
+<rect width="100%" height="100%" fill="white"/>
+<style>text{font-family:Arial,sans-serif;fill:#243247}.title{font-size:25px;font-weight:bold}.sub{font-size:15px;fill:#566579}.label{font-size:16px}.small{font-size:13px;fill:#566579}.grid{stroke:#dde4eb;stroke-width:1}</style>
+<text x="48" y="42" class="title">Mutation-family detection in the Task 8A evidence-grounding evaluation</text>
+<text x="48" y="68" class="sub">One genuine execution · 12 families · 52 mutation cases · repeated object graphs are correlated</text>
+<line x1="440" y1="98" x2="440" y2="594" class="grid"/>
+<text x="428" y="622" class="small">0%</text>
+<line x1="595.0" y1="98" x2="595.0" y2="594" class="grid"/>
+<text x="583.0" y="622" class="small">25%</text>
+<line x1="750.0" y1="98" x2="750.0" y2="594" class="grid"/>
+<text x="738.0" y="622" class="small">50%</text>
+<line x1="905.0" y1="98" x2="905.0" y2="594" class="grid"/>
+<text x="893.0" y="622" class="small">75%</text>
+<line x1="1060" y1="98" x2="1060" y2="594" class="grid"/>
+<text x="1048" y="622" class="small">100%</text>
+<text x="48" y="122" class="label">Unsupported safety conclusion</text>
+<rect x="440" y="104" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="104" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="122" class="label">5/5</text>
+<text x="48" y="162" class="label">Fabricated evidence ID</text>
+<rect x="440" y="144" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="144" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="162" class="label">5/5</text>
+<text x="48" y="202" class="label">Context-only promotion</text>
+<rect x="440" y="184" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="184" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="202" class="label">5/5</text>
+<text x="48" y="242" class="label">Execution identity</text>
+<rect x="440" y="224" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="224" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="242" class="label">5/5</text>
+<text x="48" y="282" class="label">Protected-object identity</text>
+<rect x="440" y="264" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="264" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="282" class="label">5/5</text>
+<text x="48" y="322" class="label">Temporal scope</text>
+<rect x="440" y="304" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="304" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="322" class="label">5/5</text>
+<text x="48" y="362" class="label">Evidence-gap removal</text>
+<rect x="440" y="344" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="344" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="362" class="label">1/1</text>
+<text x="48" y="402" class="label">Checker admission</text>
+<rect x="440" y="384" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="384" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="402" class="label">1/1</text>
+<text x="48" y="442" class="label">Requirement version</text>
+<rect x="440" y="424" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="424" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="442" class="label">5/5</text>
+<text x="48" y="482" class="label">Broken GSN edge</text>
+<rect x="440" y="464" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="464" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="482" class="label">5/5</text>
+<text x="48" y="522" class="label">Reasoning provenance</text>
+<rect x="440" y="504" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="504" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="522" class="label">5/5</text>
+<text x="48" y="562" class="label">Cross-object evidence</text>
+<rect x="440" y="544" width="620" height="24" rx="3" fill="#e8edf2"/>
+<rect x="440" y="544" width="620.0" height="24" rx="3" fill="#28789b"/>
+<text x="1075" y="562" class="label">5/5</text>
+<text x="48" y="650" class="small">Detection means the predeclared rule signal appeared; no physical safety conclusion is tested.</text>
+</svg>

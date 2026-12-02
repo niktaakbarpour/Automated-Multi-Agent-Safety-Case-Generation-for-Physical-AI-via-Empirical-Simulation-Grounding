@@ -1,0 +1,22 @@
+study,measure,numerator,denominator,value,unit,development_status,validation_level,source
+RQ1 Phase 5K,verified retrieval complete,133,216,61.6%,query instance,exposed development replay,source-bound offline adjudication,evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/RQ1_FINAL_RESULTS.md
+RQ1 Phase 5K,correct abstention,71,216,32.9%,query instance,exposed development replay,source-bound offline adjudication,evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/OFFLINE_ADJUDICATION_V3.md
+RQ1 source integrity,faults rejected/abstained,12,12,100%,injected fault,controlled development,source hash validation,evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/FAULT_INJECTION_CASES.csv
+RQ2 Task 7C,F1,14,17,82.35%,18 scored cases,retrospective development,reference-scored,evaluation/m4_20261127/rq2/task7c_retrospective/REPORT.md
+RQ2 same-scene,determinate applicable objects,20,120,16.7%,object unit,coverage audit,coverage only,evaluation/m4_20261127/rq2/expanded_evaluation/SUMMARY_METRICS.json
+RQ2 cross-task,determinate decisions,0,100,0%,object unit,coverage audit,unlabeled coverage only,evaluation/m4_20261127/rq2/expanded_evaluation/failure_abstention_results/SUMMARY.json
+RQ3 original T,mutation detections,8,24,33.3%,response repetition,"development, 2 parent groups",model score,evaluation/m4_20261127/rq3/RQ3_TABLES.md
+RQ3 original R,mutation detections,9,24,37.5%,response repetition,"development, 2 parent groups",model score,evaluation/m4_20261127/rq3/RQ3_TABLES.md
+RQ3 original C,mutation detections,10,24,41.7%,response repetition,"development, 2 parent groups","model score, checker status only",evaluation/m4_20261127/rq3/RQ3_TABLES.md
+RQ4 original Qwen,correct planted repairs,9,9,100%,repeated output,"development pilot, 3 cases",human consensus form,evaluation/m4_20261127/rq4/finalized_results/RQ4_MANUSCRIPT_TABLES.md
+Task 8A,host-accepted graphs,5,5,100%,object graph in one generation,single genuine run,host schema validation,evaluation/m4_20261127/integration/task8a_r1v3/RUN_METADATA_PUBLIC.json
+Task 8B Condition A,accepted revisions,0,3,0%,seed,planted baseline,production CPU verifier,/Users/nikta/task8b-execution-retrieved-20261201/final/FINAL_RESULTS.md
+Task 8B Condition B,valid abstentions,3,3,100%,seed,planted remediation,independent production CPU verifier,/Users/nikta/task8b-execution-retrieved-20261201/final/FINAL_RESULTS.md
+Fresh integrated seed 42,accepted Drafter and zero actionable Critic findings,1,1,completed; conditional stages skipped,integrated run,single genuine run,host validation + genuine model Critic,/Users/nikta/task8b-execution-retrieved-20261201/fresh_genuine/framework/FRAMEWORK_MANIFEST.json
+Integrated robustness,mutations detected,52,52,100%,controlled mutation,development-associated,deterministic CPU validators,evaluation/m4_20261127/integration/evidence_grounding_robustness/results/SUMMARY.json
+Integrated robustness,clean controls accepted,6,6,100%,control input,development-associated,deterministic CPU validators,evaluation/m4_20261127/integration/evidence_grounding_robustness/results/SUMMARY.json
+E1,second-Critic finding counts,"10,0,11",3,21 findings total,repeated model review,one parent argument,genuine model responses; semantic review pending,tables/E1_REPETITION_COUNTS.csv
+E2,accepted Drafter outputs,5,5,100%,seeded repeated run,one argument template,host validation + genuine Critic,tables/E2_FIVE_RUN_COMPARISON.csv
+E3 deterministic,TP/FP/FN,1/0/3,4 mutations,"P=1.00, R=.25, F1=.40",mutation case,one fixed parent,deterministic rule score,tables/E3_METRICS.csv
+E3 model-proposed,TP/FP/FN,0/10/12,12 mutated response slots,"P=0, R=0, F1=0",response repetition,one fixed parent,strict frozen score,tables/E3_METRICS.csv
+E3 combined,TP/FP/FN,3/10/9,12 mutated response slots,"P=.231, R=.25, F1=.24",response repetition,one fixed parent,rules plus model strict score,tables/E3_METRICS.csv

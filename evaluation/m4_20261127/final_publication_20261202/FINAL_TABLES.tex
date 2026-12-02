@@ -1,0 +1,36 @@
+% Consolidated publication tables. Values preserve the unit shown in each caption.
+\begin{table}[t]
+\centering
+\caption{Final bounded RQ1--RQ4 results. Cohorts and denominators differ and must not be pooled.}
+\begin{tabular}{llrrl}
+\toprule
+Study & Outcome & Numerator & Denominator & Notes \\
+\midrule
+RQ1 Phase 5K & Verified complete & 133 & 216 queries & 71 abstentions; 12 unavailable \\
+RQ1 source faults & Correct rejection/abstention & 12 & 12 faults & Separate fault suite \\
+RQ2 Task 7C & TP / FP / TN / FN & 7 / 2 / 8 / 1 & 18 cases & 2 of 20 not executed \\
+RQ2 same-scene & Determinate applicable units & 20 & 120 objects & 100 abstentions \\
+RQ2 cross-task & Determinate decisions & 0 & 100 objects & Coverage only \\
+RQ3 T / R / C & Mutation detections & 8 / 9 / 10 & 24 per condition & 3 repeated responses per case \\
+RQ4 Qwen & Correct planted repairs & 9 & 9 outputs & Three cases, one defect family \\
+Task 8A review & Raw agreement & 30 & 30 judgments & Two project contributors \\
+Robustness & Mutations detected / controls accepted & 52 / 6 & 52 / 6 & CPU validators \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Supplementary E1--E3 analysis. Case-level and repeated-response units are distinguished.}
+\begin{tabular}{llrrrr}
+\toprule
+Experiment/channel & Unit & TP & FP & FN & Precision / Recall / F1 \\
+\midrule
+E1 second Critic & Repetition findings & \multicolumn{4}{l}{10, 0, 11 findings; target reflag 0/3; five shared signatures (1 vs 3)} \\
+E3 deterministic & Input case & 1 & 0 & 3 & 1.00 / 0.25 / 0.40 \\
+E3 model proposals & Response repetition & 0 & 10 & 12 & 0.00 / 0.00 / 0.00 \\
+E3 combined & Response repetition & 3 & 10 & 9 & 0.23 / 0.25 / 0.24 \\
+E2 stability & Drafter run & \multicolumn{4}{l}{5/5 accepted; same graph/outcome structure; 25/25 outcomes unresolved} \\
+\bottomrule
+\end{tabular}
+\end{table}

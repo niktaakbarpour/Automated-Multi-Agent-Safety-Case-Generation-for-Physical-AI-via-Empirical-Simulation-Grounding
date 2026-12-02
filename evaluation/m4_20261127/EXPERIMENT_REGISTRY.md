@@ -23,7 +23,7 @@ The approved `shared/M4_PROTOCOL_FREEZE.md` is M4-v1.0. It freezes design defini
 
 ## Reconciliation notice
 
-`integration/END_TO_END_FEASIBILITY_REPORT.md` is a historical snapshot. Use this registry and current integration reports for current milestones. The pre-PR #63 Task 8A adapter rejection reproduction remains preserved as history; the current R1 v3 handoff is accepted. The remaining downstream interfaces are the R1 v3 Critic model route and Critic-to-Revision contract, followed by a validated Revision and second-Critic report contract.
+`integration/END_TO_END_FEASIBILITY_REPORT.md` is a historical snapshot. Use this registry and current integration reports for current milestones. The pre-PR #63 Task 8A adapter rejection reproduction remains preserved as history; the current R1 v3 handoff is accepted. The remaining scientific boundary is independent semantic and physical evidence evaluation, not an unrun model route. Genuine model-backed Critic calls, production Revision experiments, and second-Critic calls are recorded in separate saved executions; the fresh seed-42 chain did not activate Revision or second Critic because there were no actionable first-Critic findings. See the dated final audit addendum below.
 
 
 ## RQ1 planner-v2 actual retrieval and fault-injection addendum
@@ -35,3 +35,12 @@ A separate targeted planner-v2 fault run faithfully reproduced all 12 frozen C8 
 The three temporal cases KH2-C2-02, KH2-C2-10, and KH2-C2-18 each returned the requested recorded-time and joint-position families and passed the corrected source/frame audit. The full cohort remains exposed development data, not an independent evaluation; physical evidence eligibility remains NOT_EVALUATED.
 
 Publication-safe case tables, fault outcomes, checksums, provenance, and reproduction instructions are in the RQ1 package at `evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/` on PR #66 (corrected source commit `73a746249305b91127aa7020e112533f57ca081a`). The package declares UTF-8/LF CSV encoding and includes `validate_publication.py` to check parsed records and both checksum manifests. The corrected offline evaluation is separately documented in `OFFLINE_ADJUDICATION_V3.md`. These artifacts exclude raw evidence, confidential reference contents, exact private source paths, and credentials.
+
+
+## Final audit status addendum — 2026-12-02
+
+Original and supplementary results were reconciled into [`final_publication_20261202/FINAL_SCIENTIFIC_AUDIT.md`](final_publication_20261202/FINAL_SCIENTIFIC_AUDIT.md). This addendum does not change frozen scores. It corrects current implementation-status wording: a genuine model-backed Critic request exists for the fresh integrated seed-42 argument and supplementary E1/E2 inputs; it is not a Critic model review of the exact Task 8A draft, whose saved resume used deterministic CPU Critic rules. Production Revision has been exercised in the RQ4 pilot and Task 8B conditions; the fresh genuine chain correctly skipped Revision/second Critic. E1 exercised a deterministic repair followed by three genuine model-backed second-Critic repetitions.
+
+Seed-42 provenance was resolved by checking request and argument hashes: a separate CPU-only comparison report and a genuine model-backed report exist for the same argument and request object. The model-backed record is used in the corrected E2 five-run table. Across supplementary E1–E3, 26 calls reconcile with request-bound response digests and server-log count; eight conditional slots were skipped and no automatic retry is recorded. The source-manifest mismatch entries are preserved and disclosed in the final checksum audit.
+
+All result claims remain bounded by the unit and validation level stated in the final provenance table. Human semantic review is still pending for E1 findings and the five E2 arguments; the original RQ3 labels still require independent review. Physical evidence admission and physical safety verification remain unestablished.

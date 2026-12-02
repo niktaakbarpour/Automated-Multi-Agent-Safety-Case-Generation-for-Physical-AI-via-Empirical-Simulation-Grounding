@@ -1,0 +1,6 @@
+case_id,family,mutation_case_denominator,deterministic_case_detection,model_detection_repetitions,combined_detection_repetitions,model_target_localization_repetitions,model_target_and_category_repetitions,model_exact_quote_repetitions,model_false_positive_findings,combined_false_positive_findings
+CLEAN,clean,0,0,0,0,0,0,0,0,0
+UG_ORANGE,unsupported_guarantee,1,1,0,3,0,0,0,0,0
+UG_BUTTER,unsupported_guarantee,1,0,0,0,3,3,0,3,3
+SCOPE_CREAM_TIME,scope_narrowing,1,0,0,0,1,0,0,5,5
+SCOPE_KETCHUP_OBJECT,scope_narrowing,1,0,0,0,0,0,0,2,2

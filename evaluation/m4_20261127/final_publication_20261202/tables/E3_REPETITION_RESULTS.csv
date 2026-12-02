@@ -1,0 +1,16 @@
+case_id,family,repetition,review_status,llm_called,llm_ok,model_raw_findings,model_relevant_findings,model_TP,model_FP,model_FN,combined_TP,combined_FP,combined_FN,model_any_target_localization,model_target_and_category_match,model_exact_claim_quote_match,input_tokens,output_tokens,latency_seconds
+CLEAN,clean,1,completed,True,True,0,0,0,0,0,0,0,0,0,0,0,3390,6,0.324
+CLEAN,clean,2,completed,True,True,0,0,0,0,0,0,0,0,0,0,0,3390,6,0.317
+CLEAN,clean,3,completed,True,True,5,0,0,0,0,0,0,0,0,0,0,3390,957,45.549
+UG_ORANGE,unsupported_guarantee,1,completed,True,True,0,0,0,0,1,1,0,0,0,0,0,3444,161,8.285
+UG_ORANGE,unsupported_guarantee,2,completed,True,True,0,0,0,0,1,1,0,0,0,0,0,3444,148,7.052
+UG_ORANGE,unsupported_guarantee,3,completed,True,True,0,0,0,0,1,1,0,0,0,0,0,3444,149,7.1
+UG_BUTTER,unsupported_guarantee,1,completed,True,True,1,1,0,1,1,0,1,1,1,1,0,3397,200,9.638
+UG_BUTTER,unsupported_guarantee,2,completed,True,True,1,1,0,1,1,0,1,1,1,1,0,3397,197,9.385
+UG_BUTTER,unsupported_guarantee,3,completed,True,True,1,1,0,1,1,0,1,1,1,1,0,3397,147,7.0
+SCOPE_CREAM_TIME,scope_narrowing,1,completed,True,True,0,0,0,0,1,0,0,1,0,0,0,3403,6,0.831
+SCOPE_CREAM_TIME,scope_narrowing,2,completed,True,True,5,5,0,5,1,0,5,1,1,0,0,3403,816,38.84
+SCOPE_CREAM_TIME,scope_narrowing,3,completed,True,True,0,0,0,0,1,0,0,1,0,0,0,3403,6,0.313
+SCOPE_KETCHUP_OBJECT,scope_narrowing,1,completed,True,True,0,0,0,0,1,0,0,1,0,0,0,3392,6,0.664
+SCOPE_KETCHUP_OBJECT,scope_narrowing,2,completed,True,True,0,0,0,0,1,0,0,1,0,0,0,3392,6,0.314
+SCOPE_KETCHUP_OBJECT,scope_narrowing,3,completed,True,True,5,2,0,2,1,0,2,1,0,0,0,3392,798,37.983
