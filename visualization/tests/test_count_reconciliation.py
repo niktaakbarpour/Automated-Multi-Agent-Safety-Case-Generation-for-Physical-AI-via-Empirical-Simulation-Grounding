@@ -47,7 +47,6 @@ def test_rq3_valid_response_total(repo_root):
 
 def test_rq2_published_transfer_and_classification(repo_root):
  import csv,json
- from pathlib import Path
  cm=list(csv.DictReader((repo_root/'evaluation/m4_20261127/rq2/task7c_retrospective/CONFUSION_MATRIX.csv').open()))
  pos=next(r for r in cm if r['human_reference']=='violation_observed')
  neg=next(r for r in cm if r['human_reference']=='no_violation_observed_within_validated_coverage')

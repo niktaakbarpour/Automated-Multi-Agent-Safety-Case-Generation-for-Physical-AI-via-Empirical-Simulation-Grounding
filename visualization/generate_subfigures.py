@@ -328,8 +328,6 @@ def panel_source_integrity(data):
 def panel_confusion(data, figsize=(3.45, 2.75)):
     matrix = np.asarray(data["confusion_matrix"], dtype=int)
     fig, ax = plt.subplots(figsize=figsize)
-    cm = np.array([[PALETTE["pale_green"], PALETTE["pale_orange"]],
-                   [PALETTE["pale_orange"], PALETTE["pale_green"]]])
     ax.imshow(np.array([[0, 1], [1, 0]]), cmap=ListedColormap([PALETTE["pale_green"], PALETTE["pale_orange"]]),
               vmin=0, vmax=1, aspect="equal")
     abbreviations = [["TP", "FN"], ["FP", "TN"]]
@@ -540,19 +538,26 @@ def _text_width_axes(text: str, fontsize: float, ax, fig) -> float:
 
 def draw_highlighted_statement(ax, statement: str, kind: str, fig):
     """Display a verbatim statement, highlighting only its source phrase in situ."""
-    if kind == "original": phrase="remained completely safe"; color=PALETTE["orange"]
-    elif kind == "template": phrase="This goal"; color=PALETTE["orange"]
-    elif kind == "qwen": phrase="cannot be established"; color=PALETTE["teal"]
-    elif kind == "critic": phrase="No admitted checker assessment"; color=PALETTE["orange"]
-    else: phrase=""; color=PALETTE["blue"]
-    maxchars=54 if kind=="critic" else 45
-    lines=textwrap.wrap(statement,width=maxchars,break_long_words=False,break_on_hyphens=False)
-    if not lines: lines=[statement]
-    font=6.6 if kind=="critic" else 8.0
-    line_step=.056 if kind=="critic" else .075
-    start_y=.65
-    for i,line in enumerate(lines):
-        y=start_y-i*line_step
+    if kind == "original":
+        phrase = "remained completely safe"
+    elif kind == "template":
+        phrase = "This goal"
+    elif kind == "qwen":
+        phrase = "cannot be established"
+    elif kind == "critic":
+        phrase = "No admitted checker assessment"
+    else:
+        phrase = ""
+
+    maxchars = 54 if kind == "critic" else 45
+    lines = textwrap.wrap(statement, width=maxchars, break_long_words=False, break_on_hyphens=False)
+    if not lines:
+        lines = [statement]
+    font = 6.6 if kind == "critic" else 8.0
+    line_step = .056 if kind == "critic" else .075
+    start_y = .65
+    for i, line in enumerate(lines):
+        y = start_y - i * line_step
         if phrase and phrase in line:
             start=line.index(phrase)
             pre=line[:start]
@@ -561,9 +566,6 @@ def draw_highlighted_statement(ax, statement: str, kind: str, fig):
             ax.add_patch(Rectangle((x0,y-.062),w,.052,transform=ax.transAxes,
                                    facecolor=PALETTE["pale_orange"] if kind in ("original","template") else PALETTE["pale_green"],
                                    edgecolor="none",zorder=1))
-            if kind=="template":
-                # The source sentence remains verbatim; the highlight marks its semantic mismatch with the U1 type.
-                pass
         ax.text(.055,y,line,transform=ax.transAxes,ha="left",va="top",fontsize=font,
                 color=PALETTE["dark"],zorder=2,clip_on=False)
     return {"verbatim":statement,"highlighted_phrase":phrase,"lines":lines,"font_pt":font}

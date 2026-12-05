@@ -1,7 +1,11 @@
 """Extract logged facts; no language model, hazard invention, or safety verdicts."""
-import json,hashlib,re,xml.etree.ElementTree as ET
+import hashlib
+import json
+import re
 from pathlib import Path
-import h5py,numpy as np
+
+import h5py
+
 
 def load(p):return json.loads(Path(p).read_text())
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
