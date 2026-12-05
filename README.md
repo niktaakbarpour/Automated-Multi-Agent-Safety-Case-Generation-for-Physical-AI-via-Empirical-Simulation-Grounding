@@ -80,6 +80,12 @@ The [RQ1–RQ4 reproduction index](evaluation/m4_20261127/integration/EXPERIMENT
 
 RQ1 source files and databases, RQ2 trajectories and private source bindings, and RQ4 confidential review bindings are not distributed in the public repository. The index documents their required filenames, sizes where measured, hashes, access boundaries and preparation instructions. Redistribution rights for the large source datasets require confirmation.
 
+Verify the December publication package from the repository root:
+
+```sh
+(cd evaluation/m4_20261127/final_publication_20261202 && shasum -a 256 -c SHA256SUMS.txt)
+```
+
 ## Publication visualization reproduction
 
 The `visualization/` package regenerates the publication figures from saved results using CPU-only Python; it does not launch experiments, inference, simulations, or human evaluations. From the repository root, create an isolated environment and run:
