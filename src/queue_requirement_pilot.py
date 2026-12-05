@@ -1,7 +1,23 @@
 """Persistent, GPU-1-only queue. Installation and downloads require sufficient persistent storage."""
-import argparse, datetime, fcntl, hashlib, importlib.metadata, json, os, shutil, signal, subprocess, sys, time, traceback, urllib.request
+import argparse
+import datetime
+import fcntl
+import json
+import os
+import signal
+import subprocess
+import time
+import traceback
+import urllib.request
 from pathlib import Path
-from pilot_storage import path_from, storage_plan, verify_existing_runtime, verify_cached_model
+
+from pilot_storage import (
+    path_from,
+    storage_plan,
+    verify_cached_model,
+    verify_existing_runtime,
+)
+
 R=Path(__file__).resolve().parents[1]
 Q=R/'reports/requirement_pilot_queue'
 def read(p): return json.loads(Path(p).read_text())

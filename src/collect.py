@@ -1,10 +1,27 @@
 """Build task/run JSON from the selected completed FT-All environment recordings."""
-import argparse,json,hashlib,shutil,time
+import argparse
+import json
+import shutil
+import time
 from pathlib import Path
-import h5py,numpy as np
+
+import h5py
 from tokenizers import Tokenizer
-from facts import load,save,sha,read,bddl_language,instruction,xml_info,native_entities,scene,inventory
+
+from facts import (
+ bddl_language,
+ instruction,
+ inventory,
+ load,
+ native_entities,
+ read,
+ save,
+ scene,
+ sha,
+ xml_info,
+)
 from identifiers import Registry
+
 
 def collect(project):
  project=Path(project);cfg=load(project/'config/project.json');assert cfg['current_stage']=='execution_inventory_only' and cfg['llm_enabled'] is False and cfg['create_safety_records'] is False;source=Path(cfg['source_results']).resolve();summary=load(source/'summary.json');rootmeta=load(source/'run_metadata.json');assert rootmeta['checkpoint']==cfg['expected_checkpoint'],'Wrong checkpoint'
