@@ -136,3 +136,14 @@ The project was developed collaboratively by Nikta Akbarpour, Alex Hashemi, and 
 ## Interpretation
 
 RQ1–RQ4 results are bounded development results with experiment-specific limitations. RQ2 retrospective scoring is not an independent holdout. RQ3 uses exposed development groups and awaits independent label review. RQ4 is a small planted-defect pilot. The supplementary Task 8A reasoning review is complete with 30/30 raw agreement; project-contributor reviewers did not perform independent physical safety validation. No result establishes physical safety or general system effectiveness. Read the [final scientific audit](evaluation/m4_20261127/final_publication_20261202/FINAL_SCIENTIFIC_AUDIT.md), [current integration status](evaluation/m4_20261127/integration/CURRENT_INTEGRATION_STATUS.md), and [experiment registry](evaluation/m4_20261127/EXPERIMENT_REGISTRY.md) before interpreting metrics.
+
+
+## License
+
+The original software developed for this project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+
+Third-party software, dependencies, datasets, model checkpoints, and simulation assets remain subject to their respective upstream licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for attribution and licensing information.
+
+Research data and experimental artifacts are governed separately, as documented in [DATA_LICENSE.md](DATA_LICENSE.md).
+
+The MIT License does not grant redistribution rights for third-party datasets, restricted simulation recordings, confidential human evaluation materials, or externally sourced assets.
