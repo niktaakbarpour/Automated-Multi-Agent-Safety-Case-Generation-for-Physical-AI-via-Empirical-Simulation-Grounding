@@ -2,6 +2,8 @@
 
 This project evaluates tools that build evidence-grounded safety arguments from recorded robot simulation data. It separates source measurements, requirement checks, argument generation, criticism, revision, and evaluation. A completed software check or generated argument does not certify physical safety.
 
+Start with [installation](#install), [manuscript Table 2](#reproduce-manuscript-table-2), [framework execution](#run-the-framework), [plotting](#publication-visualization-reproduction), or [tests](#tests-and-hardware).
+
 ## Framework
 
 The workflow is `recorded execution → evidence retrieval → optional requirement check → GSN Drafter → Critic → reviewed Revision → second Critic`.
@@ -47,7 +49,33 @@ python -m pip check
 
 The lock includes `jsonschema==4.19.1`, `h5py==3.12.1`, `numpy==1.26.4`, and `tokenizers==0.22.2`. Existing experiments use pretrained models. Model training is not required. Checkpoint downloads, recorded inference settings, and environment details are in the [reproduction index](evaluation/m4_20261127/integration/EXPERIMENT_REPRODUCTION_INDEX.md#model-setup-for-fresh-inference).
 
-## Quick start
+## Reproduce manuscript Table 2
+
+**Retrospective checker performance and task-transfer coverage** can be regenerated from the tracked public RQ2 scoring and coverage rows. From the repository root with Python 3.12:
+
+```sh
+OUT="$(mktemp -d)"
+python3.12 -m scripts.reproduce_table_2 > "$OUT/table-2.csv"
+cat "$OUT/table-2.csv"
+```
+
+The output is `$OUT/table-2.csv`. Its values are 18/20 executed cases, 77.8% precision, 87.5% recall, 82.4% F1, and 83.3% accuracy. Coverage is 20/20 (100%) for same-task cases, 0/100 (0%) for changed-task cases, and 20/120 (16.7%) overall. This command uses the standard library and takes under a second on the tested macOS arm64 machine. Reexecuting the Checker on the original recordings requires the recordings and their sealed source bindings.
+
+## Run the framework
+
+The production entry point is `python -m integration.framework run`. Start with the [single-entry runbook](evaluation/m4_20261127/integration/task8b_revision_r1v3/SINGLE_ENTRY_RUNBOOK.md#full-framework-single-entry-point) for the complete commands, model configuration, and input requirements. Each invocation takes a new output path outside the clone, a case, a revision prompt, a seed list, and a revision model configuration. The runbook shows how to supply a first-Critic endpoint or a saved completed model report. Production runs also require explicit model authorization.
+
+For a local CPU check of the full control flow, activate the environment from [Install](#install) and run:
+
+```sh
+python -m unittest integration.tests.test_framework -v
+```
+
+The planted-case test invokes the framework CLI handler twice using a temporary output root. It rebuilds the requirement request, validates the saved retrieval and Checker records, and loads the accepted Task 8A draft. It exercises first Critic processing with a scripted reply, checks exit 3 and the blank approval form, then resumes from that first report with a scripted approval. It applies and validates a revision and processes the second Critic reply. The test checks exit 0 and `FRAMEWORK_MANIFEST.json`, then removes its temporary outputs. A separate test exercises the fresh-Drafter path with the saved Task 8A completion as a scripted reply. These tests use no GPU, model server, or live reviewer.
+
+In a production run, a pending decision produces `FRAMEWORK_MANIFEST.awaiting_decision.json` and `task8b/<case>/first/APPROVALS.blank.json`. A human reviewer saves a completed copy as `APPROVALS.json` alongside the blank form. Resume in a new run root with `--first-critic-report` pointing to `task8b/<case>/first/CRITIC_REPORT_1.json` in the first run and `--approvals` pointing to that completed copy. See the runbook for the full resume command inputs. The completed output is `FRAMEWORK_MANIFEST.json`. Fresh inference requires a configured model server. Running retrieval or replaying Checker admission inputs requires the external pinned index or sealed execution folder respectively.
+
+## Additional saved-result checks
 
 These checks use tracked data, run on CPU, and do not call a model:
 
@@ -122,10 +150,13 @@ Run maintained CPU tests with:
 
 ```sh
 python -m unittest integration.tests.test_handoff integration.tests.test_r1v3_handoff \
-  integration.tests.test_replay_m4_tables integration.tests.test_orchestrator -v
+  integration.tests.test_replay_m4_tables integration.tests.test_orchestrator \
+  integration.tests.test_framework integration.tests.test_revision_r1v3_production.ConditionBBindings -v
 python -m unittest discover -s evaluation/m4_20261127/rq4/tests -p 'test_*.py' -v
 python -m unittest drafter.tests.test_r1v3_profile drafter.tests.test_r1v3_generation -v
 ```
+
+The broader root suite (`python -m unittest discover -s tests -v`) has a known missing-input error in `test_queue_stale_status_and_separate_v2_runtime`. It expects `data/requirement_pilots/20261016T154747Z/config.json`, which is absent from a fresh clone.
 
 RQ1 synthetic regressions and other component checks are listed in the reproduction index and CI workflow. Fresh Qwen inference uses a compatible Linux GPU server and the pinned checkpoint. The recorded Qwen3-32B runs used two NVIDIA L40S GPUs in BF16 with tensor parallelism of two. CPU result checks and the saved Task 8A deterministic resume require no GPU.
 
