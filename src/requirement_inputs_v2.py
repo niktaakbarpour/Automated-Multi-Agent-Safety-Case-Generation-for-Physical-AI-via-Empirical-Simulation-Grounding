@@ -1,7 +1,7 @@
 """Concise, outcome-free proposal input; complete provenance is stored separately."""
-import json
 from pathlib import Path
-from requirement_proposals import prepare, digest, read
+
+from requirement_proposals import digest, prepare, read
 
 
 def prepare_v2(project, geometry_path, objective_path, task_id='2448c758145ae5ad500f'):
