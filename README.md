@@ -99,6 +99,8 @@ This validates and resumes the saved argument. It does not perform fresh Drafter
 
 ## Result reproduction
 
+Use the [manuscript result map](docs/MANUSCRIPT_RESULT_MAP.md) for commands, inputs, output paths, measured CPU replay times, and verification status by manuscript table and figure. The map distinguishes results reproduced from tracked rows from results that need authorized source artifacts or live inference.
+
 Use the [execution runbook](evaluation/m4_20261127/integration/task8b_revision_r1v3/SINGLE_ENTRY_RUNBOOK.md) for the integrated framework. The [preserved RQ1–RQ4 reproduction index](evaluation/m4_20261127/integration/EXPERIMENT_REPRODUCTION_INDEX.md) documents experiment inputs and replay commands. Its Task 8A resumption section describes the saved handoff at that stage of development. See the [December scientific audit](evaluation/m4_20261127/final_publication_20261202/FINAL_SCIENTIFIC_AUDIT.md) for current stage status and result boundaries.
 
 | Experiment | Result package | Reproduction available from a fresh clone |
