@@ -12,7 +12,10 @@
 
 - Table 2 exporter regenerates the selected frozen Task 7C metrics (18/20 scored; precision 77.8%, recall 87.5%, F1 82.4%, accuracy 83.3%) and same/changed-task coverage (20/20 and 0/100). The checked-in TeX source is still a technical skeleton whose RQ2 rows need author reconciliation with this presentation.
 - Frozen results can be checked and public CPU figures regenerated. This is not a claim that all original experiments can be replayed from a clean public clone.
-- Current-candidate M4, visualization, dataset, checksum, and documentation validation results will be filled in after their final run.
+- M4 CPU command groups passed locally, including the 45-test revision/pipeline group, 37-test production/framework/regression group, and 12 Condition B binding tests. The historical pre-PR #63 rejection reproduced with exit code 2.
+- Visualization dependency lock installed in a fresh Python 3.12 environment; `pip check` passed. Visualization tests: 47 passed, 4 skipped. Twenty figure records and 26 panel outputs regenerated; F07 and F12 remained input-gated.
+- Dataset preparation tests: 9 passed. Saved-result checks passed, including the 8-file fixture with zero model calls. Table 1–4 regeneration passed. All 80 publication checksums passed.
+- README local links, M4/visualization `pip check`, and `git diff --check` passed. Latest fetched `origin/main` (`80eadadb87a32823f7c4771f0c17f8979b330528`) is merged into the candidate.
 
 ## Remaining boundaries
 

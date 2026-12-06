@@ -10,10 +10,11 @@
 
 ## Validation
 
-- Python 3.12 M4 CPU CI commands: results to be recorded after the final-candidate run.
-- Visualization CPU workflow: results to be recorded after the final-candidate run.
-- Dataset preparation tests, saved-result validators, Table 2 and manuscript table regeneration, and the 80-entry publication checksum manifest: results to be recorded after the final-candidate run.
-- `git diff --check`, README links/commands, and `pip check`: results to be recorded after the final-candidate run.
+- Python 3.12 M4 CPU workflow test groups passed locally. The 45-test revision/pipeline suite, the 37-test production/framework/regression suite, and the 12 Condition B binding tests passed. The historical pre-PR #63 rejection was reproduced with exit code 2 against its original commit.
+- Fresh Python 3.12 visualization environment installed from `visualization/requirements-lock.txt`; `pip check` passed. Visualization tests: 47 passed, 4 skipped. Public saved figures and all 26 panels regenerated; the 20-record figure manifest correctly blocks F07/F12.
+- Dataset preparation tests: 9 passed. Saved RQ result verification passed; the saved fixture verified 8 files with zero model calls. Table 1–4 regeneration passed, and the Task 7C Table 2 exporter produced the documented frozen metrics.
+- Publication checksum manifest: 80/80 passed. M4 CPU and visualization environments both passed `pip check`. README/document local links and `git diff --check` passed.
+- Fetched `origin/main` at `80eadadb87a32823f7c4771f0c17f8979b330528` and merged it into this candidate. The candidate retains the fuller M6 materials and team attribution.
 
 ## Reproduction boundary and pending work
 
@@ -22,4 +23,4 @@
 - The Zenodo DOI and authoritative dataset manifest are pending from the separate recovery effort. The existing preparation command can validate and map that package when supplied.
 - The report TeX source is not a finished manuscript. Authors need to reconcile its RQ2 table presentation with the verified Table 2 export and approve contribution/citation prose.
 - Repository history was not rewritten. The previously documented restricted reviewer archive remains reachable in historical Git objects; this branch does not remove it.
-- Remote fetch was unavailable during preparation, so this candidate is reconciled only against the locally known `origin/main` and release branch refs. No PR has been opened and no tag or release has been created.
+- No PR has been opened and no tag or release has been created. Repository history remains unchanged; the previously documented reviewer archive is still present in historical objects.
