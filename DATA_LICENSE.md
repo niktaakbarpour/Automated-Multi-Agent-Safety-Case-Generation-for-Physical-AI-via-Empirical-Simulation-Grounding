@@ -13,6 +13,7 @@ The repository contains frozen, often sanitized or pseudonymized experimental ro
 - RQ4 confidential review bindings, blind keys, and original response bundles are not included.
 - F07 trajectory and approved-label inputs and F12 bound RQ4 detail inputs are unavailable in the public repository. Their exporters stop with an explicit blocked status when these inputs are absent.
 - Pretrained model weights are obtained from their upstream model repositories and remain subject to those repositories' terms and access requirements.
+- LIBERO's upstream README identifies code as MIT and demonstrations as CC BY 4.0, while Hugging Face dataset cards have been reported as Apache-2.0. This conflict is tracked in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); obtain upstream clarification before redistributing those datasets.
 
 ## Local dataset interface
 
@@ -22,6 +23,8 @@ When an authorized dataset package is available, set `M6_DATA_ROOT` to its extra
 python scripts/prepare_datasets.py --data-root "$M6_DATA_ROOT" --manifest "$M6_DATA_ROOT/M6_DATA_MANIFEST.json"
 ```
 
-The manifest format uses repository-relative paths, byte sizes, and SHA-256 digests. The validator does not download or copy large datasets. It reports missing, size-mismatched, and digest-mismatched inputs without printing file contents. No Zenodo DOI has been assigned in this repository. When the separately managed dataset release publishes, its DOI, archive name, access terms, and authoritative digest must be added here and to the manifest documentation before a download command is advertised.
+The manifest contains `files` entries with `path`, `size_bytes`, `sha256`, and an optional `destination` relative to the experiment input root. Validation rejects missing files, wrong sizes or hashes, duplicate paths, traversal, and symlink escapes. Once the entire manifest validates, `--prepare-to /path/to/experiment-inputs` maps each file to its destination using symlinks by default; use `--mode copy` only if the experiment requires physical copies. The script refuses to overwrite an existing path. A passing local-manifest test does not establish dataset provenance: obtain the manifest and hashes from the authorized dataset owner.
+
+No Zenodo DOI has been assigned in this repository. When the separate dataset release publishes, integration still requires adding its verified DOI, archive filename, access terms, archive SHA-256, and a tested download/extraction path. The downloader must then validate the archive before extraction and pass the extracted files through the same manifest validator. Until that step is complete, no Zenodo download command is advertised.
 
 Do not redistribute source recordings, benchmark assets, reviewer submissions, or model weights unless their owners' current terms explicitly allow it.

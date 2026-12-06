@@ -21,10 +21,11 @@ from facts import (
  xml_info,
 )
 from identifiers import Registry
+from source_paths import source_results_root
 
 
 def collect(project):
- project=Path(project);cfg=load(project/'config/project.json');assert cfg['current_stage']=='execution_inventory_only' and cfg['llm_enabled'] is False and cfg['create_safety_records'] is False;source=Path(cfg['source_results']).resolve();summary=load(source/'summary.json');rootmeta=load(source/'run_metadata.json');assert rootmeta['checkpoint']==cfg['expected_checkpoint'],'Wrong checkpoint'
+ project=Path(project);cfg=load(project/'config/project.json');assert cfg['current_stage']=='execution_inventory_only' and cfg['llm_enabled'] is False and cfg['create_safety_records'] is False;source=source_results_root(project);summary=load(source/'summary.json');rootmeta=load(source/'run_metadata.json');assert rootmeta['checkpoint']==cfg['expected_checkpoint'],'Wrong checkpoint'
  for suite,expected in cfg['expected_success_percent'].items():
   s=summary['per_suite'][suite];assert round(100*s['passed']/s['completed'],8)==expected,'Wrong suite results'
  tokenizer=Tokenizer.from_file(str(project/'evidence/tokenizer/tokenizer.json'));assert sha(project/'evidence/tokenizer/tokenizer.json')==rootmeta['checkpoint_files']['tokenizer.json']['sha256'];tasks=[];runs=[];registrations=[];sources={};instruction_diffs=[];prompt_issues=[];h5_annotation_hits=[];start=time.time()

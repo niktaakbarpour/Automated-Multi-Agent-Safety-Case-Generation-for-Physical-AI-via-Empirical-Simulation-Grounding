@@ -13,6 +13,6 @@
 
 ## Recorded execution inventory utilities
 
-`pipeline.sh` inspects the saved inventory and source transitions. `run.sh` collects the original inventory, and `collect.sh` redirects its log to `reports/collection.log`. These commands use the active Python environment or `PYTHON`. For source-dependent commands, point `config/project.json`'s `source_results` to the local root of the original recordings, containing `summary.json`, `run_metadata.json` and the recorded run files. The checked-in value is the original Hestia location.
+`pipeline.sh` inspects the saved inventory and source transitions. `run.sh` collects the original inventory, and `collect.sh` redirects its log to `reports/collection.log`. These commands use the active Python environment or `PYTHON`. For source-dependent commands, set `M6_SOURCE_RESULTS` to an authorized local root containing `summary.json`, `run_metadata.json` and the recorded run files. Historical reports preserve their original source bindings; the active configuration no longer contains a workstation path.
 
 `audit.sh SOURCE_RESULTS OUTPUT_JSON` inventories existing annotation keys in those recordings. Choose a new output path to preserve the saved audit. Historical pilot runtime settings in `config/requirement_generation*.json` describe their original model cache and environment.

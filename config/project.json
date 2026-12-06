@@ -1,7 +1,7 @@
 {
   "project_id": "trustworthy_project",
   "schema_version": "1.0.0",
-  "source_results": "/disk/1/data/niktakbr/openvla-7b-oft-finetuned-libero-spatial-object-goal-10-libero",
+  "source_results": null,
   "expected_checkpoint": "moojink/openvla-7b-oft-finetuned-libero-spatial-object-goal-10",
   "expected_success_percent": {
     "goal": 96.4,

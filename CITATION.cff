@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite this software and the associated manuscript using the verified bibliographic details supplied by the authors."
+title: "Automated Multi-Agent Safety-Case Generation for Physical AI via Empirical Simulation Grounding"
+authors:
+  - family-names: Akbarpour
+    given-names: Nikta
+  - family-names: Hashemi
+    given-names: Alex
+  - family-names: Elewi
+    given-names: Ryiad
+type: software
+license: MIT
+abstract: >-
+  Repository and experimental artifacts for a framework that generates and
+  evaluates evidence-grounded safety arguments from recorded robot simulation
+  data. The results are bounded development evaluations and do not establish
+  physical safety.

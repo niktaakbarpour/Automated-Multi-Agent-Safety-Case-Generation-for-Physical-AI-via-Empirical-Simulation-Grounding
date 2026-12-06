@@ -3,9 +3,10 @@ import argparse,json
 from pathlib import Path
 from facts import load,save
 from evidence import transition
+from source_paths import source_results_root
 
 def validate(p):
- tasks=load(p/'data/tasks.json')['records'];runs=load(p/'data/runs.json')['records'];cfg=load(p/'config/project.json')
+ tasks=load(p/'data/tasks.json')['records'];runs=load(p/'data/runs.json')['records'];cfg=load(p/'config/project.json');source_root=source_results_root(p)
  assert len(tasks)==40 and len(runs)==2000
  tids={t['task_id']:t for t in tasks};rids={r['run_id']:r for r in runs}
  assert len(tids)==40 and len(rids)==2000
@@ -13,7 +14,7 @@ def validate(p):
   assert r['run_id'] in tids[r['task_id']]['run_ids']
   assert r['safety_assessment']['status']=='not_assessed' and r['safety_assessment']['violations'] is None
   assert all(o['body_id'] is not None for o in r['objects'])
-  assert (Path(cfg['source_results'])/r['evidence']['trajectory']['source_relative_path']).stat().st_size==r['evidence']['trajectory']['bytes']
+  assert (source_root/r['evidence']['trajectory']['source_relative_path']).stat().st_size==r['evidence']['trajectory']['bytes']
  for n in ['requirements','proposed_requirements','cases','claims','events','objections']:
   assert load(p/'data'/(n+'.json'))['records']==[],n+' must be empty'
  registry=load(p/'data/identifier_registry.json')['records']

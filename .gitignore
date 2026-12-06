@@ -32,3 +32,6 @@ figures/generated/
 /reports/fall_review_20261016/*.b64
 /reports/fall_review_v2_20261016/*.b64
 !requirements-m4-cpu.lock
+
+# Private human-review submissions must remain outside version control.
+/evaluation/r1_v3_ai_assisted_human_verification_20261030/human_evaluator_2/source_ai/reviewer_2_R1_20_return.zip
