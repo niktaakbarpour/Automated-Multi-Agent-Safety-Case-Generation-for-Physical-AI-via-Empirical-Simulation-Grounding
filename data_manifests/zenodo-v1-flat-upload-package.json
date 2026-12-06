@@ -1,0 +1,498 @@
+{
+  "schema_version": "m6-zenodo-flat-upload/1",
+  "publication_status": "prepared_not_published",
+  "doi": null,
+  "original_manifest": "data_manifests/zenodo-v1-public-inventory.csv",
+  "original_package": {
+    "inventory_file_sha256": "dbdc1888ad17dee392e234bca1dd0c496451d026e217b794bb30a391ef959071",
+    "checksums_file_sha256": "d0c4cbe19a5833c85bedd4dd3a460193563aa1bd51bf09105dec1a0c7befe41f",
+    "manifest_entries": 58,
+    "record_file_count": 60,
+    "total_bytes": 1786743293
+  },
+  "record_file_count": 29,
+  "total_bytes": 1786412567,
+  "files": [
+    {
+      "upload_path": "ATTRIBUTION.md",
+      "kind": "file",
+      "dataset_paths": [
+        "ATTRIBUTION.md"
+      ],
+      "size_bytes": 3897,
+      "sha256": "d7a69fb7218cea091a1dd974c0f64ef1e2d737275c595cc1ed4fafaa9d2588a8"
+    },
+    {
+      "upload_path": "CITATION.md",
+      "kind": "file",
+      "dataset_paths": [
+        "CITATION.md"
+      ],
+      "size_bytes": 589,
+      "sha256": "6d86a8d6d153e81ea7e58bd429f505e1a5ab5f993b1f7e9b9061ab942a81c901"
+    },
+    {
+      "upload_path": "DATASET-CARD.md",
+      "kind": "file",
+      "dataset_paths": [
+        "DATASET-CARD.md"
+      ],
+      "size_bytes": 5262,
+      "sha256": "f079f65b82e942109ac43643882d0d015a927479b72ec69fde7f9eafbf450ca1"
+    },
+    {
+      "upload_path": "INVENTORY.csv",
+      "kind": "file",
+      "dataset_paths": [
+        "INVENTORY.csv"
+      ],
+      "size_bytes": 19267,
+      "sha256": "dbdc1888ad17dee392e234bca1dd0c496451d026e217b794bb30a391ef959071"
+    },
+    {
+      "upload_path": "LICENSE",
+      "kind": "file",
+      "dataset_paths": [
+        "LICENSE"
+      ],
+      "size_bytes": 547,
+      "sha256": "a1123aeec540dd638fe04e31c71bc96ece747b73541d55edb419c1b29c1d4a60"
+    },
+    {
+      "upload_path": "LICENSE-CODE-MIT.txt",
+      "kind": "file",
+      "dataset_paths": [
+        "LICENSE-CODE-MIT.txt"
+      ],
+      "size_bytes": 1120,
+      "sha256": "da9e149c712212b3464ff7bc13a676ef71c56302c29aaeeade143166670c8940"
+    },
+    {
+      "upload_path": "LIMITATIONS-AND-EXCLUSIONS.md",
+      "kind": "file",
+      "dataset_paths": [
+        "LIMITATIONS-AND-EXCLUSIONS.md"
+      ],
+      "size_bytes": 6768,
+      "sha256": "cb03eec41f51ba349f17cfc52f55be8930413e50310ef70bc69cf019351f2458"
+    },
+    {
+      "upload_path": "M4-ARTIFACT-COVERAGE.csv",
+      "kind": "file",
+      "dataset_paths": [
+        "M4-ARTIFACT-COVERAGE.csv"
+      ],
+      "size_bytes": 5297,
+      "sha256": "8e978a1ff6d06ce515839652acdd460c713e313b8f0e28eb5613a4da2da76882"
+    },
+    {
+      "upload_path": "PROVENANCE.csv",
+      "kind": "file",
+      "dataset_paths": [
+        "PROVENANCE.csv"
+      ],
+      "size_bytes": 134735,
+      "sha256": "47fd76e94b8905e93bab0d8162b3ae8732201bee002c3e9dc4b41e50d32f3680"
+    },
+    {
+      "upload_path": "README.md",
+      "kind": "file",
+      "dataset_paths": [
+        "README.md"
+      ],
+      "size_bytes": 5561,
+      "sha256": "f89b8aa7942f4e9d1b5b1fc8d247a438fff7d84aa49496874e9783a4d0b2756c"
+    },
+    {
+      "upload_path": "RECOVERED-CORPUS-DISPOSITION.csv",
+      "kind": "file",
+      "dataset_paths": [
+        "RECOVERED-CORPUS-DISPOSITION.csv"
+      ],
+      "size_bytes": 132643,
+      "sha256": "ed47453a4304758afe2ec89f2d67d48e66d283b7638824c1a5cb6ed7ed463781"
+    },
+    {
+      "upload_path": "REPLAY-STATUS.json",
+      "kind": "file",
+      "dataset_paths": [
+        "REPLAY-STATUS.json"
+      ],
+      "size_bytes": 1579,
+      "sha256": "c6f69e83448a22c084994a8aae9a3a21672ac8bed7f853f72d21c3c92c584ddf"
+    },
+    {
+      "upload_path": "REPRODUCIBILITY.md",
+      "kind": "file",
+      "dataset_paths": [
+        "REPRODUCIBILITY.md"
+      ],
+      "size_bytes": 7263,
+      "sha256": "ed34e031dd6573e3d6100178f94a9f67c9feed742c269da281af6803c0fc740b"
+    },
+    {
+      "upload_path": "SHA256SUMS.txt",
+      "kind": "file",
+      "dataset_paths": [
+        "SHA256SUMS.txt"
+      ],
+      "size_bytes": 6296,
+      "sha256": "d0c4cbe19a5833c85bedd4dd3a460193563aa1bd51bf09105dec1a0c7befe41f"
+    },
+    {
+      "upload_path": "ZENODO-DESCRIPTION.md",
+      "kind": "file",
+      "dataset_paths": [
+        "ZENODO-DESCRIPTION.md"
+      ],
+      "size_bytes": 2880,
+      "sha256": "bc32284ca5b952e98d2daa18dd5e7a2ab6ea1aaf324310320787c1db9d514d00"
+    },
+    {
+      "upload_path": "ZENODO-METADATA-DRAFT.md",
+      "kind": "file",
+      "dataset_paths": [
+        "ZENODO-METADATA-DRAFT.md"
+      ],
+      "size_bytes": 1564,
+      "sha256": "56b699fd512b8b8cc30d8b41a67f07e73045baeea6552c74219b09fecc56b25b"
+    },
+    {
+      "upload_path": "human-reference.tar.gz",
+      "kind": "archive",
+      "dataset_paths": [
+        "human-reference/Integrated/GSN/AGREEMENT.json",
+        "human-reference/Integrated/GSN/FINAL_JUDGMENTS.json",
+        "human-reference/Integrated/GSN/GSN_REVIEW_RECONCILED.csv",
+        "human-reference/Integrated/GSN/GSN_REVIEW_reviewer_01.csv",
+        "human-reference/Integrated/GSN/GSN_REVIEW_reviewer_02.csv",
+        "human-reference/PROVENANCE.csv",
+        "human-reference/README.md",
+        "human-reference/RQ1/approved_reference/README.md",
+        "human-reference/RQ1/approved_reference/final_anonymized_decisions.csv",
+        "human-reference/RQ1/approved_reference/individual_anonymized_judgments.csv",
+        "human-reference/RQ2/anonymized/R1_CASE_MANIFEST.csv",
+        "human-reference/RQ2/anonymized/R1_EVIDENCE_NOTES.md",
+        "human-reference/RQ2/anonymized/R1_METRICS.json",
+        "human-reference/RQ2/anonymized/R1_RESULTS.csv",
+        "human-reference/RQ2/anonymized/R1_REVIEW_RECORDS.csv",
+        "human-reference/RQ2/task7c/COHORT_ACCOUNTING.csv",
+        "human-reference/RQ2/task7c/CONFUSION_MATRIX.csv",
+        "human-reference/RQ2/task7c/PROVENANCE.json",
+        "human-reference/RQ2/task7c/REPORT.md",
+        "human-reference/RQ2/task7c/SCORING_INPUTS_PUBLIC.csv",
+        "human-reference/RQ4/anonymized/ANONYMIZED_ITEM_JUDGMENTS.csv",
+        "human-reference/RQ4/anonymized/RQ4_ERROR_ANALYSIS.md",
+        "human-reference/RQ4/anonymized/RQ4_FINALIZATION_REPORT.md",
+        "human-reference/RQ4/anonymized/RQ4_LATEX_TABLE.tex",
+        "human-reference/RQ4/anonymized/RQ4_MANUSCRIPT_TABLES.md",
+        "human-reference/RQ4/anonymized/RQ4_NUMERICAL_SUMMARY.json",
+        "human-reference/RQ4/anonymized/RQ4_PER_CASE.csv",
+        "human-reference/RQ4/anonymized/RQ4_PER_OUTPUT.csv",
+        "human-reference/RQ4/anonymized/RQ4_PROVENANCE_PUBLIC.json",
+        "human-reference/RQ4/anonymized/RQ4_PUBLICATION_AUDIT.md",
+        "human-reference/RQ4/anonymized/RQ4_SCORING_VALIDATION_PUBLIC.json",
+        "human-reference/RQ4/anonymized/RQ4_SUMMARY.csv",
+        "human-reference/RQ4/anonymized/blind_item_to_output_association.csv",
+        "human-reference/RQ4/anonymized/validate_public_results.py"
+      ],
+      "size_bytes": 46143,
+      "sha256": "ca94b8f0dfe376e74075d2817288da3afc9c1e6af813dd9891d4c748f0fb1484"
+    },
+    {
+      "upload_path": "numerical_rollouts.h5",
+      "kind": "file",
+      "dataset_paths": [
+        "data/numerical_rollouts.h5"
+      ],
+      "size_bytes": 359410749,
+      "sha256": "8ec64a30c763b06a8db2f613c74a14ffbcde8842427b7535403dfa5ce6224936"
+    },
+    {
+      "upload_path": "research-artifacts-members.csv",
+      "kind": "file",
+      "dataset_paths": [
+        "research-artifacts-members.csv"
+      ],
+      "size_bytes": 70799,
+      "sha256": "b2f12945d1cd27d75a07fa0f2a60689d9cdaa240d0e11b153ffa46d23ec726e3"
+    },
+    {
+      "upload_path": "research-artifacts.tar.gz",
+      "kind": "file",
+      "dataset_paths": [
+        "research-artifacts.tar.gz"
+      ],
+      "size_bytes": 2199549,
+      "sha256": "cf3838639dc36e2c0db17617257854226700f228a175a983e97423c5e659abf0"
+    },
+    {
+      "upload_path": "rq1_catalogue.sqlite",
+      "kind": "file",
+      "dataset_paths": [
+        "data/rq1_catalogue.sqlite"
+      ],
+      "size_bytes": 2572288,
+      "sha256": "ff9fe4d422c274f3f109d76ae21b91d9d6364fd568f52ce7b5fa1501bbcbae0e"
+    },
+    {
+      "upload_path": "rq1_expanded.sqlite",
+      "kind": "file",
+      "dataset_paths": [
+        "data/rq1_expanded.sqlite"
+      ],
+      "size_bytes": 1411190784,
+      "sha256": "f6dbea047ad16c5420c34ff002e068e4ade41ab52806c936816aaf7019f303c8"
+    },
+    {
+      "upload_path": "scripts.tar.gz",
+      "kind": "archive",
+      "dataset_paths": [
+        "scripts/build_numeric_projection.py"
+      ],
+      "size_bytes": 2940,
+      "sha256": "b5e8c07511891fb7fd9f9a4e4fb8f79d1d5c4deff610146249c87876790498c0"
+    },
+    {
+      "upload_path": "supplemental-rq4-machine-only-results.csv",
+      "kind": "file",
+      "dataset_paths": [
+        "supplemental-rq4-machine-only-results.csv"
+      ],
+      "size_bytes": 481,
+      "sha256": "5bfef7d9ab1495a01634666cd9fd8dd431d2ccb3a0f5f58e771aa9186cbf6785"
+    },
+    {
+      "upload_path": "supplemental-terminal5-members.csv",
+      "kind": "file",
+      "dataset_paths": [
+        "supplemental-terminal5-members.csv"
+      ],
+      "size_bytes": 62229,
+      "sha256": "3f93ec056a56e1c5820fdf9e7e74eb2f4c5f0dc2527d86f8269614bf880ee93a"
+    },
+    {
+      "upload_path": "supplemental-terminal5-research-artifacts.tar.gz",
+      "kind": "file",
+      "dataset_paths": [
+        "supplemental-terminal5-research-artifacts.tar.gz"
+      ],
+      "size_bytes": 8793927,
+      "sha256": "9251c2d1433499180435c8cade5256dcdf15cd80403f24eb80dfafcf5c307f78"
+    },
+    {
+      "upload_path": "trajectory_source_map.csv",
+      "kind": "file",
+      "dataset_paths": [
+        "data/trajectory_source_map.csv"
+      ],
+      "size_bytes": 1719422,
+      "sha256": "cbd95a9f8dfa0e1c7bd55a1c106759a2528c66d42c5161f167b38af6d48e3804"
+    }
+  ],
+  "upload_inventory": {
+    "upload_path": "UPLOAD-INVENTORY.csv",
+    "kind": "manifest",
+    "dataset_paths": [],
+    "size_bytes": 5510,
+    "sha256": "06240cbc07bedc2d3c22f2b871d09a936c0c2ae1efe0614c46de10dd66f48a95"
+  },
+  "upload_checksums": {
+    "upload_path": "UPLOAD-SHA256SUMS.txt",
+    "kind": "manifest",
+    "dataset_paths": [],
+    "size_bytes": 2478,
+    "sha256": "74d10ad10ea910bbeb6e2fad2b80fc90df80db48aa94c8684fdde3ed567ca619"
+  },
+  "inventory_rows": [
+    {
+      "upload_path": "ATTRIBUTION.md",
+      "kind": "file",
+      "size_bytes": "3897",
+      "sha256": "d7a69fb7218cea091a1dd974c0f64ef1e2d737275c595cc1ed4fafaa9d2588a8",
+      "dataset_paths": "[\"ATTRIBUTION.md\"]"
+    },
+    {
+      "upload_path": "CITATION.md",
+      "kind": "file",
+      "size_bytes": "589",
+      "sha256": "6d86a8d6d153e81ea7e58bd429f505e1a5ab5f993b1f7e9b9061ab942a81c901",
+      "dataset_paths": "[\"CITATION.md\"]"
+    },
+    {
+      "upload_path": "DATASET-CARD.md",
+      "kind": "file",
+      "size_bytes": "5262",
+      "sha256": "f079f65b82e942109ac43643882d0d015a927479b72ec69fde7f9eafbf450ca1",
+      "dataset_paths": "[\"DATASET-CARD.md\"]"
+    },
+    {
+      "upload_path": "INVENTORY.csv",
+      "kind": "file",
+      "size_bytes": "19267",
+      "sha256": "dbdc1888ad17dee392e234bca1dd0c496451d026e217b794bb30a391ef959071",
+      "dataset_paths": "[\"INVENTORY.csv\"]"
+    },
+    {
+      "upload_path": "LICENSE",
+      "kind": "file",
+      "size_bytes": "547",
+      "sha256": "a1123aeec540dd638fe04e31c71bc96ece747b73541d55edb419c1b29c1d4a60",
+      "dataset_paths": "[\"LICENSE\"]"
+    },
+    {
+      "upload_path": "LICENSE-CODE-MIT.txt",
+      "kind": "file",
+      "size_bytes": "1120",
+      "sha256": "da9e149c712212b3464ff7bc13a676ef71c56302c29aaeeade143166670c8940",
+      "dataset_paths": "[\"LICENSE-CODE-MIT.txt\"]"
+    },
+    {
+      "upload_path": "LIMITATIONS-AND-EXCLUSIONS.md",
+      "kind": "file",
+      "size_bytes": "6768",
+      "sha256": "cb03eec41f51ba349f17cfc52f55be8930413e50310ef70bc69cf019351f2458",
+      "dataset_paths": "[\"LIMITATIONS-AND-EXCLUSIONS.md\"]"
+    },
+    {
+      "upload_path": "M4-ARTIFACT-COVERAGE.csv",
+      "kind": "file",
+      "size_bytes": "5297",
+      "sha256": "8e978a1ff6d06ce515839652acdd460c713e313b8f0e28eb5613a4da2da76882",
+      "dataset_paths": "[\"M4-ARTIFACT-COVERAGE.csv\"]"
+    },
+    {
+      "upload_path": "PROVENANCE.csv",
+      "kind": "file",
+      "size_bytes": "134735",
+      "sha256": "47fd76e94b8905e93bab0d8162b3ae8732201bee002c3e9dc4b41e50d32f3680",
+      "dataset_paths": "[\"PROVENANCE.csv\"]"
+    },
+    {
+      "upload_path": "README.md",
+      "kind": "file",
+      "size_bytes": "5561",
+      "sha256": "f89b8aa7942f4e9d1b5b1fc8d247a438fff7d84aa49496874e9783a4d0b2756c",
+      "dataset_paths": "[\"README.md\"]"
+    },
+    {
+      "upload_path": "RECOVERED-CORPUS-DISPOSITION.csv",
+      "kind": "file",
+      "size_bytes": "132643",
+      "sha256": "ed47453a4304758afe2ec89f2d67d48e66d283b7638824c1a5cb6ed7ed463781",
+      "dataset_paths": "[\"RECOVERED-CORPUS-DISPOSITION.csv\"]"
+    },
+    {
+      "upload_path": "REPLAY-STATUS.json",
+      "kind": "file",
+      "size_bytes": "1579",
+      "sha256": "c6f69e83448a22c084994a8aae9a3a21672ac8bed7f853f72d21c3c92c584ddf",
+      "dataset_paths": "[\"REPLAY-STATUS.json\"]"
+    },
+    {
+      "upload_path": "REPRODUCIBILITY.md",
+      "kind": "file",
+      "size_bytes": "7263",
+      "sha256": "ed34e031dd6573e3d6100178f94a9f67c9feed742c269da281af6803c0fc740b",
+      "dataset_paths": "[\"REPRODUCIBILITY.md\"]"
+    },
+    {
+      "upload_path": "SHA256SUMS.txt",
+      "kind": "file",
+      "size_bytes": "6296",
+      "sha256": "d0c4cbe19a5833c85bedd4dd3a460193563aa1bd51bf09105dec1a0c7befe41f",
+      "dataset_paths": "[\"SHA256SUMS.txt\"]"
+    },
+    {
+      "upload_path": "ZENODO-DESCRIPTION.md",
+      "kind": "file",
+      "size_bytes": "2880",
+      "sha256": "bc32284ca5b952e98d2daa18dd5e7a2ab6ea1aaf324310320787c1db9d514d00",
+      "dataset_paths": "[\"ZENODO-DESCRIPTION.md\"]"
+    },
+    {
+      "upload_path": "ZENODO-METADATA-DRAFT.md",
+      "kind": "file",
+      "size_bytes": "1564",
+      "sha256": "56b699fd512b8b8cc30d8b41a67f07e73045baeea6552c74219b09fecc56b25b",
+      "dataset_paths": "[\"ZENODO-METADATA-DRAFT.md\"]"
+    },
+    {
+      "upload_path": "human-reference.tar.gz",
+      "kind": "archive",
+      "size_bytes": "46143",
+      "sha256": "ca94b8f0dfe376e74075d2817288da3afc9c1e6af813dd9891d4c748f0fb1484",
+      "dataset_paths": "[\"human-reference/Integrated/GSN/AGREEMENT.json\",\"human-reference/Integrated/GSN/FINAL_JUDGMENTS.json\",\"human-reference/Integrated/GSN/GSN_REVIEW_RECONCILED.csv\",\"human-reference/Integrated/GSN/GSN_REVIEW_reviewer_01.csv\",\"human-reference/Integrated/GSN/GSN_REVIEW_reviewer_02.csv\",\"human-reference/PROVENANCE.csv\",\"human-reference/README.md\",\"human-reference/RQ1/approved_reference/README.md\",\"human-reference/RQ1/approved_reference/final_anonymized_decisions.csv\",\"human-reference/RQ1/approved_reference/individual_anonymized_judgments.csv\",\"human-reference/RQ2/anonymized/R1_CASE_MANIFEST.csv\",\"human-reference/RQ2/anonymized/R1_EVIDENCE_NOTES.md\",\"human-reference/RQ2/anonymized/R1_METRICS.json\",\"human-reference/RQ2/anonymized/R1_RESULTS.csv\",\"human-reference/RQ2/anonymized/R1_REVIEW_RECORDS.csv\",\"human-reference/RQ2/task7c/COHORT_ACCOUNTING.csv\",\"human-reference/RQ2/task7c/CONFUSION_MATRIX.csv\",\"human-reference/RQ2/task7c/PROVENANCE.json\",\"human-reference/RQ2/task7c/REPORT.md\",\"human-reference/RQ2/task7c/SCORING_INPUTS_PUBLIC.csv\",\"human-reference/RQ4/anonymized/ANONYMIZED_ITEM_JUDGMENTS.csv\",\"human-reference/RQ4/anonymized/RQ4_ERROR_ANALYSIS.md\",\"human-reference/RQ4/anonymized/RQ4_FINALIZATION_REPORT.md\",\"human-reference/RQ4/anonymized/RQ4_LATEX_TABLE.tex\",\"human-reference/RQ4/anonymized/RQ4_MANUSCRIPT_TABLES.md\",\"human-reference/RQ4/anonymized/RQ4_NUMERICAL_SUMMARY.json\",\"human-reference/RQ4/anonymized/RQ4_PER_CASE.csv\",\"human-reference/RQ4/anonymized/RQ4_PER_OUTPUT.csv\",\"human-reference/RQ4/anonymized/RQ4_PROVENANCE_PUBLIC.json\",\"human-reference/RQ4/anonymized/RQ4_PUBLICATION_AUDIT.md\",\"human-reference/RQ4/anonymized/RQ4_SCORING_VALIDATION_PUBLIC.json\",\"human-reference/RQ4/anonymized/RQ4_SUMMARY.csv\",\"human-reference/RQ4/anonymized/blind_item_to_output_association.csv\",\"human-reference/RQ4/anonymized/validate_public_results.py\"]"
+    },
+    {
+      "upload_path": "numerical_rollouts.h5",
+      "kind": "file",
+      "size_bytes": "359410749",
+      "sha256": "8ec64a30c763b06a8db2f613c74a14ffbcde8842427b7535403dfa5ce6224936",
+      "dataset_paths": "[\"data/numerical_rollouts.h5\"]"
+    },
+    {
+      "upload_path": "research-artifacts-members.csv",
+      "kind": "file",
+      "size_bytes": "70799",
+      "sha256": "b2f12945d1cd27d75a07fa0f2a60689d9cdaa240d0e11b153ffa46d23ec726e3",
+      "dataset_paths": "[\"research-artifacts-members.csv\"]"
+    },
+    {
+      "upload_path": "research-artifacts.tar.gz",
+      "kind": "file",
+      "size_bytes": "2199549",
+      "sha256": "cf3838639dc36e2c0db17617257854226700f228a175a983e97423c5e659abf0",
+      "dataset_paths": "[\"research-artifacts.tar.gz\"]"
+    },
+    {
+      "upload_path": "rq1_catalogue.sqlite",
+      "kind": "file",
+      "size_bytes": "2572288",
+      "sha256": "ff9fe4d422c274f3f109d76ae21b91d9d6364fd568f52ce7b5fa1501bbcbae0e",
+      "dataset_paths": "[\"data/rq1_catalogue.sqlite\"]"
+    },
+    {
+      "upload_path": "rq1_expanded.sqlite",
+      "kind": "file",
+      "size_bytes": "1411190784",
+      "sha256": "f6dbea047ad16c5420c34ff002e068e4ade41ab52806c936816aaf7019f303c8",
+      "dataset_paths": "[\"data/rq1_expanded.sqlite\"]"
+    },
+    {
+      "upload_path": "scripts.tar.gz",
+      "kind": "archive",
+      "size_bytes": "2940",
+      "sha256": "b5e8c07511891fb7fd9f9a4e4fb8f79d1d5c4deff610146249c87876790498c0",
+      "dataset_paths": "[\"scripts/build_numeric_projection.py\"]"
+    },
+    {
+      "upload_path": "supplemental-rq4-machine-only-results.csv",
+      "kind": "file",
+      "size_bytes": "481",
+      "sha256": "5bfef7d9ab1495a01634666cd9fd8dd431d2ccb3a0f5f58e771aa9186cbf6785",
+      "dataset_paths": "[\"supplemental-rq4-machine-only-results.csv\"]"
+    },
+    {
+      "upload_path": "supplemental-terminal5-members.csv",
+      "kind": "file",
+      "size_bytes": "62229",
+      "sha256": "3f93ec056a56e1c5820fdf9e7e74eb2f4c5f0dc2527d86f8269614bf880ee93a",
+      "dataset_paths": "[\"supplemental-terminal5-members.csv\"]"
+    },
+    {
+      "upload_path": "supplemental-terminal5-research-artifacts.tar.gz",
+      "kind": "file",
+      "size_bytes": "8793927",
+      "sha256": "9251c2d1433499180435c8cade5256dcdf15cd80403f24eb80dfafcf5c307f78",
+      "dataset_paths": "[\"supplemental-terminal5-research-artifacts.tar.gz\"]"
+    },
+    {
+      "upload_path": "trajectory_source_map.csv",
+      "kind": "file",
+      "size_bytes": "1719422",
+      "sha256": "cbd95a9f8dfa0e1c7bd55a1c106759a2528c66d42c5161f167b38af6d48e3804",
+      "dataset_paths": "[\"data/trajectory_source_map.csv\"]"
+    }
+  ]
+}

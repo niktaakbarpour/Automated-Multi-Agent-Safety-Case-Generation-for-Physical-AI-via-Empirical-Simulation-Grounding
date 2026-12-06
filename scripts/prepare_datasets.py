@@ -294,6 +294,7 @@ def download_zenodo(
     data_root: Path,
     manifest_path: Path = DEFAULT_MANIFEST,
     package_config_path: Path = DEFAULT_PACKAGE_CONFIG,
+    flat_upload_config_path: Path | None = None,
 ) -> list[tuple[Path, Path]]:
     """Download a published public record by DOI, checking every file before rename."""
     requested_doi = _normalize_doi(doi)
@@ -309,13 +310,26 @@ def download_zenodo(
 
     root = data_root.resolve(strict=False)
     expected: dict[str, tuple[int, str]] = {}
-    for row in rows:
-        name = _relative_path(row.get("path"), "inventory file path").as_posix()
-        expected[name] = (int(row.get("bytes", row.get("size_bytes"))), str(row["sha256"]).lower())
-    inventory_name = str(config["inventory_file"])
-    checksum_name = str(config["checksums_file"])
-    expected[inventory_name] = (int(config["inventory_file_bytes"]), str(config["inventory_file_sha256"]))
-    expected[checksum_name] = (int(config["checksums_file_bytes"]), str(config["checksums_file_sha256"]))
+    flat_config = None
+    if flat_upload_config_path is not None:
+        from scripts.zenodo_flat_package import UPLOAD_CHECKSUMS, UPLOAD_INVENTORY, _load_flat_config
+        flat_config = _load_flat_config(flat_upload_config_path)
+        if flat_config.get("publication_status") != "published":
+            raise ValueError("the flat Zenodo candidate is not marked published; a reserved DOI is not downloadable yet")
+        if flat_config.get("doi") is None or _normalize_doi(str(flat_config["doi"])) != requested_doi:
+            raise ValueError("requested DOI differs from the DOI recorded for the flat dataset version")
+        for entry in flat_config["files"]:
+            expected[entry["upload_path"]] = (int(entry["size_bytes"]), str(entry["sha256"]).lower())
+        for entry in (flat_config["upload_inventory"], flat_config["upload_checksums"]):
+            expected[entry["upload_path"]] = (int(entry["size_bytes"]), str(entry["sha256"]).lower())
+    else:
+        for row in rows:
+            name = _relative_path(row.get("path"), "inventory file path").as_posix()
+            expected[name] = (int(row.get("bytes", row.get("size_bytes"))), str(row["sha256"]).lower())
+        inventory_name = str(config["inventory_file"])
+        checksum_name = str(config["checksums_file"])
+        expected[inventory_name] = (int(config["inventory_file_bytes"]), str(config["inventory_file_sha256"]))
+        expected[checksum_name] = (int(config["checksums_file_bytes"]), str(config["checksums_file_sha256"]))
 
     api_url = f"https://zenodo.org/api/records/{_record_id(requested_doi)}"
     try:
@@ -331,7 +345,8 @@ def download_zenodo(
     metadata = record.get("metadata") or {}
     if not isinstance(metadata, dict):
         raise ValueError("Zenodo record metadata is malformed")
-    if str(metadata.get("version")) != str(config["version"]):
+    expected_version = config["version"] if flat_config is None else "1.0.0"
+    if str(metadata.get("version")) != str(expected_version):
         raise ValueError("Zenodo record version does not match the checked-in public dataset manifest")
     title = str(metadata.get("title", ""))
     if not title.startswith("Automated Multi-Agent Safety-Case Generation for Physical AI"):
@@ -414,6 +429,10 @@ def download_zenodo(
                 partial.unlink(missing_ok=True)
             raise
 
+    if flat_upload_config_path is not None:
+        from scripts.zenodo_flat_package import validate_flat_upload
+        validate_flat_upload(data_root, flat_upload_config_path)
+        return []
     return validate_public_package(data_root, manifest_path, package_config_path)
 
 
@@ -453,6 +472,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--package-config", type=Path,
                         help="release metadata/config; enables full public-package validation and path mapping")
     parser.add_argument("--zenodo-doi", help="download only from this published Zenodo version DOI")
+    parser.add_argument("--flat-upload-config", type=Path,
+                        help="flat Zenodo upload layout config; validates/downloads it and enables reconstruction")
+    parser.add_argument("--reconstruct-to", type=Path,
+                        help="rebuild the original hierarchical dataset from a validated flat upload")
     parser.add_argument("--prepare-to", type=Path,
                         help="optional experiment input root for validated relative destinations")
     parser.add_argument("--mode", choices=("symlink", "copy"), default="symlink",
@@ -462,7 +485,23 @@ def main(argv: list[str] | None = None) -> int:
     if args.zenodo_doi and package_config is None:
         package_config = DEFAULT_PACKAGE_CONFIG
     try:
-        if args.zenodo_doi:
+        if args.flat_upload_config:
+            from scripts.zenodo_flat_package import FLAT_CONFIG, reconstruct_flat_upload, validate_flat_upload
+            flat_config = args.flat_upload_config
+            if args.zenodo_doi:
+                download_zenodo(args.zenodo_doi, args.data_root, args.manifest, package_config or DEFAULT_PACKAGE_CONFIG,
+                                flat_upload_config_path=flat_config)
+                print(f"PASS: downloaded and validated flat public dataset DOI {args.zenodo_doi}")
+            else:
+                validate_flat_upload(args.data_root, flat_config)
+                print("PASS: validated the flat Zenodo upload and upload-level checksums")
+            if args.reconstruct_to:
+                files = reconstruct_flat_upload(args.data_root, args.reconstruct_to, flat_config,
+                                                args.manifest, package_config or DEFAULT_PACKAGE_CONFIG)
+                print(f"PASS: reconstructed and validated {len(files)} original package files at {args.reconstruct_to}")
+            else:
+                files = []
+        elif args.zenodo_doi:
             files = download_zenodo(args.zenodo_doi, args.data_root, args.manifest, package_config)
             print(f"PASS: downloaded and validated public dataset DOI {args.zenodo_doi}")
         elif package_config:

@@ -3,7 +3,7 @@
 ## Included
 
 - Clean-machine Python 3.12 setup using pinned CPU and visualization dependencies, tested model download commands, and CPU/GPU resource requirements.
-- Dataset preparation instructions for an authorized local directory, with the exact public inventory, checksum list, package configuration, and destination map. DOI download is implemented but remains gated until the published DOI is supplied.
+- A flat 29-file Zenodo upload package preserving root documentation and archives, placing the four `data/` files at root, and packaging complete `human-reference/` and `scripts/` trees in gzip tar files. Original inventory/checksum sidecars remain intact and upload-level manifests are distinct. The downloader validates and reconstructs the original hierarchical 60-file dataset; DOI download remains gated until publication and DOI confirmation.
 - Exact saved-result, table, figure, integration, and experiment replay commands, with seeds, outputs, input prerequisites, and explicit CPU/GPU/human-decision boundaries.
 - Script inventory, editable integration workflow diagram, MIT license scope, third-party/data notices, citation metadata, and team contribution records.
 - Cleanup-branch result map and Table 2 exporter/CLI test, preserving their contribution history.
@@ -14,7 +14,7 @@
 - Frozen results can be checked and public CPU figures regenerated. This is not a claim that all original experiments can be replayed from a clean public clone.
 - M4 CPU command groups passed locally, including the 45-test revision/pipeline group, 37-test production/framework/regression group, and 12 Condition B binding tests. The historical pre-PR #63 rejection reproduced with exit code 2.
 - Visualization dependency lock installed in a fresh Python 3.12 environment; `pip check` passed. Visualization tests: 47 passed, 4 skipped. Twenty figure records and 26 panel outputs regenerated; F07 and F12 remained input-gated.
-- Dataset interface tests: 16 passed. The final public package passed all 59 checksum entries and the new interface validated the 60-file, 1,786,743,293-byte candidate; destination mapping is tested without copying data. Saved-result checks passed, including the 8-file fixture with zero model calls. Table 1–4 regeneration passed. All 80 publication checksums passed.
+- Dataset interface tests: 18 passed, including flat-layout round-trip and corruption rejection. Flat upload: 29 files, 1,786,412,567 bytes. Reconstructed dataset: exactly 60 files and 1,786,743,293 bytes; all 59 original checksum entries passed, including files from the approved anonymized scientific supplement. Saved-result checks passed, including the 8-file fixture with zero model calls. Table 1–4 regeneration passed. All 80 publication checksums passed.
 - README local links, M4/visualization `pip check`, and `git diff --check` passed. Latest fetched `origin/main` (`80eadadb87a32823f7c4771f0c17f8979b330528`) is merged into the candidate.
 
 ## Remaining boundaries

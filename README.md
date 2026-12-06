@@ -53,18 +53,18 @@ The exact direct and transitive pins are in [requirements-m4-cpu.lock](requireme
 
 ## 5. Dataset download and preparation
 
-The final combined Zenodo v1.0.0 package is prepared locally but **has not been deposited**; its reserved DOI has not yet been supplied. The checked-in configuration describes all 60 upload files (58 inventory rows, `INVENTORY.csv`, and `SHA256SUMS.txt`), totaling 1,786,743,293 bytes. Its 59 checksum entries cover the 58 inventory files and the inventory itself; the configuration pins the checksum manifest’s own size and digest. The authoritative files are [the final inventory](data_manifests/zenodo-v1-public-inventory.csv), [the checksum manifest](data_manifests/zenodo-v1-public-sha256sums.txt), and [the version/path configuration](data_manifests/zenodo-v1-public-package.json). The anonymized human-reference materials are included under `human-reference/` (the handoff counts 31 additional scientific artifacts); the original coordinator-only reviewer return archive and internal administrative drafts remain excluded.
+The final combined Zenodo v1.0.0 package is prepared locally but **has not been deposited**; its reserved DOI has not yet been supplied. The original hierarchical dataset contains 60 files (58 inventory rows, `INVENTORY.csv`, and `SHA256SUMS.txt`), totaling 1,786,743,293 bytes. Its 59 checksum entries cover the 58 inventory files and the inventory itself. The authoritative files are [the original inventory](data_manifests/zenodo-v1-public-inventory.csv), [the original checksum manifest](data_manifests/zenodo-v1-public-sha256sums.txt), and [the original version/path configuration](data_manifests/zenodo-v1-public-package.json). The Zenodo upload is a 29-file flat layout: the four `data/` inputs are at upload root, `human-reference/` and `scripts/` are preserved in two gzip tar archives, and root documentation and existing research archives stay individual files. [The flat upload configuration](data_manifests/zenodo-v1-flat-upload-package.json) maps every upload member back to the 60-file original layout. The anonymized human-reference materials are included; the original coordinator-only reviewer return archive and internal administrative drafts remain excluded.
 
 Keep downloaded and staged data outside the Git checkout. Validate a local copy of the public candidate with:
 
 ```sh
 export M6_DATA_ROOT=/path/to/public-dataset-v1
 export M6_RUN_INPUTS=/path/to/prepared-m6-inputs
-python scripts/prepare_datasets.py \
+python -m scripts.prepare_datasets \
   --data-root "$M6_DATA_ROOT" \
   --manifest data_manifests/zenodo-v1-public-inventory.csv \
   --package-config data_manifests/zenodo-v1-public-package.json
-python scripts/prepare_datasets.py \
+python -m scripts.prepare_datasets \
   --data-root "$M6_DATA_ROOT" \
   --manifest data_manifests/zenodo-v1-public-inventory.csv \
   --package-config data_manifests/zenodo-v1-public-package.json \
@@ -73,18 +73,29 @@ python scripts/prepare_datasets.py \
 
 The first command verifies all file sizes and SHA-256 values, the 59-line checksum sidecar, the exact 60-file package, and the package byte total. The second maps all 60 verified files to their package-relative paths by symlink (no extra 1.8 GB copy) under `$M6_RUN_INPUTS`; `--mode copy` is available if a tool requires real files. The inventory’s paths are retained, including the new `human-reference/` tree and both archive/member-map pairs. The script rejects missing, mismatched, duplicate, path-traversing, or escaping files and refuses to overwrite existing destinations.
 
-After the authorized Zenodo deposit is **published** and its DOI is supplied, set `M6_DATASET_DOI` to that exact version DOI and download the record using the same pinned inventory:
+For a prepared flat package, validate the upload and reconstruct the original hierarchy locally (the reconstruction is validated against the original 59 checksums):
+
+```bash
+export M6_UPLOAD_ROOT=/path/to/zenodo-flat-upload
+export M6_RECONSTRUCTED_DATA_ROOT=/path/to/reconstructed-public-dataset
+python -m scripts.prepare_datasets \
+  --data-root "$M6_UPLOAD_ROOT" \
+  --flat-upload-config data_manifests/zenodo-v1-flat-upload-package.json \
+  --reconstruct-to "$M6_RECONSTRUCTED_DATA_ROOT"
+```
+
+After the authorized Zenodo deposit is **published** and its DOI is supplied, set `M6_DATASET_DOI` to that exact version DOI. The downloader fetches the flat record then reconstructs and validates the original layout:
 
 ```sh
 export M6_DATASET_DOI='10.5281/zenodo.<published-record-id>'
-python scripts/prepare_datasets.py \
-  --data-root "$M6_DATA_ROOT" \
-  --manifest data_manifests/zenodo-v1-public-inventory.csv \
-  --package-config data_manifests/zenodo-v1-public-package.json \
-  --zenodo-doi "$M6_DATASET_DOI"
+python -m scripts.prepare_datasets \
+  --data-root "$M6_UPLOAD_ROOT" \
+  --flat-upload-config data_manifests/zenodo-v1-flat-upload-package.json \
+  --zenodo-doi "$M6_DATASET_DOI" \
+  --reconstruct-to "$M6_RECONSTRUCTED_DATA_ROOT"
 ```
 
-The placeholder is not a DOI. When the reserved DOI is supplied, put that exact value in `data_manifests/zenodo-v1-public-package.json` and dataset citation text; keep `publication_status: prepared_not_published` while the deposit is still draft. After Zenodo publishes it, change the status to `published`, use the version DOI, and run the command. The downloader checks the Zenodo record’s DOI, version, title, complete 60-file list and byte sizes, then checks SHA-256 before each file is installed. The package does not include model weights, scene XML, source images/meshes/textures, or the original coordinator-only reviewer return archive. See [dataset licensing and availability](DATA_LICENSE.md); the full M4 artifact coverage matrix is in `$M6_RUN_INPUTS/M4-ARTIFACT-COVERAGE.csv`.
+The placeholder is not a DOI. When the reserved DOI is supplied, record it in both package configurations and citation text; keep `publication_status: prepared_not_published` while the deposit is still draft. After Zenodo publishes it, set both statuses to `published`, use the version DOI, and run the command. The downloader checks the record DOI, version, title, exact flat upload file list and sizes, validates upload SHA-256 values, safely extracts the two archives, and then verifies the reconstructed 60-file package against its original 59 checksums. The package does not include model weights, scene XML, source images/meshes/textures, or the original coordinator-only reviewer return archive. See [dataset licensing and availability](DATA_LICENSE.md); the full M4 artifact coverage matrix is in `$M6_RUN_INPUTS/M4-ARTIFACT-COVERAGE.csv`.
 
 ### What the public dataset supports
 

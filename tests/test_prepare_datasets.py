@@ -14,6 +14,7 @@ from scripts.prepare_datasets import (
     prepare,
     validate_public_package,
 )
+from scripts.zenodo_flat_package import build_flat_upload, reconstruct_flat_upload, validate_flat_upload
 
 
 class PrepareDatasetsTests(unittest.TestCase):
@@ -187,7 +188,7 @@ class ZenodoManifestTests(unittest.TestCase):
             "rq2/numeric.bin", "metadata/INVENTORY.csv", "metadata/SHA256SUMS.txt",
         })
 
-    def test_final_checked_in_release_inventory_has_all_60_upload_files(self):
+    def test_final_checked_in_release_inventory_describes_all_60_dataset_files(self):
         from scripts.prepare_datasets import DEFAULT_MANIFEST, DEFAULT_PACKAGE_CONFIG
 
         config = json.loads(DEFAULT_PACKAGE_CONFIG.read_text(encoding="utf-8"))
@@ -267,6 +268,125 @@ class ZenodoManifestTests(unittest.TestCase):
         self.assertEqual((target / self.payload_name).read_bytes(), self.payload)
         self.assertTrue((target / "INVENTORY.csv").is_file())
         self.assertTrue((target / "SHA256SUMS.txt").is_file())
+
+
+class FlatZenodoPackageTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.source = self.root / "source"
+        (self.source / "data").mkdir(parents=True)
+        (self.source / "human-reference" / "RQ4").mkdir(parents=True)
+        (self.source / "scripts").mkdir()
+        self.files = {
+            "data/input.csv": b"id,value\n1,2\n",
+            "human-reference/RQ4/approved.csv": b"decision\npass\n",
+            "scripts/prepare.py": b"print('prepare')\n",
+        }
+        rows = []
+        destinations = {}
+        for name, data in self.files.items():
+            path = self.source / name
+            path.write_bytes(data)
+            rows.append({"path": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+            destinations[name] = name
+        self.inventory = self.root / "inventory.csv"
+        with self.inventory.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(stream, fieldnames=["file", "bytes", "sha256"])
+            writer.writeheader()
+            writer.writerows({"file": r["path"], "bytes": r["bytes"], "sha256": r["sha256"]} for r in rows)
+        inventory_bytes = self.inventory.read_bytes()
+        (self.source / "INVENTORY.csv").write_bytes(inventory_bytes)
+        sums = "".join(f"{r['sha256']}  {r['path']}\n" for r in rows)
+        sums += f"{hashlib.sha256(inventory_bytes).hexdigest()}  INVENTORY.csv\n"
+        (self.source / "SHA256SUMS.txt").write_text(sums, encoding="utf-8")
+        self.config = self.root / "package.json"
+        package = {
+            "schema_version": "m6-zenodo-dataset-package/1",
+            "title": "Automated Multi-Agent Safety-Case Generation for Physical AI: test",
+            "version": "1.0.0", "doi": None, "publication_status": "prepared_not_published",
+            "inventory": self.inventory.name, "inventory_file": "INVENTORY.csv",
+            "inventory_file_sha256": hashlib.sha256(inventory_bytes).hexdigest(),
+            "inventory_file_bytes": len(inventory_bytes), "checksums_file": "SHA256SUMS.txt",
+            "checksums_file_sha256": hashlib.sha256((self.source/"SHA256SUMS.txt").read_bytes()).hexdigest(),
+            "checksums_file_bytes": (self.source/"SHA256SUMS.txt").stat().st_size,
+            "checksum_entries": 4, "manifest_entries": 3, "record_file_count": 5,
+            "total_bytes": sum((self.source/name).stat().st_size for name in self.files) +
+                inventory_bytes.__len__() + (self.source/"SHA256SUMS.txt").stat().st_size,
+            "destinations": {**destinations, "INVENTORY.csv": "INVENTORY.csv", "SHA256SUMS.txt": "SHA256SUMS.txt"},
+        }
+        self.config.write_text(json.dumps(package), encoding="utf-8")
+        self.upload = self.root / "upload"
+        self.flat_config = self.root / "flat.json"
+
+    def test_build_validate_and_reconstruct_round_trip(self):
+        build_flat_upload(self.source, self.upload, self.config, self.inventory, self.flat_config)
+        entries = validate_flat_upload(self.upload, self.flat_config)
+        self.assertEqual(len(entries), 5)  # three original files plus the two original sidecars
+        self.assertTrue((self.upload / "human-reference.tar.gz").is_file())
+        self.assertTrue((self.upload / "scripts.tar.gz").is_file())
+        reconstructed = self.root / "reconstructed"
+        files = reconstruct_flat_upload(self.upload, reconstructed, self.flat_config, self.inventory, self.config)
+        self.assertEqual(len(files), 5)
+        self.assertEqual({p.relative_to(reconstructed).as_posix() for p in reconstructed.rglob("*") if p.is_file()},
+                         set(self.files) | {"INVENTORY.csv", "SHA256SUMS.txt"})
+        self.assertEqual((reconstructed / "human-reference/RQ4/approved.csv").read_bytes(),
+                         self.files["human-reference/RQ4/approved.csv"])
+
+    def test_flat_upload_rejects_corruption(self):
+        build_flat_upload(self.source, self.upload, self.config, self.inventory, self.flat_config)
+        with (self.upload / "input.csv").open("ab") as stream:
+            stream.write(b"changed")
+        with self.assertRaisesRegex(ValueError, "size mismatch|SHA-256 mismatch"):
+            validate_flat_upload(self.upload, self.flat_config)
+
+    def test_flat_published_download_and_reconstruction(self):
+        from scripts.prepare_datasets import download_zenodo
+
+        build_flat_upload(self.source, self.upload, self.config, self.inventory, self.flat_config)
+        doi = "10.5281/zenodo.123456"
+        flat = json.loads(self.flat_config.read_text(encoding="utf-8"))
+        flat.update({"publication_status": "published", "doi": doi})
+        self.flat_config.write_text(json.dumps(flat), encoding="utf-8")
+        package = json.loads(self.config.read_text(encoding="utf-8"))
+        package.update({"publication_status": "published", "doi": doi})
+        self.config.write_text(json.dumps(package), encoding="utf-8")
+        payloads = {path.name: path.read_bytes() for path in self.upload.iterdir() if path.is_file()}
+        record = {
+            "doi": doi,
+            "metadata": {
+                "version": "1.0.0",
+                "title": "Automated Multi-Agent Safety-Case Generation for Physical AI: test",
+            },
+            "files": [{"key": name, "size": len(data),
+                       "links": {"self": f"https://zenodo.org/api/files/test/{name}"}}
+                      for name, data in payloads.items()],
+        }
+
+        class Response(BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                self.close()
+
+        def open_url(url):
+            if url == "https://zenodo.org/api/records/123456":
+                return Response(json.dumps(record).encode())
+            for name, data in payloads.items():
+                if url.endswith("/" + name):
+                    return Response(data)
+            raise AssertionError(f"unexpected mock Zenodo URL: {url}")
+
+        downloaded = self.root / "downloaded-upload"
+        with patch("scripts.prepare_datasets._urlopen", side_effect=open_url):
+            result = download_zenodo(doi, downloaded, self.inventory, self.config, self.flat_config)
+        self.assertEqual(result, [])
+        reconstructed = self.root / "downloaded-dataset"
+        files = reconstruct_flat_upload(downloaded, reconstructed, self.flat_config, self.inventory, self.config)
+        self.assertEqual(len(files), 5)
+        self.assertEqual((reconstructed / "data/input.csv").read_bytes(), self.files["data/input.csv"])
 
 
 if __name__ == "__main__":
