@@ -1,6 +1,6 @@
 # Python command-line script inventory
 
-Inventory of tracked Python files with a direct `__main__` entry point, excluding test modules. Descriptions are taken from each script's module docstring; check the linked/package-local protocol before running historical utilities. Generated from the tracked tree at the M6 cleanup branch.
+Inventory of tracked Python files with a direct `__main__` entry point, excluding test modules. Descriptions are taken from each script's module docstring; check the linked/package-local protocol before running historical utilities. Generated from the tracked tree at the M6 software-release candidate.
 
 | Script | Purpose |
 |---|---|
@@ -323,6 +323,8 @@ Inventory of tracked Python files with a direct `__main__` entry point, excludin
 | `requirements/r1_generalized_v2/finalization/validate_finalization.py` | Phase 1.6 document/schema QA only; no V4 assessment or physical inference. |
 | `requirements/r1_generalized_v2/validate_spec.py` | Phase 1 document/configuration QA only. No event checker or V4 implementation. Execute on Hestia with jsonschema. This tool does not open trajectories or produce new physical labels, predictions or calibration values. |
 | `scripts/prepare_datasets.py` | Validate an authorized M6 data package and map its files into a run tree. The package manifest is JSON with a ``files`` array. Each entry has ``path``, ``size_bytes`` and ``sha256``; optional ``destination`` gives a p... |
+| `scripts/replay_manuscript_tables.py` | Aggregate tracked RQ1–RQ4 and integration rows into the result-map JSON; no experiments or model calls. |
+| `scripts/reproduce_table_2.py` | Regenerate the Table 2 metric and task-transfer coverage CSV from tracked RQ2 rows; no Checker replay. |
 | `src/audit_imports.py` | Inventory annotation keys in the original results without modifying them. |
 | `src/collect.py` | Build task/run JSON from the selected completed FT-All environment recordings. |
 | `src/inspect_reference_geometry.py` | Inspect saved model/assets only; no outcomes, rollout, event checks, or model inference. |

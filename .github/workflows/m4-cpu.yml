@@ -36,7 +36,7 @@ jobs:
       - name: R1 v3 Revision and second Critic (CPU, no model)
         run: |
           # the Condition B source check compares runtime code with the pinned execution commit
-          git fetch --no-tags --depth=1 origin dc5f4d2cda43524e86d950662a754e55e1dbb9f5
+          git fetch --no-tags --depth=1 origin eaa5611e788d059f366db5de3cc62ffdb608b07a
           python -m unittest drafter.tests.test_revision_r1v3 integration.tests.test_revision_r1v3_pipeline integration.tests.test_revision_r1v3_chain -v
           python -m unittest integration.tests.test_revision_r1v3_production integration.tests.test_framework integration.tests.test_revision_r1v3_regressions -v
           python -m integration.revision_r1v3 check-fixture
@@ -64,7 +64,7 @@ jobs:
       - name: Reproduce historical pre-PR #63 R1 v3 contract rejection
         shell: bash
         env:
-          HISTORICAL_COMMIT: 215e0adaf787b3596349aed714387c79814ff2c1
+          HISTORICAL_COMMIT: e0e6900453f0300b35a69daa3a9694a82c9e12dd
         run: |
           set -euo pipefail
           git fetch --no-tags --depth=1 origin "$HISTORICAL_COMMIT"

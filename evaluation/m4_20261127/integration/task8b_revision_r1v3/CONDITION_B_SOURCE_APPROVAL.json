@@ -24,6 +24,10 @@
       "blob": "824f83830b2c4e986cccf5aebc6449e6f5ccc752",
       "sha256": "226d202d28aba26047ae8f9bd2f7b50af5cd75b4ee1ba83f0ae349efb8eeff17",
       "change": "separately versioned CPU-only preflight adds raw request-file SHA-256 and canonical rebuilt-request checks; frozen v1 preflight and package remain unchanged"
+    },
+    "evaluation/r1_v4/task8c_r1v3_adapter/RECOVERED_TASK7B_FREEZE.json": {
+      "blob": "e53d1c77273a2c3ae3fdfa75eb9a37c4ba445d6c",
+      "change": "records reviewed Task 7B freeze provenance only; not imported or executed by the Condition B chain"
     }
   },
   "previous_record_sha256": "21b096095db79d5ae98282abc21aad6f1b3cac9b8dc8dbda2bd35d9341491f5e",

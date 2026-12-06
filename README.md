@@ -131,6 +131,16 @@ Verify the December publication package from the repository root:
 
 ### 9. Table and figure reproduction
 
+Use the complete [manuscript result map](docs/MANUSCRIPT_RESULT_MAP.md) for each numbered table and figure, source script, exact command, required inputs, expected outputs, CPU runtime, and match status. To regenerate the public saved-result Table 2 exporter output from the repository root with the installed Python 3.12 environment:
+
+```sh
+TABLE_OUT="$(mktemp -d)"
+python3.12 -m scripts.reproduce_table_2 > "$TABLE_OUT/table-2.csv"
+cat "$TABLE_OUT/table-2.csv"
+```
+
+This regenerates the printed metrics and coverage from tracked frozen rows; it does not rerun the Checker or recover original recordings. To regenerate the result-map appendix rows from tracked result files, run `python3.12 -m scripts.replay_manuscript_tables` and redirect stdout to a new output file. The complete output mapping and blocked-result qualifications are in the result map.
+
 The final report source currently contains four table environments (`tab:rq1`, `tab:rq2`, `tab:rq3-conditions`, `tab:rq4`) and a workflow figure placeholder (`fig:workflow`); the captions and paper prose remain author placeholders. The data-backed result package exports are mapped in [docs/M6_REPRODUCTION.md](docs/M6_REPRODUCTION.md). Do not present the technical manuscript skeleton as a finished report.
 
 For frozen publication figures, run:
@@ -180,7 +190,7 @@ Saved-result commands write either to their documented result directories or to 
 
 ### 12. Known reproducibility limitations
 
-See [dataset availability](DATA_LICENSE.md), [reproduction index](evaluation/m4_20261127/integration/EXPERIMENT_REPRODUCTION_INDEX.md), [scientific audit](evaluation/m4_20261127/final_publication_20261202/FINAL_SCIENTIFIC_AUDIT.md), and the [history sanitization plan](docs/HISTORY_SANITIZATION_PLAN.md). Public saved-result and plotting workflows do not imply fresh experiment replay. Independent human evaluations remain pending in several cohorts; the reported evidence does not establish physical safety.
+See [dataset availability](DATA_LICENSE.md), [reproduction index](evaluation/m4_20261127/integration/EXPERIMENT_REPRODUCTION_INDEX.md), and the [scientific audit](evaluation/m4_20261127/final_publication_20261202/FINAL_SCIENTIFIC_AUDIT.md). Public saved-result and plotting workflows do not imply fresh experiment replay. Independent human evaluations remain pending in several cohorts; the reported evidence does not establish physical safety. The checked-in manuscript source remains a technical skeleton; authors must reconcile its RQ2 rows with the verified Table 2 export before using it as a final manuscript.
 
 ### 13. Authors and contributions
 

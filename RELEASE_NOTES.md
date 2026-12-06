@@ -1,30 +1,23 @@
-# M6 release notes — draft, not for publication
+# M6 release notes — draft for review
 
 ## Included
 
-- Instructor-oriented setup, dataset preparation, experiment/result mapping, and script documentation.
-- CPU validation and saved-result/figure regeneration instructions, separated from actual experimental replay.
-- Pinned model identifiers and download commands, available seed records, measured runtime evidence, and resource requirements.
-- MIT license scope, third-party and data notices, citation metadata, and a local dataset validation/mapping interface.
-- Portable active source-result configuration and an editable integrated-framework workflow diagram.
-- A tested disposable history-rewrite plan that preserves main-tree science and genuine author/committer metadata while removing the confirmed restricted archive.
+- Clean-machine Python 3.12 setup using pinned CPU and visualization dependencies, tested model download commands, and CPU/GPU resource requirements.
+- Dataset preparation instructions for an authorized local directory, with manifest checks for presence, size, SHA-256, safe paths, and destination mapping. Zenodo download integration awaits Terminal 3's DOI and manifest.
+- Exact saved-result, table, figure, integration, and experiment replay commands, with seeds, outputs, input prerequisites, and explicit CPU/GPU/human-decision boundaries.
+- Script inventory, editable integration workflow diagram, MIT license scope, third-party/data notices, citation metadata, and team contribution records.
+- Cleanup-branch result map and Table 2 exporter/CLI test, preserving their contribution history.
 
-## Validation recorded
+## Results and validation
 
-- Python 3.12 focused dataset/path test suite: 12 passed.
-- Archive-only sanitized candidate: RQ1–RQ4 manuscript table replay passed; saved-result validation passed; dataset-preparation tests 12/12; visualization tests 47 passed and 4 skipped; all 20 figure records and 26 public panels regenerated with F07/F12 input-gated.
-- The full M4 CPU workflow is not yet green after the history rewrite. Three Condition B binding assertions fail with `pinned_commit_unavailable` because the frozen Condition B package names the original execution commit `eaa5611e788d059f366db5de3cc62ffdb608b07a`. Updating that source binding requires an author-reviewed sanitized-commit mapping; the original commit cannot be retained without restoring the confidential archive.
-- Publication checksum manifest: 80/80 entries passed.
-- Clean-network setup evidence: 11.516 seconds on macOS ARM64 with Python 3.12 and an empty pip cache; `pip check` passed.
-- Disposable Git mirror trial verified that the restricted archive can be removed from all reachable refs without changing other main-tree files or author/committer metadata.
-- The sanitized disposable main checkout passed all 80 publication checksums.
-- The sanitized M6 branch has the same tree as its local source tip; its 87 refs contain no archive-named path or archive blob, and the restricted blob is absent from the pruned object store.
+- Table 2 exporter regenerates the selected frozen Task 7C metrics (18/20 scored; precision 77.8%, recall 87.5%, F1 82.4%, accuracy 83.3%) and same/changed-task coverage (20/20 and 0/100). The checked-in TeX source is still a technical skeleton whose RQ2 rows need author reconciliation with this presentation.
+- Frozen results can be checked and public CPU figures regenerated. This is not a claim that all original experiments can be replayed from a clean public clone.
+- Current-candidate M4, visualization, dataset, checksum, and documentation validation results will be filled in after their final run.
 
-## Known limits and release blockers
+## Remaining boundaries
 
-- The current public upstream history still contains a reviewer archive explicitly restricted to private coordinator use. The local branch deletion and disposable trial do not purge GitHub history, pull-request refs, forks, cached objects, or existing clones.
-- The recovered dataset's versioned Zenodo DOI and manifest are pending. Dataset redistribution terms and the LIBERO dataset-license discrepancy need resolution.
-- Complete end-to-end runtime estimates are unavailable for several controlled-data/model/human-review workflows. No total reproduction runtime is claimed.
-- Some full experimental replays require controlled inputs, a compatible Qwen GPU server, and/or human approval. F07/F12 figure exports remain input-gated.
-
-Do not create or push the `m6` tag, publish a release, or treat this draft as a readiness approval until privacy, dataset, licensing, and final validation blockers are cleared.
+- RQ1/RQ2 fresh replay requires source-bound recordings and joins not included in the repository. RQ3/RQ4 fresh inference requires the recorded Qwen3-32B checkpoint and compatible GPU service; some stages require human review. F07/F12 figure outputs remain gated by their specified inputs.
+- No complete end-to-end total runtime is claimed where evidence is incomplete. Historical measured runtimes and explicit unmeasured stages are listed in `docs/M6_REPRODUCTION.md`.
+- The final dataset DOI/manifest, redistribution confirmations, and author approval of final manuscript and contribution prose remain pending.
+- Git history was not rewritten. The previously documented restricted reviewer archive remains reachable in historical objects; the chosen unsanitized candidate does not remove it.
+- Remote branches could not be refreshed during this preparation because GitHub DNS was unavailable. Do not create the `m6` tag or publish this draft until remote reconciliation, Zenodo integration, and final review are complete.

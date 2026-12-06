@@ -212,6 +212,8 @@ from its module docstring. The key instructor-facing entry points are:
 | Entry point | Purpose |
 |---|---|
 | `scripts/prepare_datasets.py` | Validate an authorized manifest and map verified inputs by symlink or copy. |
+| `scripts/reproduce_table_2.py` | Recompute the Table 2 output from tracked public RQ2 rows. |
+| `scripts/replay_manuscript_tables.py` | Aggregate saved appendix result rows into the result-map JSON. |
 | `pipeline.sh` | Inspect saved recorded-execution inventory and source transitions. |
 | `run.sh` | Collect the original recorded-execution inventory. |
 | `collect.sh` | Run inventory collection and redirect its log. |
