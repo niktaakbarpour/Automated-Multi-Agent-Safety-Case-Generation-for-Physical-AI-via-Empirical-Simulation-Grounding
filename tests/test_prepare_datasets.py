@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.prepare_datasets import (
+    _manifest_entries,
     download_zenodo,
     load_and_validate,
     prepare,
@@ -185,6 +186,20 @@ class ZenodoManifestTests(unittest.TestCase):
         self.assertEqual({destination.as_posix() for _, destination in files}, {
             "rq2/numeric.bin", "metadata/INVENTORY.csv", "metadata/SHA256SUMS.txt",
         })
+
+    def test_final_checked_in_release_inventory_has_all_60_upload_files(self):
+        from scripts.prepare_datasets import DEFAULT_MANIFEST, DEFAULT_PACKAGE_CONFIG
+
+        config = json.loads(DEFAULT_PACKAGE_CONFIG.read_text(encoding="utf-8"))
+        rows = _manifest_entries(DEFAULT_MANIFEST)
+        self.assertEqual(len(rows), 58)
+        self.assertEqual(config["manifest_entries"], 58)
+        self.assertEqual(config["checksum_entries"], 59)
+        self.assertEqual(config["record_file_count"], 60)
+        self.assertEqual(config["total_bytes"], 1_786_743_293)
+        self.assertTrue(any(str(row["path"]).startswith("human-reference/") for row in rows))
+        self.assertEqual(config["doi"], None)
+        self.assertEqual(config["publication_status"], "prepared_not_published")
 
     def test_public_package_rejects_inventory_size_mismatch(self):
         self.write_inventory(payload_size=len(self.payload) + 1)

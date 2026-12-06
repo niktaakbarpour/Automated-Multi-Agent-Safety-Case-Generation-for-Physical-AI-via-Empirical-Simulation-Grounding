@@ -322,7 +322,7 @@ Inventory of tracked Python files with a direct `__main__` entry point, excludin
 | `requirements/r1_generalized_v2/decision_review/validate_review.py` | Documentation-only Phase 1.5 QA. Run on Hestia; no V4 physics or scoring. |
 | `requirements/r1_generalized_v2/finalization/validate_finalization.py` | Phase 1.6 document/schema QA only; no V4 assessment or physical inference. |
 | `requirements/r1_generalized_v2/validate_spec.py` | Phase 1 document/configuration QA only. No event checker or V4 implementation. Execute on Hestia with jsonschema. This tool does not open trajectories or produce new physical labels, predictions or calibration values. |
-| `scripts/prepare_datasets.py` | Validate an authorized M6 data package and map its files into a run tree. The package manifest is JSON with a ``files`` array. Each entry has ``path``, ``size_bytes`` and ``sha256``; optional ``destination`` gives a p... |
+| `scripts/prepare_datasets.py` | Validate an authorized local M6 dataset against a JSON manifest or the checked-in Zenodo CSV inventory and package configuration. Verifies file sizes, SHA-256 layers and package completeness, maps files to the configured package-relative paths, and downloads only from a published DOI matching the pinned record metadata. |
 | `scripts/replay_manuscript_tables.py` | Aggregate tracked RQ1–RQ4 and integration rows into the result-map JSON; no experiments or model calls. |
 | `scripts/reproduce_table_2.py` | Regenerate the Table 2 metric and task-transfer coverage CSV from tracked RQ2 rows; no Checker replay. |
 | `src/audit_imports.py` | Inventory annotation keys in the original results without modifying them. |

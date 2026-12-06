@@ -4,9 +4,12 @@ title: "Automated Multi-Agent Safety-Case Generation for Physical AI via Empiric
 authors:
   - family-names: Akbarpour
     given-names: Nikta
+    affiliation: York University
   - family-names: Hashemi
     given-names: Alex
+    affiliation: York University
   - name: Mhd Ryiad Almohamad Alelaioy
+    affiliation: York University
 type: software
 license: MIT
 abstract: >-

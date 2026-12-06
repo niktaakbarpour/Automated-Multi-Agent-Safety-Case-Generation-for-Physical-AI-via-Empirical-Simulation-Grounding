@@ -2,11 +2,11 @@
 
 ## Current Zenodo status
 
-The public dataset candidate is prepared locally as version 1.0.0. It contains 25 files totaling 1,786,335,870 bytes. It has not been deposited or published, and no DOI has been supplied. The repository tracks only its small release inventory, checksum list, and path/configuration metadata under `data_manifests/`; it does not track the 1.8 GB package. Do not cite or download it as a published Zenodo dataset until its authorized deposit has been published and its DOI is confirmed.
+The final public dataset candidate is prepared locally as version 1.0.0. It contains 60 files totaling 1,786,743,293 bytes. It has not been deposited or published, and no DOI has been supplied. The repository tracks only its small release inventory, checksum list, and path/configuration metadata under `data_manifests/`; it does not track the 1.8 GB package. Do not cite or download it as a published Zenodo dataset until its authorized deposit has been published and its DOI is confirmed.
 
-The public package comprises 23 payload files listed in `zenodo-v1-public-inventory.csv`, plus `INVENTORY.csv` and `SHA256SUMS.txt`. The 24 checksum lines cover the 23 payloads and the inventory; the release configuration also pins the checksum-list file hash. The package comprises numerical rollout projections, RQ1 databases and source mapping, frozen research-artifact archives and member inventories, machine-only RQ4 output, attribution, provenance, coverage, limitations, and reproducibility records. See the versioned configuration for exact sizes, digests, paths, and destinations. When the reserved DOI is supplied, add it to the config and dataset citation metadata. Keep the package status `prepared_not_published` until Zenodo publishes the record; only then set `published` and enable download.
+The package comprises 58 inventory rows plus `INVENTORY.csv` and `SHA256SUMS.txt` (60 uploaded files). Its 59 checksum entries cover the 58 inventory rows and the inventory; the configuration also pins the checksum-list file size and digest. In addition to numerical rollout projections, RQ1 databases/source mapping, frozen archives, and machine-only RQ4 output, the final package includes the approved anonymized RQ1, RQ2/Task7C, RQ4, and integrated human-reference artifacts under `human-reference/`. The original coordinator-only reviewer return archive remains excluded. See the versioned configuration for exact sizes, digests, paths, and destinations. When the reserved DOI is supplied, add it to the config and dataset citation metadata. Keep the package status `prepared_not_published` until Zenodo publishes the record; only then set `published` and enable download.
 
-The anonymized human-reference supplement is approved for publication by the project owner. It remains a separate prepared package and is not yet part of the checked-in public inventory or DOI download interface. The original coordinator-only reviewer return archive is distinct from that anonymized supplement and remains excluded from the public release.
+The anonymized human-reference materials are included in the final checked-in public inventory with their file-level provenance. The original coordinator-only reviewer return archive is distinct from those anonymized materials and remains excluded from the public release.
 
 ## Download, validate, and prepare
 
@@ -36,25 +36,25 @@ For an already downloaded or authorized local copy, omit `--zenodo-doi`; the sam
 
 | Dataset input | Prepared path under `$M6_RUN_INPUTS` | Use |
 |---|---|---|
-| Expanded and catalogue SQLite databases | `rq1/rq1_expanded.sqlite`, `rq1/rq1_catalogue.sqlite` | RQ1 retrieval inputs; pass paths using the runner's explicit flags. |
-| Trajectory source map | `rq1/trajectory_source_map.csv` | Source hash/execution mapping; it does not restore private source paths. |
-| Numeric rollout projection | `rq2/numerical_rollouts.h5` | Public numeric analysis and saved-output inspection. |
-| Main research-artifact archive and member inventory | `artifacts/research-artifacts.tar.gz`, `artifacts/research-artifacts-members.csv` | Frozen results, scorers, responses, and member provenance. |
-| Terminal 5 archive and member inventory | `artifacts/terminal5-research-artifacts.tar.gz`, `artifacts/terminal5-members.csv` | Preserved diagnostics, protocol, and selected machine artifacts. |
-| Machine-only RQ4 output | `rq4/supplemental-machine-only-results.csv` | Machine-generated values only. |
-| Package documentation and utility | `metadata/` and `tools/build_numeric_projection.py` | Attribution, licensing, provenance, reproduction coverage, and projection source. |
+| Expanded and catalogue SQLite databases | `data/rq1_expanded.sqlite`, `data/rq1_catalogue.sqlite` | RQ1 retrieval inputs; pass paths using the runner's explicit flags. |
+| Trajectory source map | `data/trajectory_source_map.csv` | Source hash/execution mapping; it does not restore private source paths. |
+| Numeric rollout projection | `data/numerical_rollouts.h5` | Public numeric analysis and saved-output inspection. |
+| Main research-artifact archive and member inventory | `research-artifacts.tar.gz`, `research-artifacts-members.csv` | Frozen results, scorers, responses, and member provenance. |
+| Terminal 5 archive and member inventory | `supplemental-terminal5-research-artifacts.tar.gz`, `supplemental-terminal5-members.csv` | Preserved diagnostics, protocol, and selected machine artifacts. |
+| Machine-only RQ4 output | `supplemental-rq4-machine-only-results.csv` | Machine-generated values only. |
+| Package documentation and utility | Root metadata files and `scripts/build_numeric_projection.py` | Attribution, licensing, provenance, reproduction coverage, and projection source. |
 
-The `artifacts/` files remain archives; checksum verification does not silently unpack or overwrite repository files. Use their member inventories when reading or extracting them. The anonymized supplement will be a separate validated package component, not a substitute for any existing public-package path.
+The research-artifact files remain archives; checksum verification does not silently unpack or overwrite repository files. Use their member inventories when reading or extracting them. Human-reference derivatives are individual inventory entries and are not merged into either archive.
 
 ## What the public data supports
 
 - **RQ1:** inspect the recovered catalogue/database, source map, and frozen retrieval results. Full source-bound replay still requires the pinned all-MiniLM-L6-v2 checkpoint and exact source files/path bindings not included in this deposit.
-- **RQ2:** inspect numeric rollout projections and machine predictions; recompute public coverage summaries. Human-reference calibration and Task7C labels remain private. The 60-execution cohort has 20 determinate results among 120 applicable units and must be described as coverage-only. Task7C replay evidence is 18/20; two cases fail closed because the exact historical runner was unavailable.
+- **RQ2:** inspect numeric rollout projections and machine predictions; recompute public coverage summaries. Anonymized R1 references and Task7C labels are included. The 60-execution cohort has 20 determinate results among 120 applicable units and must be described as coverage-only. Task7C replay evidence is 18/20; two cases fail closed because the exact historical runner was unavailable.
 - **RQ3:** rescore the saved 108-response output using the project scorer in the artifact package. Fresh inference requires the pinned Qwen3-32B model and compatible GPU runtime. The 12 cases come from two development groups and no independent groups.
-- **RQ4:** inspect and verify public machine-generated results and protocol. Anonymized human outcome tables, judgments, and associated case mappings are approved for publication in the supplement; they are not yet included in the checked-in inventory.
+- **RQ4:** inspect and verify public machine-generated results and protocol. Anonymized human outcome tables, judgments, and case mappings are included. The 12 labels represent one coordinator-confirmed consensus from two reviewers, not two independent rating rows.
 - **Integration:** verify frozen machine outputs. Fresh model-backed execution still needs the GitHub implementation, model checkpoints, compatible hardware, authorized inputs, and any required human approval.
 
-These capabilities distinguish saved-result verification from fresh simulation, model inference, or human evaluation. The public package does not claim complete clean-machine experimental replay. The exact M4 artifact coverage matrix and replay notes are shipped in the prepared `metadata/` directory.
+The inventory records 305/343 unique recovered payloads and 99.9799% of original source bytes represented directly or through documented derivatives; represented bytes are not necessarily unchanged raw files. The 38 exclusions are 36 simulator scene XML files, one LIBERO initialization payload, and one BDDL task definition. These capabilities distinguish saved-result verification from fresh simulation, model inference, or human evaluation. The public package does not claim complete clean-machine experimental replay. The exact M4 artifact coverage matrix and replay notes are shipped at the package root.
 
 ## License and upstream terms
 
@@ -62,4 +62,4 @@ The GitHub [MIT License](LICENSE) applies to original project software only. The
 
 The package includes numeric outputs from LIBERO/MuJoCo policy rollouts, not copied LIBERO demonstrations. It omits model weights, source images, scene XML, meshes, and textures. LIBERO's source repository identifies dataset material as CC BY 4.0 while its hosted Hugging Face dataset card says Apache-2.0; that discrepancy remains unresolved and is disclosed in the package attribution. Benchmark-derived labels/context remain attributed. No model or simulator asset is relicensed here.
 
-The approved anonymized supplement is intended for the final Zenodo dataset record under its prepared inventory and checksum manifest. Do not include the original coordinator-only reviewer return archive in that record.
+The anonymized scientific derivatives are included in the final package inventory. Do not include the original coordinator-only reviewer return archive in that record.

@@ -193,7 +193,7 @@ def validate_public_package(
     manifest_path: Path = DEFAULT_MANIFEST,
     package_config_path: Path = DEFAULT_PACKAGE_CONFIG,
 ) -> list[tuple[Path, Path]]:
-    """Validate all 25 public files and both manifest layers without extracting archives."""
+    """Validate every configured package file and both manifest layers without extraction."""
     config = _read_package_config(package_config_path)
     if manifest_path.name != str(config.get("inventory")):
         raise ValueError("manifest path does not match the inventory pinned in package configuration")
@@ -230,7 +230,7 @@ def validate_public_package(
     supplied_sums = _read_sha256sums(checksum_file)
     expected_sum_paths = set(entries) | {inventory_name}
     if set(supplied_sums) != expected_sum_paths:
-        raise ValueError("SHA256SUMS.txt must cover the 23 inventory files and INVENTORY.csv exactly")
+        raise ValueError("SHA256SUMS.txt must cover every inventory file and INVENTORY.csv exactly")
     if len(supplied_sums) != int(config["checksum_entries"]):
         raise ValueError("checksum entry count does not match package configuration")
     if supplied_sums[inventory_name] != expected_inventory_sha:
