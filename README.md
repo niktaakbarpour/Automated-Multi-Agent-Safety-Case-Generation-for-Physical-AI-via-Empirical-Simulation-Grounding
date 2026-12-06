@@ -1,4 +1,4 @@
-# Automated Multi-Agent Safety-Case Generation for Physical AI
+# Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI
 
 This repository evaluates a framework for building evidence-grounded safety arguments from recorded robot simulation data. It separates source measurements, requirement checks, argument generation, criticism, revision, and evaluation. Software checks and generated arguments do not certify physical safety.
 
