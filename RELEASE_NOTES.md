@@ -21,7 +21,8 @@
 
 - RQ1/RQ2 fresh replay requires source-bound recordings and joins not included in the repository. RQ3/RQ4 fresh inference requires the recorded Qwen3-32B checkpoint and compatible GPU service; some stages require human review. F07/F12 figure outputs remain gated by their specified inputs.
 - No complete end-to-end total runtime is claimed where evidence is incomplete. Historical measured runtimes and explicit unmeasured stages are listed in `docs/M6_REPRODUCTION.md`.
-- The public v1.0.0 dataset candidate is prepared but not deposited; no DOI has been supplied. The private conditional human-reference supplement remains private pending contributor permission and York ORE/HPRC determination.
+- The public v1.0.0 dataset candidate is prepared but not deposited; no DOI has been supplied. The anonymized human-reference supplement is approved for publication and awaits integration into the final inventory. The original coordinator-only reviewer return archive remains excluded.
+- Publication metadata names Mhd Ryiad Almohamad Alelaioy; historical Git author metadata remains unchanged.
 - Author reconciliation of the checked-in RQ2 TeX skeleton with the selected Task7C Table 2 result and approval of final manuscript/contribution prose remain pending.
-- Git history was not rewritten. The previously documented restricted reviewer archive remains reachable in historical objects; the chosen unsanitized candidate does not remove it.
-- The candidate includes the latest fetched `origin/main` ancestry. Do not create the `m6` tag or publish this draft until DOI integration, private-supplement clearance, manuscript reconciliation, and final remote review are complete.
+- The local unsanitized branch still has the restricted original reviewer archive in historical objects. A separate archive-only sanitized candidate is prepared; remote history is unchanged. The original return is distinct from the approved anonymized supplement.
+- The candidate includes the latest fetched `origin/main` ancestry. Do not create the `m6` tag or publish this draft until DOI and final inventory integration, manuscript reconciliation, and final remote review are complete.

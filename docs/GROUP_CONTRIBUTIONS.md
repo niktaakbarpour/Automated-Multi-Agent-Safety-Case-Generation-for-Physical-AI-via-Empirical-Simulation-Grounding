@@ -9,7 +9,7 @@ are evidence of work, not a complete contribution statement.
 |---|---|---:|---|
 | Nikta Akbarpour | `Nikta Akbarpour`, `nikta akbarpour` | 225 | `3f01b2b` licensing and dataset interface; `2530718` manuscript result map; `c39dab4` instructor workflow and Table 2 reproduction. |
 | Alex Hashemi | `alexxhashemi` | 30 | `3e30785` Condition B source approval and pre-inference checks; `a170e32` full framework and second-Critic failure handling; `56c5ecb` R1 v3 Revision and Task 8B handoff. |
-| Ryiad Elewi | `riadelewi` | 19 | `0fd0899` second-Critic handoff; `94d1545` downstream Critic evaluation; `c10c71c` model-backed R1 v3 Critic review. |
+| Mhd Ryiad Almohamad Alelaioy | `riadelewi` (historical Git author label preserved) | 19 | `0fd0899` second-Critic handoff; `94d1545` downstream Critic evaluation; `c10c71c` model-backed R1 v3 Critic review. |
 
 The current manuscript still has an author-contributions placeholder. Each
 author must write and approve their own contribution statement and confirm

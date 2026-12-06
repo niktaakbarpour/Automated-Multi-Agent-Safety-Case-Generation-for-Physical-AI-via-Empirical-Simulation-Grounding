@@ -6,7 +6,7 @@ The public dataset candidate is prepared locally as version 1.0.0. It contains 2
 
 The public package comprises 23 payload files listed in `zenodo-v1-public-inventory.csv`, plus `INVENTORY.csv` and `SHA256SUMS.txt`. The 24 checksum lines cover the 23 payloads and the inventory; the release configuration also pins the checksum-list file hash. The package comprises numerical rollout projections, RQ1 databases and source mapping, frozen research-artifact archives and member inventories, machine-only RQ4 output, attribution, provenance, coverage, limitations, and reproducibility records. See the versioned configuration for exact sizes, digests, paths, and destinations. When the reserved DOI is supplied, add it to the config and dataset citation metadata. Keep the package status `prepared_not_published` until Zenodo publishes the record; only then set `published` and enable download.
 
-The separate conditional human-reference supplement is private and is not part of the public dataset manifest, download command, or GitHub repository. It remains private pending specific contributor publication permission and the applicable York ORE/HPRC determination.
+The anonymized human-reference supplement is approved for publication by the project owner. It remains a separate prepared package and is not yet part of the checked-in public inventory or DOI download interface. The original coordinator-only reviewer return archive is distinct from that anonymized supplement and remains excluded from the public release.
 
 ## Download, validate, and prepare
 
@@ -44,14 +44,14 @@ For an already downloaded or authorized local copy, omit `--zenodo-doi`; the sam
 | Machine-only RQ4 output | `rq4/supplemental-machine-only-results.csv` | Machine-generated values only. |
 | Package documentation and utility | `metadata/` and `tools/build_numeric_projection.py` | Attribution, licensing, provenance, reproduction coverage, and projection source. |
 
-The `artifacts/` files remain archives; checksum verification does not silently unpack or overwrite repository files. Use their member inventories when reading or extracting them. The private conditional human-reference supplement must not be substituted for any public package path.
+The `artifacts/` files remain archives; checksum verification does not silently unpack or overwrite repository files. Use their member inventories when reading or extracting them. The anonymized supplement will be a separate validated package component, not a substitute for any existing public-package path.
 
 ## What the public data supports
 
 - **RQ1:** inspect the recovered catalogue/database, source map, and frozen retrieval results. Full source-bound replay still requires the pinned all-MiniLM-L6-v2 checkpoint and exact source files/path bindings not included in this deposit.
 - **RQ2:** inspect numeric rollout projections and machine predictions; recompute public coverage summaries. Human-reference calibration and Task7C labels remain private. The 60-execution cohort has 20 determinate results among 120 applicable units and must be described as coverage-only. Task7C replay evidence is 18/20; two cases fail closed because the exact historical runner was unavailable.
 - **RQ3:** rescore the saved 108-response output using the project scorer in the artifact package. Fresh inference requires the pinned Qwen3-32B model and compatible GPU runtime. The 12 cases come from two development groups and no independent groups.
-- **RQ4:** inspect and verify public machine-generated results and protocol. Human outcome tables, anonymized judgments, and associated case mappings are excluded pending permission and institutional determination.
+- **RQ4:** inspect and verify public machine-generated results and protocol. Anonymized human outcome tables, judgments, and associated case mappings are approved for publication in the supplement; they are not yet included in the checked-in inventory.
 - **Integration:** verify frozen machine outputs. Fresh model-backed execution still needs the GitHub implementation, model checkpoints, compatible hardware, authorized inputs, and any required human approval.
 
 These capabilities distinguish saved-result verification from fresh simulation, model inference, or human evaluation. The public package does not claim complete clean-machine experimental replay. The exact M4 artifact coverage matrix and replay notes are shipped in the prepared `metadata/` directory.
@@ -62,4 +62,4 @@ The GitHub [MIT License](LICENSE) applies to original project software only. The
 
 The package includes numeric outputs from LIBERO/MuJoCo policy rollouts, not copied LIBERO demonstrations. It omits model weights, source images, scene XML, meshes, and textures. LIBERO's source repository identifies dataset material as CC BY 4.0 while its hosted Hugging Face dataset card says Apache-2.0; that discrepancy remains unresolved and is disclosed in the package attribution. Benchmark-derived labels/context remain attributed. No model or simulator asset is relicensed here.
 
-The public package contains no human-reference supplement. Do not redistribute or publish conditional reviewer material unless the required written permission and institutional determination are documented.
+The approved anonymized supplement is intended for the final Zenodo dataset record under its prepared inventory and checksum manifest. Do not include the original coordinator-only reviewer return archive in that record.

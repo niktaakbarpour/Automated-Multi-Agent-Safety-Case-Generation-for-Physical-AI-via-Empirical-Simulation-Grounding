@@ -6,8 +6,10 @@
 - Integrates the existing cleanup-branch result map and Table 2 exporter while retaining their original commits and contribution metadata.
 - Keeps the M4 CPU workflow bound to the original Condition B execution commit and records the exact Task7B freeze artifact as non-executed provenance in the approval record.
 - Adds the exact public v1.0.0 Zenodo inventory, checksum sidecar, package metadata, and 25-file path map without adding the large payloads to Git.
+- Corrects the publication name to Mhd Ryiad Almohamad Alelaioy while preserving historical Git authorship.
+- Records owner approval to publish the prepared anonymized human-reference supplement; final combined Zenodo inventory and reserved DOI integration remain pending.
 - Extends the existing preparation CLI to validate the public CSV inventory, all SHA-256 layers, package size/count, map files into stable `rq1/`, `rq2/`, `rq4/`, `artifacts/`, and `metadata/` paths, and download only a published, version-matching DOI.
-- Documents public dataset coverage and separates machine/numeric artifacts from restricted human references; the conditional supplement remains private and is not addressed by the downloader.
+- Documents public dataset coverage and separates machine/numeric artifacts from the approved anonymized human-reference supplement; the original coordinator-only reviewer return archive remains excluded.
 - Adds an editable framework diagram and clarifies that Table 2 regenerates from frozen Task7C rows while the checked-in TeX report remains a technical skeleton.
 
 ## Validation
@@ -24,7 +26,7 @@
 - Frozen-result verification and CPU table/figure regeneration are separate from fresh experimental replay.
 - Fresh RQ1/RQ2 replay needs unavailable source-bound recordings and joins. RQ3/RQ4 fresh model runs need the pinned model and authorized GPU inputs; RQ4 and framework paths can also require human approval. Figure F07/F12 remain input-gated.
 - The dataset has not been deposited; no DOI is supplied. `data_manifests/zenodo-v1-public-package.json` intentionally remains `doi: null` / `prepared_not_published`. DOI citation and remote download become active only after the published version DOI is provided and recorded.
-- The separate conditional human-reference supplement remains private pending contributor permission and York ORE/HPRC determination. The public dataset therefore does not provide RQ2/Task7C/RQ4 human labels or GSN judgments.
+- The anonymized human-reference supplement is approved for publication but is not yet integrated in the checked-in dataset inventory. The original coordinator-only reviewer return archive is a distinct restricted submission and remains excluded.
 - The report TeX source is not a finished manuscript. Authors need to reconcile its RQ2 table presentation with the verified Table 2 export and approve contribution/citation prose.
-- Repository history was not rewritten. The previously documented restricted reviewer archive remains reachable in historical Git objects; this branch does not remove it.
+- The local unsanitized branch history still contains the restricted original reviewer archive. A separate archive-only sanitized trial is prepared; no remote refs were rewritten. The contents review confirms that the restricted original return is distinct from the approved anonymized supplement.
 - No PR has been opened and no tag or release has been created.
