@@ -1,7 +1,7 @@
 {
   "schema_version": "m6-zenodo-flat-upload/1",
   "publication_status": "prepared_not_published",
-  "doi": null,
+  "doi": "10.5281/zenodo.24887208",
   "original_manifest": "data_manifests/zenodo-v1-public-inventory.csv",
   "original_package": {
     "inventory_file_sha256": "dbdc1888ad17dee392e234bca1dd0c496451d026e217b794bb30a391ef959071",

@@ -14,6 +14,7 @@ from scripts.prepare_datasets import (
     DEFAULT_MANIFEST,
     DEFAULT_PACKAGE_CONFIG,
     _manifest_entries,
+    _normalize_doi,
     load_and_validate,
     _read_package_config,
     _read_sha256sums,
@@ -51,6 +52,13 @@ def _load_flat_config(path: Path) -> dict:
         raise ValueError("unsupported flat Zenodo upload configuration")
     if config.get("publication_status") not in {"prepared_not_published", "published"}:
         raise ValueError("unsupported flat upload publication status")
+    doi = config.get("doi")
+    if doi is not None:
+        if not isinstance(doi, str):
+            raise ValueError("flat upload DOI must be a string or null")
+        _normalize_doi(doi)
+    if config.get("publication_status") == "published" and not doi:
+        raise ValueError("published flat upload configuration requires the verified DOI")
     if not isinstance(config.get("files"), list):
         raise ValueError("flat upload configuration has no file list")
     return config

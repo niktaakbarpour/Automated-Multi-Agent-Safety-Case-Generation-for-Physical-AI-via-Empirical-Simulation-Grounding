@@ -2,11 +2,13 @@
 
 ## Current Zenodo status
 
-The final public dataset candidate is prepared locally as version 1.0.0. Its reconstructed scientific dataset contains 60 files totaling 1,786,743,293 bytes; the flat upload layout contains 29 files and preserves the complete data and documentation using two gzip archives. It has not been deposited or published, and no DOI has been supplied. The repository tracks only release inventories, checksum lists, and path/configuration metadata under `data_manifests/`; it does not track the 1.8 GB package. Do not cite or download it as a published Zenodo dataset until its authorized deposit has been published and its DOI is confirmed.
+The final public dataset candidate is prepared in the existing Zenodo draft as version 1.0.0, with reserved DOI [10.5281/zenodo.24887208](https://doi.org/10.5281/zenodo.24887208) ([draft deposit](https://zenodo.org/uploads/24887208)). It is not yet published. The reconstructed scientific dataset contains 60 files totaling 1,786,743,293 bytes; the flat upload layout contains 29 files and preserves the complete data and documentation using two gzip archives. The repository tracks only release inventories, checksum lists, and path/configuration metadata under `data_manifests/`; it does not track the 1.8 GB package. Treat the DOI as a reserved draft identifier: downloads remain disabled until publication is confirmed.
 
-The reconstructed dataset comprises 58 inventory rows plus `INVENTORY.csv` and `SHA256SUMS.txt` (60 files). Its 59 checksum entries cover the 58 inventory rows and the inventory; the configuration also pins the checksum-list file size and digest. The flat upload has its own inventory and checksum sidecars. In addition to numerical rollout projections, RQ1 databases/source mapping, frozen archives, and machine-only RQ4 output, the final package includes the approved anonymized RQ1, RQ2/Task7C, RQ4, and integrated human-reference artifacts under `human-reference/`. The original coordinator-only reviewer return archive remains excluded. See both versioned configurations for exact sizes, digests, paths, and destinations. When the reserved DOI is supplied, add it to both configs and dataset citation metadata. Keep both package statuses `prepared_not_published` until Zenodo publishes the record; only then set `published` and enable download.
+The reconstructed dataset comprises 58 inventory rows plus `INVENTORY.csv` and `SHA256SUMS.txt` (60 files). Its 59 checksum entries cover the 58 inventory rows and the inventory; the configuration also pins the checksum-list file size and digest. The flat upload has its own inventory and checksum sidecars. In addition to numerical rollout projections, RQ1 databases/source mapping, frozen archives, and machine-only RQ4 output, the final package includes the approved anonymized RQ1, RQ2/Task7C, RQ4, and integrated human-reference artifacts under `human-reference/`. The original coordinator-only reviewer return archive remains excluded. See both versioned configurations for exact sizes, digests, paths, and destinations. The reserved DOI is already recorded in both configs and in the dataset citation reference; keep both statuses `prepared_not_published` until Zenodo publication is confirmed, then set `published` to enable downloads.
 
-The anonymized human-reference materials are included in the final checked-in public inventory with their file-level provenance. The original coordinator-only reviewer return archive is distinct from those anonymized materials and remains excluded from the public release.
+The anonymized human-reference materials are included in the final checked-in public inventory with their file-level provenance. The original coordinator-only reviewer return archive is distinct from those anonymized materials and remains excluded from the public release. The reserved DOI is recorded in both package configs and as a dataset reference in [CITATION.cff](CITATION.cff); both statuses remain `prepared_not_published` until publication is confirmed. Only then set both statuses to `published` and enable downloads.
+
+After publication, cite the dataset separately from the software: Akbarpour, N., Hashemi, A., & Almohamad Alelaioy, M. R. (v1.0.0), *Automated Multi-Agent Safety-Case Generation for Physical AI: Experimental Dataset and Reproducibility Artifacts*, Zenodo, [https://doi.org/10.5281/zenodo.24887208](https://doi.org/10.5281/zenodo.24887208). The root [CITATION.cff](CITATION.cff) keeps the software’s MIT citation metadata and stores this DOI in a dataset reference.
 
 ## Download, validate, and prepare
 
@@ -16,7 +18,7 @@ The interface uses the standard library. The Zenodo record uses a 29-file flat l
 export M6_DATA_ROOT=/path/to/public-dataset-v1
 export M6_UPLOAD_ROOT=/path/to/flat-zenodo-upload
 export M6_RUN_INPUTS=/path/to/prepared-m6-inputs
-export M6_DATASET_DOI='10.5281/zenodo.<published-record-id>'
+export M6_DATASET_DOI='10.5281/zenodo.24887208'
 
 python -m scripts.prepare_datasets \
   --data-root "$M6_UPLOAD_ROOT" \
@@ -31,7 +33,7 @@ python -m scripts.prepare_datasets \
   --prepare-to "$M6_RUN_INPUTS"
 ```
 
-`<published-record-id>` is explanatory placeholder text, not a DOI. The command must not be run until the reserved DOI is supplied, the deposit is public, and that version DOI is integrated into both package configs. A reserved DOI is not downloadable before publication. The downloader checks the record DOI, version, title, exact upload filenames, and byte sizes; it streams each file to a temporary path, verifies upload SHA-256, safely expands the two archives, then verifies the original 60-file inventory, 59 checksums, and total bytes.
+The DOI is reserved, and the command must not be run while the record remains a draft. After publication, verify the public record at the persistent URL and use the version DOI. The downloader checks the record DOI, version, title, exact upload filenames, and byte sizes; it streams each file to a temporary path, verifies upload SHA-256, safely expands the two archives, then verifies the original 60-file inventory, 59 checksums, and total bytes.
 
 For a local flat package, omit `--zenodo-doi` and use `--flat-upload-config` plus `--reconstruct-to`. The same upload sidecars, sizes, and hashes are validated before reconstruction. For an already reconstructed package, validate it with `--manifest` and `--package-config`. `--prepare-to` then creates symlinks by default; use `--mode copy` only when a tool requires copies. Paths are mapped beneath the selected destination and existing files are never overwritten. The configured staging paths include:
 

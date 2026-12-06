@@ -2,7 +2,7 @@
   "schema_version": "m6-zenodo-dataset-package/1",
   "title": "Automated Multi-Agent Safety-Case Generation for Physical AI: Experimental Dataset and Reproducibility Artifacts",
   "version": "1.0.0",
-  "doi": null,
+  "doi": "10.5281/zenodo.24887208",
   "publication_status": "prepared_not_published",
   "access": "public",
   "creators": [

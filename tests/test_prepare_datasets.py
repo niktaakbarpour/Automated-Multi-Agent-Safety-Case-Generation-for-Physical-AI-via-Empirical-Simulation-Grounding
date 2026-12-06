@@ -190,8 +190,10 @@ class ZenodoManifestTests(unittest.TestCase):
 
     def test_final_checked_in_release_inventory_describes_all_60_dataset_files(self):
         from scripts.prepare_datasets import DEFAULT_MANIFEST, DEFAULT_PACKAGE_CONFIG
+        from scripts.zenodo_flat_package import FLAT_CONFIG, _load_flat_config
 
         config = json.loads(DEFAULT_PACKAGE_CONFIG.read_text(encoding="utf-8"))
+        flat_config = _load_flat_config(FLAT_CONFIG)
         rows = _manifest_entries(DEFAULT_MANIFEST)
         self.assertEqual(len(rows), 58)
         self.assertEqual(config["manifest_entries"], 58)
@@ -199,8 +201,10 @@ class ZenodoManifestTests(unittest.TestCase):
         self.assertEqual(config["record_file_count"], 60)
         self.assertEqual(config["total_bytes"], 1_786_743_293)
         self.assertTrue(any(str(row["path"]).startswith("human-reference/") for row in rows))
-        self.assertEqual(config["doi"], None)
+        self.assertEqual(config["doi"], "10.5281/zenodo.24887208")
+        self.assertEqual(flat_config["doi"], config["doi"])
         self.assertEqual(config["publication_status"], "prepared_not_published")
+        self.assertEqual(flat_config["publication_status"], "prepared_not_published")
 
     def test_public_package_rejects_inventory_size_mismatch(self):
         self.write_inventory(payload_size=len(self.payload) + 1)
@@ -218,7 +222,7 @@ class ZenodoManifestTests(unittest.TestCase):
     def test_reserved_doi_is_refused_before_network_access(self):
         with patch("scripts.prepare_datasets._urlopen") as open_url:
             with self.assertRaisesRegex(ValueError, "not marked published"):
-                download_zenodo("10.5281/zenodo.123456", self.package, self.inventory, self.config_path)
+                download_zenodo("10.5281/zenodo.24887208", self.package, self.inventory, self.config_path)
         open_url.assert_not_called()
 
     def test_published_record_download_checks_files_then_validates(self):

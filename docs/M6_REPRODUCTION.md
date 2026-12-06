@@ -5,6 +5,13 @@ instructions separate verification of saved results, regeneration of tables
 and figures, and new experimental execution. Frozen artifacts are inputs and
 must not be overwritten.
 
+The public dataset version is reserved in the Zenodo draft under DOI
+[`10.5281/zenodo.24887208`](https://doi.org/10.5281/zenodo.24887208), with the
+[draft deposit](https://zenodo.org/uploads/24887208). Both download configs
+retain `prepared_not_published`; no public download is enabled until publication
+is confirmed. Cite the dataset separately from the MIT-licensed software using
+the dataset reference in the root `CITATION.cff`.
+
 ## Manuscript results
 
 The checked-in manuscript source is a technical skeleton. `report/m4_neurips_materials/tables.tex`
