@@ -17,14 +17,17 @@ The repository contains frozen, often sanitized or pseudonymized experimental ro
 
 ## Local dataset interface
 
-When an authorized dataset package is available, set `M6_DATA_ROOT` to its extracted root and run:
+When an authorized dataset package is available, set `M6_DATA_ROOT` to its extracted root and `M6_RUN_INPUTS` to a clean experiment input directory, then run:
 
 ```sh
-python scripts/prepare_datasets.py --data-root "$M6_DATA_ROOT" --manifest "$M6_DATA_ROOT/M6_DATA_MANIFEST.json"
+python scripts/prepare_datasets.py \
+  --data-root "$M6_DATA_ROOT" \
+  --manifest "$M6_DATA_ROOT/M6_DATA_MANIFEST.json" \
+  --prepare-to "$M6_RUN_INPUTS"
 ```
 
 The manifest contains `files` entries with `path`, `size_bytes`, `sha256`, and an optional `destination` relative to the experiment input root. Validation rejects missing files, wrong sizes or hashes, duplicate paths, traversal, and symlink escapes. Once the entire manifest validates, `--prepare-to /path/to/experiment-inputs` maps each file to its destination using symlinks by default; use `--mode copy` only if the experiment requires physical copies. The script refuses to overwrite an existing path. A passing local-manifest test does not establish dataset provenance: obtain the manifest and hashes from the authorized dataset owner.
 
-No Zenodo DOI has been assigned in this repository. When the separate dataset release publishes, integration still requires adding its verified DOI, archive filename, access terms, archive SHA-256, and a tested download/extraction path. The downloader must then validate the archive before extraction and pass the extracted files through the same manifest validator. Until that step is complete, no Zenodo download command is advertised.
+The current script implements the local-directory and file-manifest interface; it does not download from Zenodo. No DOI is assigned here. When the separate dataset release is available, add its verified DOI and version, record URL, archive filename, access terms, archive size and SHA-256, and a tested safe download/extraction step. Then validate the extracted files with the existing `files` manifest and the command above. Keep a local `M6_DATA_ROOT` path as an alternative. Do not add a DOI or advertise a downloader until the recovery session supplies the authoritative record and manifest.
 
 Do not redistribute source recordings, benchmark assets, reviewer submissions, or model weights unless their owners' current terms explicitly allow it.

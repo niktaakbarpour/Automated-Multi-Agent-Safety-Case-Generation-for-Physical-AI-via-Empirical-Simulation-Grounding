@@ -123,6 +123,27 @@ Do not run any of these operations without explicit owner approval.
 4. Verify the repository's new remote refs and GitHub Support confirmation
    before restoring the intended visibility or creating any release tag.
 
+### Rollback procedure
+
+Before any remote update, rollback is simply to discard the disposable
+sanitized clone and recreate it from the protected bundle; the source
+repository remains the untouched recovery point. Verify the bundle before
+recovery:
+
+```sh
+git bundle verify /secure/private/path/original-all-refs.bundle
+git clone --mirror /secure/private/path/original-all-refs.bundle m6-original-recovery.git
+git --git-dir=m6-original-recovery.git show-ref
+```
+
+If a remote rewrite has already started and a validation fails, keep the
+GitHub repository private, stop all ref updates, preserve the sanitized
+candidate and logs, and contact GitHub Support again. Do not push the original
+bundle to a public repository: that would restore the restricted object. Any
+restoration of original refs is an owner-approved recovery action and must
+remain private; public access is restored only after another full sanitization
+and support-side cleanup verification.
+
 ### Ref and fork inventory commands
 
 Run these only against the approved sanitized clone and an authenticated
@@ -171,3 +192,18 @@ GitHub's current instructions cover rewriting all branches/tags/refs, counting
 affected `refs/pull/*/head` entries, contacting Support for cached views and
 PR refs, and coordinating fork/clone cleanup; see the
 [GitHub sensitive-data removal procedure](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+
+The local sanitized trial was made from the local snapshot at source commit
+`55fe7bd43ebe5d6f9866fc0b945284bf25e50f74`, not from the current GitHub ref
+snapshot. That trial had 87 refs: 79 reached the restricted blob; 85 tip IDs
+changed in the rewrite; two tips were unchanged. The private sidecar
+`local-ref-rewrite-map.tsv` records every local ref and old/new tip. A
+read-only GitHub API check on 2026-12-06 found 84 server branches, with `main`
+advanced from local `3132af4` to `80eadad` and a `release/final-licensing`
+branch absent from the local snapshot. It also found 88 PRs: PR refs 9–88
+have heads whose history reaches the restricted archive; PRs 1–8 predate it.
+The API reported zero public forks at that time. Shell DNS prevented a direct
+`git ls-remote` check of GitHub's hidden PR refs. Therefore, refresh the full
+remote mirror and regenerate the ref map after containment before any
+production rewrite; GitHub Support must still confirm hidden PR head/merge
+refs and cached objects.
