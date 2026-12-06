@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite this software using these metadata. Cite the published dataset separately using its dataset reference below."
-title: "Automated Multi-Agent Safety-Case Generation for Physical AI via Empirical Simulation Grounding"
+title: "Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI"
 authors:
   - family-names: Akbarpour
     given-names: Nikta
