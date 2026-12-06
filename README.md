@@ -198,7 +198,7 @@ The project was developed by Nikta Akbarpour, Alex Hashemi, and Ryiad Elewi. See
 
 ### 14. Citation and licensing
 
-Please cite the project using [CITATION.cff](CITATION.cff) after author confirmation of the citation metadata. The [MIT License](LICENSE) covers original project software only. Third-party software, model, simulator, dataset, recording, and asset terms remain separate; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [DATA_LICENSE.md](DATA_LICENSE.md).
+Please cite the project using [CITATION.cff](CITATION.cff) after author confirmation of the citation metadata. The [MIT License](LICENSE) covers original project software only. Third-party software, model, simulator, dataset, recording, and asset terms remain separate; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [DATA_LICENSE.md](DATA_LICENSE.md). The MIT license does not grant redistribution rights for third-party datasets, restricted recordings, confidential human evaluation materials, or external assets.
 
 ### 15. Interpretation
 
