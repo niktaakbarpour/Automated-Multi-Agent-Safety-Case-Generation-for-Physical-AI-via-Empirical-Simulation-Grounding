@@ -12,11 +12,13 @@
 ## Validation recorded
 
 - Python 3.12 focused dataset/path test suite: 12 passed.
-- M4 CPU and visualization CPU workflows passed in the validated local environment; visualization tests: 47 passed, 4 skipped.
+- Archive-only sanitized candidate: RQ1–RQ4 manuscript table replay passed; saved-result validation passed; dataset-preparation tests 12/12; visualization tests 47 passed and 4 skipped; all 20 figure records and 26 public panels regenerated with F07/F12 input-gated.
+- The full M4 CPU workflow is not yet green after the history rewrite. Three Condition B binding assertions fail with `pinned_commit_unavailable` because the frozen Condition B package names the original execution commit `eaa5611e788d059f366db5de3cc62ffdb608b07a`. Updating that source binding requires an author-reviewed sanitized-commit mapping; the original commit cannot be retained without restoring the confidential archive.
 - Publication checksum manifest: 80/80 entries passed.
 - Clean-network setup evidence: 11.516 seconds on macOS ARM64 with Python 3.12 and an empty pip cache; `pip check` passed.
 - Disposable Git mirror trial verified that the restricted archive can be removed from all reachable refs without changing other main-tree files or author/committer metadata.
 - The sanitized disposable main checkout passed all 80 publication checksums.
+- The sanitized M6 branch has the same tree as its local source tip; its 87 refs contain no archive-named path or archive blob, and the restricted blob is absent from the pruned object store.
 
 ## Known limits and release blockers
 
