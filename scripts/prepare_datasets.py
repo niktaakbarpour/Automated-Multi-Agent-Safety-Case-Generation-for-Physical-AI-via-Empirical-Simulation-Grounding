@@ -289,6 +289,27 @@ def _urlopen(url: str):
     return urllib.request.urlopen(request, timeout=60)
 
 
+def _api_checksum(item: dict[str, object], name: str) -> tuple[str, str] | None:
+    value = item.get("checksum")
+    if value is None:
+        return None
+    if not isinstance(value, str) or not re.fullmatch(r"(md5|sha256):[0-9a-fA-F]+", value):
+        raise ValueError(f"unsupported Zenodo checksum format for {name}")
+    algorithm, digest = value.split(":", 1)
+    expected_length = 32 if algorithm == "md5" else 64
+    if len(digest) != expected_length:
+        raise ValueError(f"invalid Zenodo checksum length for {name}")
+    return algorithm, digest.lower()
+
+
+def _file_digest(path: Path, algorithm: str) -> str:
+    digest = hashlib.new(algorithm)
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(CHUNK_BYTES), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def download_zenodo(
     doi: str,
     data_root: Path,
@@ -339,18 +360,48 @@ def download_zenodo(
         raise ValueError(f"could not retrieve published Zenodo record for {requested_doi}: {exc}") from exc
     if not isinstance(record, dict):
         raise ValueError("Zenodo record response is not a JSON object")
+    if record.get("state") != "done" or record.get("submitted") is not True:
+        raise ValueError("Zenodo record is not in a submitted, published state")
     actual_doi = record.get("doi")
     if not isinstance(actual_doi, str) or _normalize_doi(actual_doi) != requested_doi:
         raise ValueError("Zenodo record DOI does not match the requested dataset DOI")
     metadata = record.get("metadata") or {}
     if not isinstance(metadata, dict):
         raise ValueError("Zenodo record metadata is malformed")
-    expected_version = config["version"] if flat_config is None else "1.0.0"
-    if str(metadata.get("version")) != str(expected_version):
-        raise ValueError("Zenodo record version does not match the checked-in public dataset manifest")
-    title = str(metadata.get("title", ""))
-    if not title.startswith("Automated Multi-Agent Safety-Case Generation for Physical AI"):
-        raise ValueError("Zenodo record title does not identify this project dataset")
+    if flat_config is None:
+        expected_version = config["version"]
+        if metadata.get("version") != expected_version:
+            raise ValueError("Zenodo record version does not match the checked-in public dataset manifest")
+        title = str(metadata.get("title", ""))
+        if not title.startswith("Automated Multi-Agent Safety-Case Generation for Physical AI"):
+            raise ValueError("Zenodo record title does not identify this project dataset")
+    else:
+        record_metadata = flat_config.get("zenodo_record_metadata")
+        if not isinstance(record_metadata, dict):
+            raise ValueError("flat upload config lacks the verified published Zenodo metadata")
+        if config.get("zenodo_record_metadata") != record_metadata:
+            raise ValueError("original and flat package configs disagree on the published Zenodo metadata")
+        for field in ("title", "version", "access_right"):
+            if metadata.get(field) != record_metadata.get(field):
+                raise ValueError(f"Zenodo record {field} differs from the verified record metadata")
+        actual_license = metadata.get("license") or {}
+        if not isinstance(actual_license, dict) or actual_license.get("id") != record_metadata.get("license_id"):
+            raise ValueError("Zenodo record license differs from the verified record metadata")
+        creators = metadata.get("creators")
+        expected_creators = record_metadata.get("creators")
+        if not isinstance(creators, list) or not isinstance(expected_creators, list) or len(creators) != len(expected_creators):
+            raise ValueError("Zenodo record creators differ from the verified publication metadata")
+        for actual, expected_creator in zip(creators, expected_creators):
+            if not isinstance(actual, dict) or actual.get("name") != expected_creator.get("name"):
+                raise ValueError("Zenodo creator name or author order differs from the verified publication metadata")
+            actual_affiliation = actual.get("affiliation") or []
+            expected_affiliation = expected_creator.get("affiliation") or []
+            if isinstance(actual_affiliation, str):
+                actual_affiliation = [actual_affiliation]
+            if isinstance(expected_affiliation, str):
+                expected_affiliation = [expected_affiliation]
+            if actual_affiliation != expected_affiliation:
+                raise ValueError("Zenodo creator affiliation differs from the verified publication metadata")
     api_files = record.get("files")
     if not isinstance(api_files, list):
         raise ValueError("Zenodo record response has no file list")
@@ -366,6 +417,12 @@ def download_zenodo(
         missing = sorted(set(expected) - set(api_by_name))
         extra = sorted(set(api_by_name) - set(expected))
         raise ValueError(f"Zenodo record files differ from release manifest; missing={missing}; extra={extra}")
+    if flat_config is not None:
+        if len(api_by_name) != int(flat_config["record_file_count"]):
+            raise ValueError("Zenodo record file count differs from the flat upload configuration")
+        api_total_bytes = sum(int(item.get("size", -1)) for item in api_by_name.values())
+        if api_total_bytes != int(flat_config["total_bytes"]):
+            raise ValueError("Zenodo record total byte size differs from the flat upload configuration")
 
     root.mkdir(parents=True, exist_ok=True)
     for name, (size, checksum) in expected.items():
@@ -394,6 +451,9 @@ def download_zenodo(
             raise ValueError(f"Zenodo file key escapes dataset root: {name}")
         if target.exists() or target.is_symlink():
             if target.is_file() and target.stat().st_size == size and _sha256(target) == checksum:
+                api_checksum = _api_checksum(item, name)
+                if api_checksum and _file_digest(target, api_checksum[0]) != api_checksum[1]:
+                    raise ValueError(f"existing file disagrees with Zenodo checksum: {name}")
                 continue
             raise FileExistsError(f"refusing to replace existing mismatched dataset file: {name}")
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -401,6 +461,8 @@ def download_zenodo(
         if partial.exists() or partial.is_symlink():
             raise FileExistsError(f"remove incomplete download before retrying: {partial}")
         digest = hashlib.sha256()
+        api_checksum = _api_checksum(item, name)
+        remote_digest = hashlib.new(api_checksum[0]) if api_checksum else None
         byte_count = 0
         created_partial = False
         try:
@@ -418,11 +480,15 @@ def download_zenodo(
                             break
                         output.write(block)
                         digest.update(block)
+                        if remote_digest is not None:
+                            remote_digest.update(block)
                         byte_count += len(block)
             if byte_count != size:
                 raise ValueError(f"download size mismatch for {name}: expected {size}, got {byte_count}")
             if digest.hexdigest() != checksum:
                 raise ValueError(f"download SHA-256 mismatch for {name}")
+            if remote_digest is not None and remote_digest.hexdigest() != api_checksum[1]:
+                raise ValueError(f"download checksum differs from Zenodo record for {name}")
             partial.replace(target)
         except Exception:
             if created_partial:
@@ -476,6 +542,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="flat Zenodo upload layout config; validates/downloads it and enables reconstruction")
     parser.add_argument("--reconstruct-to", type=Path,
                         help="rebuild the original hierarchical dataset from a validated flat upload")
+    parser.add_argument("--reconstruction-mode", choices=("copy", "hardlink"), default="copy",
+                        help="file installation for --reconstruct-to (hardlink is storage-efficient on the same filesystem)")
     parser.add_argument("--prepare-to", type=Path,
                         help="optional experiment input root for validated relative destinations")
     parser.add_argument("--mode", choices=("symlink", "copy"), default="symlink",
@@ -497,7 +565,8 @@ def main(argv: list[str] | None = None) -> int:
                 print("PASS: validated the flat Zenodo upload and upload-level checksums")
             if args.reconstruct_to:
                 files = reconstruct_flat_upload(args.data_root, args.reconstruct_to, flat_config,
-                                                args.manifest, package_config or DEFAULT_PACKAGE_CONFIG)
+                                                args.manifest, package_config or DEFAULT_PACKAGE_CONFIG,
+                                                hardlink=args.reconstruction_mode == "hardlink")
                 print(f"PASS: reconstructed and validated {len(files)} original package files at {args.reconstruct_to}")
             else:
                 files = []

@@ -1,6 +1,6 @@
 {
   "schema_version": "m6-zenodo-flat-upload/1",
-  "publication_status": "prepared_not_published",
+  "publication_status": "published",
   "doi": "10.5281/zenodo.24887208",
   "original_manifest": "data_manifests/zenodo-v1-public-inventory.csv",
   "original_package": {
@@ -494,5 +494,31 @@
       "sha256": "cbd95a9f8dfa0e1c7bd55a1c106759a2528c66d42c5161f167b38af6d48e3804",
       "dataset_paths": "[\"data/trajectory_source_map.csv\"]"
     }
-  ]
+  ],
+  "zenodo_record_metadata": {
+    "title": "Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI",
+    "version": null,
+    "access_right": "open",
+    "license_id": "cc-by-4.0",
+    "creators": [
+      {
+        "name": "Akbarpour, Nikta",
+        "affiliation": [
+          "York University"
+        ]
+      },
+      {
+        "name": "Hashemi, Alex",
+        "affiliation": [
+          "York University"
+        ]
+      },
+      {
+        "name": "Almohamad Alelaioy, Mhd Ryiad",
+        "affiliation": [
+          "York University"
+        ]
+      }
+    ]
+  }
 }

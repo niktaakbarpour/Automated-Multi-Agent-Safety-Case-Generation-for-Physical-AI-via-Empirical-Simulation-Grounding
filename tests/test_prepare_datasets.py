@@ -203,8 +203,17 @@ class ZenodoManifestTests(unittest.TestCase):
         self.assertTrue(any(str(row["path"]).startswith("human-reference/") for row in rows))
         self.assertEqual(config["doi"], "10.5281/zenodo.24887208")
         self.assertEqual(flat_config["doi"], config["doi"])
-        self.assertEqual(config["publication_status"], "prepared_not_published")
-        self.assertEqual(flat_config["publication_status"], "prepared_not_published")
+        self.assertEqual(config["publication_status"], "published")
+        self.assertEqual(flat_config["publication_status"], "published")
+        self.assertEqual(config["zenodo_record_metadata"], flat_config["zenodo_record_metadata"])
+        published = flat_config["zenodo_record_metadata"]
+        self.assertIsNone(published["version"])
+        self.assertEqual(published["title"], "Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI")
+        self.assertEqual(published["access_right"], "open")
+        self.assertEqual(published["license_id"], "cc-by-4.0")
+        self.assertEqual([creator["name"] for creator in published["creators"]], [
+            "Akbarpour, Nikta", "Hashemi, Alex", "Almohamad Alelaioy, Mhd Ryiad",
+        ])
 
     def test_public_package_rejects_inventory_size_mismatch(self):
         self.write_inventory(payload_size=len(self.payload) + 1)
@@ -235,6 +244,7 @@ class ZenodoManifestTests(unittest.TestCase):
         }
         record = {
             "doi": doi,
+            "state": "done", "submitted": True,
             "metadata": {
                 "version": "1.0.0",
                 "title": "Automated Multi-Agent Safety-Case Generation for Physical AI: test",
@@ -351,10 +361,15 @@ class FlatZenodoPackageTests(unittest.TestCase):
         build_flat_upload(self.source, self.upload, self.config, self.inventory, self.flat_config)
         doi = "10.5281/zenodo.123456"
         flat = json.loads(self.flat_config.read_text(encoding="utf-8"))
-        flat.update({"publication_status": "published", "doi": doi})
+        record_metadata = {
+            "title": "Automated Multi-Agent Safety-Case Generation for Physical AI: test",
+            "version": "1.0.0", "access_right": "open", "license_id": "cc-by-4.0",
+            "creators": [{"name": "Akbarpour, Nikta", "affiliation": ["York University"]}],
+        }
+        flat.update({"publication_status": "published", "doi": doi, "zenodo_record_metadata": record_metadata})
         self.flat_config.write_text(json.dumps(flat), encoding="utf-8")
         package = json.loads(self.config.read_text(encoding="utf-8"))
-        package.update({"publication_status": "published", "doi": doi})
+        package.update({"publication_status": "published", "doi": doi, "zenodo_record_metadata": record_metadata})
         self.config.write_text(json.dumps(package), encoding="utf-8")
         payloads = {path.name: path.read_bytes() for path in self.upload.iterdir() if path.is_file()}
         record = {
@@ -362,8 +377,12 @@ class FlatZenodoPackageTests(unittest.TestCase):
             "metadata": {
                 "version": "1.0.0",
                 "title": "Automated Multi-Agent Safety-Case Generation for Physical AI: test",
+                "access_right": "open", "license": {"id": "cc-by-4.0"},
+                "creators": [{"name": "Akbarpour, Nikta", "affiliation": ["York University"]}],
             },
+            "state": "done", "submitted": True,
             "files": [{"key": name, "size": len(data),
+                       "checksum": "md5:" + hashlib.md5(data).hexdigest(),
                        "links": {"self": f"https://zenodo.org/api/files/test/{name}"}}
                       for name, data in payloads.items()],
         }

@@ -3,7 +3,7 @@
   "title": "Automated Multi-Agent Safety-Case Generation for Physical AI: Experimental Dataset and Reproducibility Artifacts",
   "version": "1.0.0",
   "doi": "10.5281/zenodo.24887208",
-  "publication_status": "prepared_not_published",
+  "publication_status": "published",
   "access": "public",
   "creators": [
     {
@@ -91,5 +91,31 @@
     "supplemental-terminal5-research-artifacts.tar.gz": "supplemental-terminal5-research-artifacts.tar.gz",
     "INVENTORY.csv": "INVENTORY.csv",
     "SHA256SUMS.txt": "SHA256SUMS.txt"
+  },
+  "zenodo_record_metadata": {
+    "title": "Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI",
+    "version": null,
+    "access_right": "open",
+    "license_id": "cc-by-4.0",
+    "creators": [
+      {
+        "name": "Akbarpour, Nikta",
+        "affiliation": [
+          "York University"
+        ]
+      },
+      {
+        "name": "Hashemi, Alex",
+        "affiliation": [
+          "York University"
+        ]
+      },
+      {
+        "name": "Almohamad Alelaioy, Mhd Ryiad",
+        "affiliation": [
+          "York University"
+        ]
+      }
+    ]
   }
 }
