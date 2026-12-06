@@ -4,6 +4,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from facts import xml_info
 from requirement_proposals import read, write, digest
+from source_paths import source_results_root
 
 
 def inspect(project, task_id, output):
@@ -11,7 +12,7 @@ def inspect(project, task_id, output):
     task = next(t for t in read(project/'data/tasks.json')['records'] if t['task_id'] == task_id)
     run_id = task['facts']['objects']['reference_run_id']
     run = next(r for r in read(project/'data/runs.json')['records'] if r['run_id'] == run_id)
-    source = Path(read(project/'config/project.json')['source_results'])
+    source = source_results_root(project)
     xml_source = source/run['evidence']['simulator_xml']['source_relative_path']
     assert digest(xml_source.read_bytes()) == run['evidence']['simulator_xml']['sha256']
     evidence_dir = project/'evidence/geometry_v2'; evidence_dir.mkdir(exist_ok=True)

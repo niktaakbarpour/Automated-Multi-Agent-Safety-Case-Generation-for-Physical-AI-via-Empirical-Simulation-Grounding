@@ -1,0 +1,121 @@
+{
+  "schema_version": "m6-zenodo-dataset-package/1",
+  "title": "Automated Multi-Agent Safety-Case Generation for Physical AI: Experimental Dataset and Reproducibility Artifacts",
+  "version": "1.0.0",
+  "doi": "10.5281/zenodo.24887208",
+  "publication_status": "published",
+  "access": "public",
+  "creators": [
+    {
+      "name": "Nikta Akbarpour",
+      "affiliation": "York University"
+    },
+    {
+      "name": "Alex Hashemi",
+      "affiliation": "York University"
+    },
+    {
+      "name": "Mhd Ryiad Almohamad Alelaioy",
+      "affiliation": "York University"
+    }
+  ],
+  "inventory": "zenodo-v1-public-inventory.csv",
+  "inventory_file": "INVENTORY.csv",
+  "inventory_file_sha256": "dbdc1888ad17dee392e234bca1dd0c496451d026e217b794bb30a391ef959071",
+  "inventory_file_bytes": 19267,
+  "checksums_file": "SHA256SUMS.txt",
+  "checksums_file_sha256": "d0c4cbe19a5833c85bedd4dd3a460193563aa1bd51bf09105dec1a0c7befe41f",
+  "checksums_file_bytes": 6296,
+  "checksum_entries": 59,
+  "manifest_entries": 58,
+  "record_file_count": 60,
+  "total_bytes": 1786743293,
+  "destinations": {
+    "ATTRIBUTION.md": "ATTRIBUTION.md",
+    "CITATION.md": "CITATION.md",
+    "DATASET-CARD.md": "DATASET-CARD.md",
+    "LICENSE": "LICENSE",
+    "LICENSE-CODE-MIT.txt": "LICENSE-CODE-MIT.txt",
+    "LIMITATIONS-AND-EXCLUSIONS.md": "LIMITATIONS-AND-EXCLUSIONS.md",
+    "M4-ARTIFACT-COVERAGE.csv": "M4-ARTIFACT-COVERAGE.csv",
+    "PROVENANCE.csv": "PROVENANCE.csv",
+    "README.md": "README.md",
+    "RECOVERED-CORPUS-DISPOSITION.csv": "RECOVERED-CORPUS-DISPOSITION.csv",
+    "REPLAY-STATUS.json": "REPLAY-STATUS.json",
+    "REPRODUCIBILITY.md": "REPRODUCIBILITY.md",
+    "ZENODO-DESCRIPTION.md": "ZENODO-DESCRIPTION.md",
+    "ZENODO-METADATA-DRAFT.md": "ZENODO-METADATA-DRAFT.md",
+    "data/numerical_rollouts.h5": "data/numerical_rollouts.h5",
+    "data/rq1_catalogue.sqlite": "data/rq1_catalogue.sqlite",
+    "data/rq1_expanded.sqlite": "data/rq1_expanded.sqlite",
+    "data/trajectory_source_map.csv": "data/trajectory_source_map.csv",
+    "human-reference/Integrated/GSN/AGREEMENT.json": "human-reference/Integrated/GSN/AGREEMENT.json",
+    "human-reference/Integrated/GSN/FINAL_JUDGMENTS.json": "human-reference/Integrated/GSN/FINAL_JUDGMENTS.json",
+    "human-reference/Integrated/GSN/GSN_REVIEW_RECONCILED.csv": "human-reference/Integrated/GSN/GSN_REVIEW_RECONCILED.csv",
+    "human-reference/Integrated/GSN/GSN_REVIEW_reviewer_01.csv": "human-reference/Integrated/GSN/GSN_REVIEW_reviewer_01.csv",
+    "human-reference/Integrated/GSN/GSN_REVIEW_reviewer_02.csv": "human-reference/Integrated/GSN/GSN_REVIEW_reviewer_02.csv",
+    "human-reference/PROVENANCE.csv": "human-reference/PROVENANCE.csv",
+    "human-reference/README.md": "human-reference/README.md",
+    "human-reference/RQ1/approved_reference/README.md": "human-reference/RQ1/approved_reference/README.md",
+    "human-reference/RQ1/approved_reference/final_anonymized_decisions.csv": "human-reference/RQ1/approved_reference/final_anonymized_decisions.csv",
+    "human-reference/RQ1/approved_reference/individual_anonymized_judgments.csv": "human-reference/RQ1/approved_reference/individual_anonymized_judgments.csv",
+    "human-reference/RQ2/anonymized/R1_CASE_MANIFEST.csv": "human-reference/RQ2/anonymized/R1_CASE_MANIFEST.csv",
+    "human-reference/RQ2/anonymized/R1_EVIDENCE_NOTES.md": "human-reference/RQ2/anonymized/R1_EVIDENCE_NOTES.md",
+    "human-reference/RQ2/anonymized/R1_METRICS.json": "human-reference/RQ2/anonymized/R1_METRICS.json",
+    "human-reference/RQ2/anonymized/R1_RESULTS.csv": "human-reference/RQ2/anonymized/R1_RESULTS.csv",
+    "human-reference/RQ2/anonymized/R1_REVIEW_RECORDS.csv": "human-reference/RQ2/anonymized/R1_REVIEW_RECORDS.csv",
+    "human-reference/RQ2/task7c/COHORT_ACCOUNTING.csv": "human-reference/RQ2/task7c/COHORT_ACCOUNTING.csv",
+    "human-reference/RQ2/task7c/CONFUSION_MATRIX.csv": "human-reference/RQ2/task7c/CONFUSION_MATRIX.csv",
+    "human-reference/RQ2/task7c/PROVENANCE.json": "human-reference/RQ2/task7c/PROVENANCE.json",
+    "human-reference/RQ2/task7c/REPORT.md": "human-reference/RQ2/task7c/REPORT.md",
+    "human-reference/RQ2/task7c/SCORING_INPUTS_PUBLIC.csv": "human-reference/RQ2/task7c/SCORING_INPUTS_PUBLIC.csv",
+    "human-reference/RQ4/anonymized/ANONYMIZED_ITEM_JUDGMENTS.csv": "human-reference/RQ4/anonymized/ANONYMIZED_ITEM_JUDGMENTS.csv",
+    "human-reference/RQ4/anonymized/RQ4_ERROR_ANALYSIS.md": "human-reference/RQ4/anonymized/RQ4_ERROR_ANALYSIS.md",
+    "human-reference/RQ4/anonymized/RQ4_FINALIZATION_REPORT.md": "human-reference/RQ4/anonymized/RQ4_FINALIZATION_REPORT.md",
+    "human-reference/RQ4/anonymized/RQ4_LATEX_TABLE.tex": "human-reference/RQ4/anonymized/RQ4_LATEX_TABLE.tex",
+    "human-reference/RQ4/anonymized/RQ4_MANUSCRIPT_TABLES.md": "human-reference/RQ4/anonymized/RQ4_MANUSCRIPT_TABLES.md",
+    "human-reference/RQ4/anonymized/RQ4_NUMERICAL_SUMMARY.json": "human-reference/RQ4/anonymized/RQ4_NUMERICAL_SUMMARY.json",
+    "human-reference/RQ4/anonymized/RQ4_PER_CASE.csv": "human-reference/RQ4/anonymized/RQ4_PER_CASE.csv",
+    "human-reference/RQ4/anonymized/RQ4_PER_OUTPUT.csv": "human-reference/RQ4/anonymized/RQ4_PER_OUTPUT.csv",
+    "human-reference/RQ4/anonymized/RQ4_PROVENANCE_PUBLIC.json": "human-reference/RQ4/anonymized/RQ4_PROVENANCE_PUBLIC.json",
+    "human-reference/RQ4/anonymized/RQ4_PUBLICATION_AUDIT.md": "human-reference/RQ4/anonymized/RQ4_PUBLICATION_AUDIT.md",
+    "human-reference/RQ4/anonymized/RQ4_SCORING_VALIDATION_PUBLIC.json": "human-reference/RQ4/anonymized/RQ4_SCORING_VALIDATION_PUBLIC.json",
+    "human-reference/RQ4/anonymized/RQ4_SUMMARY.csv": "human-reference/RQ4/anonymized/RQ4_SUMMARY.csv",
+    "human-reference/RQ4/anonymized/blind_item_to_output_association.csv": "human-reference/RQ4/anonymized/blind_item_to_output_association.csv",
+    "human-reference/RQ4/anonymized/validate_public_results.py": "human-reference/RQ4/anonymized/validate_public_results.py",
+    "research-artifacts-members.csv": "research-artifacts-members.csv",
+    "research-artifacts.tar.gz": "research-artifacts.tar.gz",
+    "scripts/build_numeric_projection.py": "scripts/build_numeric_projection.py",
+    "supplemental-rq4-machine-only-results.csv": "supplemental-rq4-machine-only-results.csv",
+    "supplemental-terminal5-members.csv": "supplemental-terminal5-members.csv",
+    "supplemental-terminal5-research-artifacts.tar.gz": "supplemental-terminal5-research-artifacts.tar.gz",
+    "INVENTORY.csv": "INVENTORY.csv",
+    "SHA256SUMS.txt": "SHA256SUMS.txt"
+  },
+  "zenodo_record_metadata": {
+    "title": "Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI",
+    "version": null,
+    "access_right": "open",
+    "license_id": "cc-by-4.0",
+    "creators": [
+      {
+        "name": "Akbarpour, Nikta",
+        "affiliation": [
+          "York University"
+        ]
+      },
+      {
+        "name": "Hashemi, Alex",
+        "affiliation": [
+          "York University"
+        ]
+      },
+      {
+        "name": "Almohamad Alelaioy, Mhd Ryiad",
+        "affiliation": [
+          "York University"
+        ]
+      }
+    ]
+  }
+}

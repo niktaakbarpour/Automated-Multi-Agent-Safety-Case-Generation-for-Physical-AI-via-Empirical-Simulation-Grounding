@@ -3,6 +3,7 @@ from pathlib import Path
 import h5py,numpy as np
 from facts import load,read
 from identifiers import step_id
+from source_paths import source_results_root
 
 def records(project,name):return load(Path(project)/'data'/(name+'.json'))['records']
 def find(project,kind,value):
@@ -19,7 +20,7 @@ def plain(v):
 def transition(project,run_id,step):
  step=step_id(step);run=find(project,'run',run_id)
  if step>=run['benchmark_outcome']['steps']:raise ValueError('Step outside recorded execution')
- root=Path(load(Path(project)/'config/project.json')['source_results']).resolve();path=(root/run['evidence']['trajectory']['source_relative_path']).resolve()
+ root=source_results_root(Path(project));path=(root/run['evidence']['trajectory']['source_relative_path']).resolve()
  if not path.is_relative_to(root):raise ValueError('Evidence path escapes source results')
  with h5py.File(path,'r') as h:
   assert h.attrs['global_episode_id']==run_id;g=h[f'transitions/{step:06d}'];value=plain(read(g));assert int(value['step'])==step;offset=run['evidence']['control_transitions']['after_action_frame_offset'];frame=int(step+offset) if offset is not None else None

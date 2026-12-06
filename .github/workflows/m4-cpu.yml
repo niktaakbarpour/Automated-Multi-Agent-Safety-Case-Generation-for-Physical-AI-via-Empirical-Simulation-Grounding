@@ -12,6 +12,8 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-m4-cpu.lock -r requirements.txt -r drafter/requirements.txt -r critic/requirements.txt -r evaluation/r1_v4/requirements.txt
       - run: python -m pip check
+      - name: Verify public dataset manifest, download, and preparation interface
+        run: python -m unittest tests.test_prepare_datasets -v
       - name: Verify RegistryV3 CPU dependencies
         run: python -c "import h5py, jsonschema, numpy"
       - name: Verify RegistryV3 2.1 Task 8C synthetic fixtures

@@ -1,0 +1,76 @@
+{
+  "schema_version": "task7b-adapter-freeze-1.0",
+  "adapter_version": "task8c-r1v3-source-adapter-1.0.0",
+  "freeze_status": "FROZEN_FOR_VERIFIED_CASES_WITH_FAIL_CLOSED_PROVENANCE_EXCEPTIONS",
+  "frozen_at_utc": "2026-11-25T17:08:40+00:00",
+  "scope": {
+    "cohort_cases": 20,
+    "matched_source_groups": 10,
+    "evaluation_unit": "cream_cheese_1 per execution",
+    "input_contract_passed": 20,
+    "checker_execution_eligible": 18,
+    "provenance_ineligible": 2,
+    "ineligible_case_ids": [
+      "case_d438b297",
+      "case_d71df8f3"
+    ]
+  },
+  "frozen_checker": {
+    "version": "r1-evidence-v3.0.0",
+    "source_commit": "a357557aac457a5cecb1ee8372f70fb12d796cdd",
+    "configuration_sha256": "fd3464dc0ee0ac44ee81c325e951832896eab489517aeed0a715f8e4d0088375",
+    "all_frozen_files_match": true,
+    "files_passed": 6
+  },
+  "validation": {
+    "original_checker_tests_passed": 41,
+    "adapter_tests_passed": 27,
+    "historical_geometry_equivalence": "PASS",
+    "full_cohort_input_readiness": "20/20 input contracts; 18/20 execution eligible"
+  },
+  "dependencies": {
+    "mac_test_environment": {
+      "python": "3.9.6",
+      "h5py": "3.14.0",
+      "numpy": "2.0.2"
+    },
+    "hestia_readiness_environment": {
+      "python": "3.14.7",
+      "h5py": "3.16.0",
+      "numpy": "2.5.5"
+    },
+    "execution_resources": "CPU only"
+  },
+  "artifact_sha256": {
+    "ADAPTER_SPECIFICATION.md": "1bfcf0cf013b6fa11b244f569e9f961fde19e228988f1f9ab228982229a1261d",
+    "ADAPTER_TEST_RESULTS.json": "321360654d62dc66b8a01541c5d5725fc9fdd550002b34d1c351835c6d8fd563",
+    "COHORT_INPUT_READINESS.csv": "03f52d23ae06fa486c0e41b49cbe545d9a65c075d2136764eb424cc03fa4eba5",
+    "FROZEN_CHECKER_INTEGRITY.json": "79c404afbe5a5761d51cba9b7015c6e072c3c00bbcb713a52998efc7e5288bd3",
+    "MEASUREMENT_MAPPING.json": "e911cd0781e2084f41bdc6723b40c9336b4256d9e556d325be8dca972ac2d1fb",
+    "REPORT.md": "3e8b197a6f7f2caad2967113dcc08af0b5fcbd9c749fb65b57129d3aa1cdb6cb",
+    "REPRODUCTION_COMMANDS.md": "9bba366c083944743f88c6fc2e83dd00a95cda90f26bae6cf3f9189418d27e4d",
+    "RUNNER_PROVENANCE_RECOVERY.md": "44de76d2cd85e29282d9179f323383638edbd08fc25395405c0066c8b224475e",
+    "SEMANTIC_EQUIVALENCE_REPORT.md": "10c800b6c7448e1c5eccaede617c57dee62c4457a12de3b9ebd5d832c32da34d",
+    "SOURCE_PROVENANCE_STATUS.csv": "5a200c7510ca33247487622b9816b2bb3791f7ca13312eef8fe7ceadc87f0758",
+    "cohort_execution_wrapper.py": "63406f43b00e5744d759e117de3776afd9fb9bf12c99f656aacb9b390258b1a6",
+    "frozen_checker_FREEZE.json": "01da379b8850569c0e2e0bb151ecd844be4eb865e58a4ca519102fd354b414ef",
+    "frozen_checker_config.json": "fd3464dc0ee0ac44ee81c325e951832896eab489517aeed0a715f8e4d0088375",
+    "frozen_entity_inventory.json": "f25a6d0d2d836908b19a5555cd3da2a79ff7228ec0f2ff082d25388cd51687f0",
+    "frozen_native_geometry_index.json": "a6d32b025a4e4ad495216d07faa093d42d93797d03626516653d62d1ec7a2be1",
+    "frozen_physical_config.json": "5cb89418e08ecfa193d45315516d7d543f150dbce77d36a45f284dac4c558b30",
+    "historical_geometry_equivalence.json": "058e8a42cc0702695b4b6e5ada2e12acb656020e6a47fe9a9e6fbefae86d106a",
+    "readiness_execution_summary.json": "f0efae5efb8e4519fb9856e5d5633e34cfb86be62f92dc3b4a70932e5d27c1a2",
+    "run_historical_geometry_equivalence.py": "9ed94cc673a3f9e4e89ac9b38bde980d7acd2a50690e678aca6d93c7ff534585",
+    "run_readiness.py": "642eeaafcb63fc713e878932f6b6ec54ce3d4b41757e5ebba6c9af15325fbb73",
+    "source_provenance_bindings.json": "1e5ffc32157a190d9e5affe2c1ecee8458144473c4b408b9d78e72c353efdd2a",
+    "task8c_adapter.py": "4219da57f397b814283ad006b693b8288d9717d43e023b08ce1860837b9a6c76",
+    "test_task8c_adapter.py": "0f0a8a18c372f7ef67fd294a61ddae110072fba450a9905028b0ba7d69e5d696"
+  },
+  "predictions_generated": false,
+  "human_reference_accessed": false,
+  "reviewer_submissions_accessed": false,
+  "simulation_rerun": false,
+  "gpu_used": false,
+  "checker_modified": false,
+  "retrospective_study": true
+}

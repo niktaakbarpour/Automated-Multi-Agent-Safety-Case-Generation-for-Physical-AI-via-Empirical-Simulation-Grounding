@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "Please cite this software using these metadata. Cite the published dataset separately using its dataset reference below."
+title: "Automated Multi-Agent Safety-Case Generation for Physical AI via Empirical Simulation Grounding"
+authors:
+  - family-names: Akbarpour
+    given-names: Nikta
+    affiliation: York University
+  - family-names: Hashemi
+    given-names: Alex
+    affiliation: York University
+  - name: Mhd Ryiad Almohamad Alelaioy
+    affiliation: York University
+type: software
+license: MIT
+abstract: >-
+  Repository and experimental artifacts for a framework that generates and
+  evaluates evidence-grounded safety arguments from recorded robot simulation
+  data. The results are bounded development evaluations and do not establish
+  physical safety.
+references:
+  - type: generic
+    title: "Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI"
+    authors:
+      - given-names: Nikta
+        family-names: Akbarpour
+        affiliation: York University
+      - given-names: Alex
+        family-names: Hashemi
+        affiliation: York University
+      - name: Mhd Ryiad Almohamad Alelaioy
+        affiliation: York University
+    date-released: "2026-12-06"
+    doi: "10.5281/zenodo.24887208"
+    url: "https://doi.org/10.5281/zenodo.24887208"
+    scope: "Published dataset record; cite separately from the MIT-licensed software."

@@ -6,7 +6,9 @@ Model endpoints are patched with scripted chat completions so the production Cri
 fresh-Drafter test replays the saved genuine Task 8A plan as a scripted reply. Scripted replies are test inputs,
 never results.
 """
+from contextlib import redirect_stdout
 import hashlib
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -46,7 +48,7 @@ class Base(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def framework(self, run_root, critic_replies, revision_reply=None, **kwargs):
+    def framework(self, run_root, critic_replies, revision_reply=None, *, cli_args=None, **kwargs):
         args = dict(case='planted', critic_base_url='http://127.0.0.1:8000/v1', revision_prompt='remediation-v2',
                     seeds=[42], revision_model_config=CONFIG, authorized=True)
         args.update(kwargs)
@@ -57,6 +59,9 @@ class Base(unittest.TestCase):
                 client.return_value.discover_models.return_value = discovery()
                 client.return_value.complete.return_value = reply
             try:
+                if cli_args is not None:
+                    with redirect_stdout(io.StringIO()):
+                        return F.main(cli_args)
                 return F.run(run_root, **args)
             finally:
                 self.calls = {'revision': revision.return_value.complete.call_count,
@@ -109,8 +114,10 @@ class Upstream(Base):
 class FullRun(Base):
     def test_planted_run_stops_for_a_human_decision_then_runs_to_the_second_critic(self):
         first_root, second_root = self.root / 'phase1', self.root / 'phase2'
-        waiting = self.framework(first_root, [chat()])
-        self.assertEqual(waiting['final_status'], 'awaiting_human_decision')
+        common = ['--case', 'planted', '--revision-prompt', 'remediation-v2', '--seeds', '42',
+                  '--revision-model-config', str(CONFIG), '--authorize-model-execution']
+        first_args = ['run', '--run-root', str(first_root), *common, '--critic-base-url', 'http://127.0.0.1:8000/v1']
+        self.assertEqual(self.framework(first_root, [chat()], cli_args=first_args), 3)
         self.assertEqual(self.calls, {'revision': 0, 'drafter': 0, 'critic': 1})
         self.assertTrue((first_root / 'FRAMEWORK_MANIFEST.awaiting_decision.json').exists())
         report_path = first_root / 'task8b/planted/first/CRITIC_REPORT_1.json'
@@ -119,8 +126,12 @@ class FullRun(Base):
         with self.assertRaises(F.FrameworkError):  # the resumed run may not write into the run it reads from
             self.framework(first_root / 'again', [], first_critic_report=first, approvals=approve(blank),
                            critic_base_url=None, protected_paths=RUN._input_run_roots(report_path))
-        done = self.framework(second_root, [chat()], first_critic_report=first, approvals=approve(blank),
-                              critic_base_url=None, protected_paths=RUN._input_run_roots(report_path))
+        approvals_path = report_path.with_name('APPROVALS.json')
+        approvals_path.write_text(json.dumps(approve(blank)))
+        resume_args = ['run', '--run-root', str(second_root), *common, '--first-critic-report', str(report_path),
+                       '--approvals', str(approvals_path)]
+        self.assertEqual(self.framework(second_root, [chat()], cli_args=resume_args), 0)
+        done = json.loads((second_root / 'FRAMEWORK_MANIFEST.json').read_text())
         self.assertEqual(self.calls, {'revision': 1, 'drafter': 0, 'critic': 1})
         self.assertEqual(done['final_status'], 'completed')
         [row] = done['chain']['runs']
