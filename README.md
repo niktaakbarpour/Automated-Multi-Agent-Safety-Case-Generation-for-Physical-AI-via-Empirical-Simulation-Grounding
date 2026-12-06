@@ -1,5 +1,7 @@
 # Trustworthy AI for Physical AI
 
+The root [MIT License](LICENSE) covers original project software only. Dataset, checkpoint, simulator-asset, recording, and third-party code terms remain separate. See [third-party notices](THIRD_PARTY_NOTICES.md) and [data and model availability](DATA_LICENSE.md) before downloading or reusing external materials. Dataset release integration is pending and this repository does not assign a Zenodo DOI.
+
 This project evaluates tools that build evidence-grounded safety arguments from recorded robot simulation data. It separates source measurements, requirement checks, argument generation, criticism, revision, and evaluation. A completed software check or generated argument does not certify physical safety.
 
 ## Framework
