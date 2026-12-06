@@ -53,15 +53,50 @@ The exact direct and transitive pins are in [requirements-m4-cpu.lock](requireme
 
 ## 5. Dataset download and preparation
 
-The repository does not yet contain the final recovered dataset archive or Zenodo DOI. Never substitute generic LIBERO recordings for frozen source-bound inputs. For authorized local inputs, set `M6_DATA_ROOT` and validate the supplied package manifest:
+The public v1.0.0 Zenodo package is prepared locally but **has not been deposited**; its DOI is not yet available. The checked-in release inventory and path map describe the public 25-file package (1,786,335,870 bytes) without placing the large data files in Git. The authoritative files are [the 23-entry inventory](data_manifests/zenodo-v1-public-inventory.csv), [its 24-entry checksum list](data_manifests/zenodo-v1-public-sha256sums.txt), and [the version/path configuration](data_manifests/zenodo-v1-public-package.json). `INVENTORY.csv` and `SHA256SUMS.txt` are the two additional Zenodo files; the latter covers the inventory and the 23 listed payloads. The private conditional human-reference supplement is not part of the public package and must remain private pending contributor permission and York ORE/HPRC determination.
+
+Keep downloaded and staged data outside the Git checkout. Validate a local copy of the public candidate with:
 
 ```sh
-export M6_DATA_ROOT=/path/to/authorized/extracted-data
-python scripts/prepare_datasets.py --data-root "$M6_DATA_ROOT" \
-  --manifest "$M6_DATA_ROOT/M6_DATA_MANIFEST.json"
+export M6_DATA_ROOT=/path/to/public-dataset-v1
+export M6_RUN_INPUTS=/path/to/prepared-m6-inputs
+python scripts/prepare_datasets.py \
+  --data-root "$M6_DATA_ROOT" \
+  --manifest data_manifests/zenodo-v1-public-inventory.csv \
+  --package-config data_manifests/zenodo-v1-public-package.json
+python scripts/prepare_datasets.py \
+  --data-root "$M6_DATA_ROOT" \
+  --manifest data_manifests/zenodo-v1-public-inventory.csv \
+  --package-config data_manifests/zenodo-v1-public-package.json \
+  --prepare-to "$M6_RUN_INPUTS"
 ```
 
-To map validated files into the experiment directory structure declared by each manifest entry, use `--prepare-to /path/to/experiment-inputs`; the default mapping uses symlinks and does not duplicate large recordings. `--mode copy` is available when a workflow requires copies. The preparation command validates all files before mapping, checks byte sizes and SHA-256, rejects traversal and refuses to overwrite destinations. The exact required inputs and access boundary by RQ are in the [reproduction index](evaluation/m4_20261127/integration/EXPERIMENT_REPRODUCTION_INDEX.md#prepare-inputs) and [data-license notes](DATA_LICENSE.md). Zenodo download integration remains pending the separately managed dataset release.
+The first command verifies all file sizes and SHA-256 values, the 24-line sidecar, the 25-file count, and the package byte total. The second maps verified files by symlink (no extra 1.8 GB copy) under `$M6_RUN_INPUTS`; `--mode copy` is available if a tool requires real files. Mappings are explicit in the package config: the two SQLite databases and source map go under `rq1/`, the numeric rollouts under `rq2/`, machine-only output under `rq4/`, research archives and member inventories under `artifacts/`, and package notices under `metadata/`. The script rejects missing, mismatched, duplicate, path-traversing, or escaping files and refuses to overwrite existing destinations.
+
+After the authorized Zenodo deposit is **published** and its DOI is supplied, set `M6_DATASET_DOI` to that exact version DOI and download the record using the same pinned inventory:
+
+```sh
+export M6_DATASET_DOI='10.5281/zenodo.<published-record-id>'
+python scripts/prepare_datasets.py \
+  --data-root "$M6_DATA_ROOT" \
+  --manifest data_manifests/zenodo-v1-public-inventory.csv \
+  --package-config data_manifests/zenodo-v1-public-package.json \
+  --zenodo-doi "$M6_DATASET_DOI"
+```
+
+The placeholder is not a DOI. When the reserved DOI is supplied, put that exact value in `data_manifests/zenodo-v1-public-package.json` and dataset citation text; keep `publication_status: prepared_not_published` while the deposit is still private/draft. After Zenodo publishes it, change the status to `published`, use the version DOI, and run the command. The downloader checks the Zenodo record’s DOI, version, title, complete file list and byte sizes, then checks SHA-256 before each file is installed. The package does not include model weights, scene XML, source images/meshes/textures, or the conditional human-reference supplement. See [dataset licensing and availability](DATA_LICENSE.md); the full M4 artifact coverage matrix is in the prepared dataset at `$M6_RUN_INPUTS/metadata/M4-ARTIFACT-COVERAGE.csv`.
+
+### What the public dataset supports
+
+| Workflow | Public package inputs and supported reproduction | Remaining requirements or limit |
+|---|---|---|
+| RQ1 retrieval | Recovered catalogue/database, source-map, saved retrieval outputs, and checksums support inspection and saved-result verification. Database paths after preparation are `$M6_RUN_INPUTS/rq1/rq1_expanded.sqlite` and `$M6_RUN_INPUTS/rq1/rq1_catalogue.sqlite`. | Full source-bound replay still needs the pinned all-MiniLM-L6-v2 checkpoint, the exact source files and compatible path bindings. The data package does not include all bound source recordings. |
+| RQ2 Checker | Numeric rollout projection at `$M6_RUN_INPUTS/rq2/numerical_rollouts.h5`, machine predictions, and metadata support numeric inspection and coverage recomputation. | Original images/initial states are excluded. Human-reference calibration and Task7C labels are in the private conditional supplement. Public Task7C replay was 18/20; two cases fail closed because the exact historical runner is unavailable. The 60-run cohort is coverage-only (20/120 determinate applicable units), not an accuracy result. |
+| RQ3 Critic | Saved 108-response bundle, mutation cases, scorer/results, and provenance support saved-response rescoring. | Fresh inference requires the pinned Qwen3-32B checkpoint and compatible GPU service. The 12 semantic cases use two development groups and zero independent groups. |
+| RQ4 Revision | Protocol, machine responses, machine-only output, and non-human figure data support machine-result verification. | Human outcome tables and judgments remain private pending permission and institutional determination; do not infer human results from the public files. |
+| Integrated framework | Public machine outputs and saved metadata support frozen-result validation. | Fresh generation needs the GitHub implementation, model checkpoints/runtime, authorized inputs, and human approval at applicable gates. |
+
+The complete file-level coverage, licensing, replay status, exclusions, and provenance are in the distributed `metadata/M4-ARTIFACT-COVERAGE.csv`, `metadata/REPRODUCIBILITY.md`, and `metadata/ATTRIBUTION.md` after preparation. Public saved-result verification is not full experimental replay.
 
 ## 6. Pretrained model setup
 
