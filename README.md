@@ -112,6 +112,8 @@ python evaluation/m4_20261127/rq4/finalized_results/validate_public_results.py
 
 Start with the [integrated framework runbook](evaluation/m4_20261127/integration/task8b_revision_r1v3/SINGLE_ENTRY_RUNBOOK.md) for `python -m integration.framework run` inputs, documented flags, human approval gates, and output artifacts. The [RQ1–RQ4 reproduction index](evaluation/m4_20261127/integration/EXPERIMENT_REPRODUCTION_INDEX.md) contains commands, input contracts, and limits. Full fresh replay is not currently possible from a public clone: source-bound recordings and retrieval artifacts are unavailable; RQ4 raw response/reviewer bindings are restricted; Qwen inference needs the recorded GPU stack and approved weights. The CPU saved-result checks below are not a substitute for replay.
 
+The editable, GitHub-rendered [integrated framework workflow figure](docs/FRAMEWORK_WORKFLOW.md) follows the actual `integration.framework` stage modes, approval gate, conditional Revision/second Critic, and manifest outputs.
+
 | Experiment | Result package | Publicly runnable scope |
 |---|---|---|
 | **RQ1 Phase 5K retrieval** | `evaluation/r1_v4/rag_evidence_database/retrieval_remediation/publication_v1/` | Publication integrity and result validation. Corrected saved-response rescoring and fault replay require restricted replay outputs and source inputs. |
@@ -178,7 +180,7 @@ Saved-result commands write either to their documented result directories or to 
 
 ### 12. Known reproducibility limitations
 
-See [dataset availability](DATA_LICENSE.md), [reproduction index](evaluation/m4_20261127/integration/EXPERIMENT_REPRODUCTION_INDEX.md), and [scientific audit](evaluation/m4_20261127/final_publication_20261202/FINAL_SCIENTIFIC_AUDIT.md). Public saved-result and plotting workflows do not imply fresh experiment replay. Independent human evaluations remain pending in several cohorts; the reported evidence does not establish physical safety.
+See [dataset availability](DATA_LICENSE.md), [reproduction index](evaluation/m4_20261127/integration/EXPERIMENT_REPRODUCTION_INDEX.md), [scientific audit](evaluation/m4_20261127/final_publication_20261202/FINAL_SCIENTIFIC_AUDIT.md), and the [history sanitization plan](docs/HISTORY_SANITIZATION_PLAN.md). Public saved-result and plotting workflows do not imply fresh experiment replay. Independent human evaluations remain pending in several cohorts; the reported evidence does not establish physical safety.
 
 ### 13. Authors and contributions
 

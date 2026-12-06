@@ -28,6 +28,14 @@ authors must approve a new public derivative and manifest. The current
 historical Git objects still contain the archive. Removing it from this branch
 does not clear that history.
 
+GitHub repository metadata identified the repository as public at the time of
+this review. The current `origin/main` and `origin/release/m6-final-cleanup`
+trees include the archive. The introducing commit is reachable from 79 branch
+refs. Of those, the current audit branch tip removes the file; the other 78
+branch tips contain it. No tag contains the introducing commit. See the
+[sanitization plan](HISTORY_SANITIZATION_PLAN.md)
+for the complete scope, disposable-copy results, and GitHub follow-through.
+
 Other tracked review-related CSV files were inspected by headers and structural
 classification. The scan covered 132 review/annotation CSVs; none declared
 direct email, phone, address or full-name columns. Fifty-seven contained
@@ -80,11 +88,36 @@ would change frozen evidence and its checksums. **Before public access, authors 
 redaction/remapping plan for current tracked files and decide whether historical
 Git history must be rewritten.** Until then, private-path clearance is blocked.
 
-Two email-pattern matches in tracked text are treated as possible author/contact
-metadata rather than silently removed. The author team must confirm whether each
-is intended for public use before a public release. Git author emails also form
-part of genuine attribution history; do not alter them without an approved
-privacy policy.
+The two email-pattern matches in the current tracked tree were inspected in
+context. One is URL user-info in a synthetic network test fixture; the other is
+a fake Git identity passed to a temporary test repository. Neither is a contact
+address or a real person's email. They are test data, not confidential personal
+information. This classification does not cover email addresses in Git commit
+metadata: preserve genuine author metadata unless the authors approve a
+separate attribution/privacy policy.
+
+## Disposable history-sanitization trial
+
+A mirror of the locally available refs was rewritten only in
+`/private/tmp/m6-sanitize-trial/repo.git`. The rewrite removed the reviewer ZIP
+blob by object identity, so another path to the exact same bytes would also be
+removed. It covered all 87 refs in the mirror. After removing the tool's
+temporary backup refs and pruning unreachable objects, no reachable commit or
+ref contained the ZIP path or blob, and the blob was no longer in the trial
+object database. The main-branch tree, commit count, and author/committer
+metadata were identical to the original after excluding only the ZIP. This
+trial did not modify the working repository or any remote ref.
+
+The original absolute-path records remain provenance. The active configurable
+source path is portable, but a distributable history derivative needs a
+reviewed mapping for the account-specific HPC and home-directory prefixes.
+Do not rewrite unrelated `/tmp`, repository-relative, or public installation
+paths. Keep exact original records in the private provenance copy; if a
+hash-bound public record is redacted, publish a derivative with a new checksum
+and a transformation manifest that links old and new digests without
+publishing the original path. The historical public refs currently still
+contain those path strings and require author review before a sanitized
+release can be declared clear.
 
 ## Public-release remediation required
 

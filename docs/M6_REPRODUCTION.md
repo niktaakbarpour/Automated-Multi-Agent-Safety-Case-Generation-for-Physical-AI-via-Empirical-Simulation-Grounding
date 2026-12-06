@@ -19,7 +19,7 @@ source for measured values. Do not call the placeholders a finished manuscript.
 | Table `tab:rq2` | Checker calibration, historical development reference, and coverage-only expansion | `integration/verify_saved_results.py`; `rq2/final_evaluation_v1/score_rq2.py` for its separate frozen scoring package | `python integration/verify_saved_results.py` | Reads committed RQ2 rows, public Task 7C scoring inputs, and provenance; prints verification results. Saved outputs are under `evaluation/m4_20261127/rq2/`. | Public saved-result verification is available. Source replay requires restricted HDF5 trajectories, execution manifests, reference and prediction bindings. No single public command can recreate that input set. |
 | Table `tab:rq3-conditions` | Paired Critic T/R/C comparison | `evaluation/m4_20261127/rq3/experiment/score.py`, then `make_tables.py` | See the exact scoring block below. | Frozen batch and 108 saved responses; output to a fresh `OUT` directory, then compare against the frozen scorer outputs. | This rescoring is CPU-only and uses saved model responses. New inference is a separate GPU run and uses the same frozen batch. |
 | Table `tab:rq4` | Revision software checks and one-pass integration scope | `integration/verify_saved_fixture.py`, revision tests, scientific audit | `python integration/verify_saved_fixture.py`; `python -m unittest discover -s evaluation/m4_20261127/rq4/tests -p 'test_*.py' -v` | Fixture and test results are read from tracked inputs; tests write only temporary files. | These checks verify a saved fixture and scripted revision behavior. Full experiment rescoring needs restricted response and reviewer bindings; fresh revisions require Qwen inference and human decisions. |
-| Figure `fig:workflow` | Framework architecture | Author placeholder in `report/m4_neurips_materials/main.tex` | No manuscript figure exporter is bound to this placeholder. | The source does not yet contain an authored figure or caption. | Author preparation required; do not treat F01 as automatically inserted into the manuscript. |
+| Figure `fig:workflow` | Integrated framework stage and approval flow | [`docs/FRAMEWORK_WORKFLOW.md`](FRAMEWORK_WORKFLOW.md) | Editable Mermaid source in that document; GitHub renders it. | The source describes the actual `integration.framework` stage modes, model and human gates, and run-root manifest. The manuscript source still has a placeholder and no figure include. |
 | Publication figures F01–F13, F06 combined, F11 object panels | Saved-result visualizations | `visualization.generate_all` | `python -m visualization.generate_all --repo-root . --output-dir "$FIGURE_OUT"` | `FIGURE_OUT` must be a new or empty directory. Creates PDF, SVG, PNG, plotted-data JSON and provenance. The exact ID list is in `visualization/configurations/figures.json`. | CPU regeneration from frozen results; not fresh experiments. F07 and F12 remain blocked without controlled inputs. |
 | Independent panels (26 public exports) | Caption-free panels and intact figures | `visualization.generate_subfigures` | `python -m visualization.generate_subfigures --repo-root . --output-dir "$PANEL_OUT"` | New or empty `PANEL_OUT`; files and exact stems are in `visualization/configurations/subfigures.json`. | F07 and F12 source-bound outputs are withheld without authorized inputs. |
 
@@ -188,20 +188,20 @@ Checker.
 
 ## Fixed seeds and randomness
 
-- RQ1 Phase 5K: the frozen retrieval runner and input references define the
-  cases; there is no stochastic model call in the public saved-result validator.
-  The actual retrieval run manifest records planner/retriever settings and
-  input digests; do not inject an undocumented seed.
-- RQ2 saved scoring is deterministic. The original trajectory/prediction run
-  seeds are bound in its source manifests, not reselected by the scorer.
-- RQ3: three temperature samples per case/condition; the runner sends no
-  per-request seed. The exact behavior is in `rq3/EXPERIMENT_CONFIG.md` and
-  `rq3/experiment/run_batch.py` (`--seed-base` is optional and was not used in
-  the frozen run).
-- RQ4: the frozen model protocol documents no per-request seed for Revision;
-  any server seed belongs in run metadata. Do not invent one for reruns.
-- Integration Task 8A records seed 42 in its request metadata. Framework
-  Revision seeds are explicit `--seeds` arguments in the runbook.
+| Workflow | Seed used / status | Implementation and evidence |
+|---|---|---|
+| RQ1 retrieval | Planner/retriever uses no random seed. Frozen source execution IDs contain seed components `1001, 1002, 1003, 1004, 1005, 1007, 1008, 1009, 1010, 1011, 1013, 1014, 1015, 1017, 1020, 1021, 1022, 1023, 1024, 1029, 1031, 1032, 1035, 1036, 1037, 1038, 1039, 1040, 1043, 1045, 1047, 1048, 1049`. | `evaluation/m4_20261127/rq1` source `execution_id`/manifest records; actual planner runner: `evaluation/r1_v4/rag_evidence_database/retrieval_remediation/run_eval_v2.py`. |
+| RQ2 Checker scoring | Scoring uses no new seed. Frozen source execution IDs span seeds `1000–1049`; they are bound source inputs, not selected by the scorer. | `evaluation/m4_20261127/rq2` Task 7C/source manifests and `evaluation/m4_20261127/rq2/final_evaluation_v1/score_rq2.py`. |
+| RQ3 model sampling | Frozen source execution IDs span seeds `1000–1049`; the model runner sent no per-request inference seed (`--seed-base` defaults to `None`). | `evaluation/m4_20261127/rq3/MUTATION_MANIFEST.csv`, `rq3/experiment/run_batch.py`, `EXPERIMENT_CONFIG.md`, and response records (`seed_sent` absent). |
+| RQ4 Qwen Revision | Frozen case source uses seed component `1000`; no per-request inference seed was sent and no fixed server RNG seed is recorded. | `evaluation/m4_20261127/rq4/experiment/cases/`; protocol in `RQ4_PROTOCOL.md`; stage runner is the RQ3 `run_batch.py`. |
+| Integrated Task 8A | Seed **42** is recorded for the genuine saved request. | `evaluation/m4_20261127/integration/task8a_r1v3/RUN_METADATA_PUBLIC.json` and `DRAFTER_GENERATION_REPORT.json`. |
+| Integrated framework development | Example fresh run uses seed **42**; Condition B development follow-up uses **42, 43, 44**. These are explicit run arguments, not global defaults. | `integration/framework.py` (`--seeds` required), `integration/revision_r1v3.py`, and `evaluation/m4_20261127/integration/task8b_revision_r1v3/SINGLE_ENTRY_RUNBOOK.md`. |
+
+Source seed components identify the frozen simulator/execution inputs; they
+do not make remote model sampling deterministic. Do not set a new model seed
+for RQ3 or RQ4; that changes the frozen inference protocol. Where no seed was
+fixed, record the model server's RNG configuration as observed rather than
+claiming a fixed seed.
 
 ## Script inventory
 
@@ -245,16 +245,19 @@ Preserve their local package instructions and input gates.
 | Work | Runtime evidence / estimate | Resources and limits |
 |---|---|---|
 | Clean CPU install | Measured previously at 11.516 seconds on macOS ARM64, Python 3.12, empty pip cache, PyPI; `pip check` passed. | Network and wheel availability affect setup time. |
-| Saved result validation and checksum checks | CPU; fast local validation. No single total duration is recorded in frozen provenance. | Python 3.12 CPU; no simulator or model. |
-| Plot all available figures | Public visualization CI has a 30-minute job timeout; this is a ceiling, not a measured runtime. | CPU; 18 of 20 configured combined-figure records are generated publicly, F07 and F12 remain blocked. |
-| RQ1 actual 216-query replay | No clean-clone runtime available; do not estimate from saved outputs. | Pinned SQLite database/catalogue, encoder artifact, 90 source-bound artifacts and new output storage. |
-| RQ2 source replay | No valid total estimate recorded. | Authorized original HDF5 records, provenance joins and approved sealed records. |
-| RQ3 full fresh inference | Not rerun here; no defensible new end-to-end runtime estimate. | 108 model requests; two NVIDIA L40S 48-GB GPUs, BF16, tensor parallelism 2, pinned Qwen checkpoint. |
-| RQ4 fresh two-stage inference plus human review | Not rerun here; no defensible total estimate recorded. | Qwen GPU server for two stages, authorized approvals/responses, human decision and coordinator-only review bindings. |
-| Framework fresh model run | Model and human gate dependent; no end-to-end runtime estimate recorded. | Compatible model server/GPU, local saved input artifacts, and human approval if a finding requires a decision. |
+| Saved-result/checksum validation | No single wall time recorded. The 80-entry publication manifest is a local checksum pass; CPU. | Python 3.12 CPU; no model or simulator. |
+| Figure generation | Visualization CI timeout is 30 minutes; this is a ceiling, not a measured runtime. | CPU; 18/20 combined records public, with F07 and F12 blocked by controlled inputs. |
+| RQ1 actual 216-query replay | No historical total runtime is available. No estimate is given without the bound database and source files. | CPU retriever; pinned SQLite database/catalogue, encoder artifact, 90 source-bound artifacts, and output storage. |
+| RQ2 source replay | No historical total runtime is available. | CPU scoring plus authorized HDF5 trajectories, execution manifests, and sealed prediction/reference join. |
+| RQ3 fresh model inference | Historical response log spans **1,752 seconds (29 min 12 s)** from first request start to final response finish for 108 unique requests (117 attempt records). This excludes model download/server startup and subsequent scoring. | Sequential requests to Qwen3-32B; recorded host used two NVIDIA L40S GPUs (48 GB each), BF16, tensor parallelism 2, 24,576 context, one sequence, GPU memory fraction 0.90. |
+| RQ4 fresh two-stage inference and human review | No complete historical wall time is recorded. A single response latency is not enough for a run estimate. | Same Qwen GPU configuration as RQ3; two inference stages, authorized inputs, and a human approval/review step. |
+| Integrated Task 8A model call | Measured one-request generation: **112.867 seconds**; separate CPU decoder compilation: **7.91 seconds**. | Qwen3-32B, BF16, two L40S 48-GB GPUs, vLLM 0.31.0, tensor parallelism 2. |
+| Integrated fresh seed-42 chain | Measured end-to-end chain: **117.688 seconds**, including 113.815-second Drafter and 1.128-second Critic model latency; Revision and second Critic skipped because there was no actionable finding. | Same Qwen server setup; this was a bounded fresh chain, not a full run through every conditional stage. |
+| Full integration Condition B / RQ4 | No complete end-to-end runtime estimate can be substantiated from saved evidence; approval and model stages are conditional. | Qwen GPU server, external bound run inputs, explicit seeds, and human decision/review. |
 
-There is no verified total time for a complete instructor replay because the
-controlled datasets, model serving environment, and some human decisions are
-external prerequisites. The total CPU CI runtime is the sum of the actual
-workflow durations reported by GitHub Actions; do not present the timeout as
-a measurement.
+There is no defensible total runtime for reproducing all results: RQ1/RQ2
+source replay, complete RQ4 inference/review, and some integration stages lack
+available end-to-end measurements and require unavailable controlled inputs
+or human decisions. The recorded RQ3 and integration times above are separate
+measurements, not a claimed total. Do not present a CI timeout or a sum that
+omits blocked stages as the complete reproduction runtime.
