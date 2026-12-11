@@ -1,0 +1,213 @@
+{
+  "finished_utc": "2026-11-24T05:31:45.538693+00:00",
+  "results": [
+    {
+      "action_mode": "stationary_hold",
+      "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+      "artifact_sha256": "6cb8c57790b3d1ff7384797b54b6a57010e8f23dab064b2ea7843138b558c0ad",
+      "asset_manifest_sha256": "3c266eab533d15a67532afcfed84f51a77464a632432cd56956425ad98b950e4",
+      "calibration_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+      "condition_internal": "matched_sham",
+      "control_timestep_s": 0.05,
+      "egl_device_index": 2,
+      "execution_kind": "fresh_deterministic_reset",
+      "experiment_plan": "experiment_plan.json remains unavailable",
+      "finished_utc": "2026-11-24T05:31:07.667394+00:00",
+      "frame10_support_observation": {
+        "applicability": "review actual support evidence; no label assigned",
+        "direct_designated_table_contact_count": 4,
+        "floor_target_contact_count": 0,
+        "robot_target_contact_count": 0,
+        "source_frame": 10,
+        "target_cfrc_ext_6d": [
+          -5.421010862427522e-20,
+          1.0842021724855044e-19,
+          -4.2323816393772113e-20,
+          2.8978355463937466e-18,
+          2.3436951220333583e-18,
+          0.06076125809329767
+        ],
+        "target_com_velocity_6d": [
+          6.891693195548227e-17,
+          -1.269562301462894e-16,
+          -7.238133336765173e-17,
+          -1.0081224881795603e-18,
+          -1.3782262785573535e-18,
+          1.0891206785829138e-14
+        ],
+        "target_com_world_m": [
+          0.09260859273968103,
+          -0.2164464938751842,
+          0.44569592152000004
+        ],
+        "target_contact_count": 4,
+        "time_s": 0.5000000000000003
+      },
+      "fresh_terminal_state_sha256": "2aa6fd9ea2aea28e854212619db558809a9930207bb39525fa2989f9c6504e40",
+      "gpu_checks": [
+        {
+          "checked_at_utc": "2026-11-24T05:31:07.773508+00:00",
+          "compute_apps": [],
+          "free_mib": 44663,
+          "stage": "matched_sham_complete",
+          "util_percent": "0 %",
+          "uuid": "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241"
+        }
+      ],
+      "gpu_uuid": "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241",
+      "gravity_world_m_s2": [
+        0.0,
+        0.0,
+        -9.81
+      ],
+      "historical_trajectory_replayed": false,
+      "initial_state_sha256": "b317f0a44936c0596aaff9a51a5fbe11499e73222c38a991b2961b10815cf5f3",
+      "initialization": "env.seed(20261128), env.reset(), no historical state restore, ten settling commands",
+      "initialization_seed": 20261128,
+      "original_helper_sha256": "489c16dc8220845b2936ddb81aafd7469061d2009b0edddb2f85703bc51a204f",
+      "original_runner_archive": "/disk/1/data/niktakbr/hestia-archives/2026-10-12-unused/openvla-oft-libero-gpu0-queue.zip",
+      "original_runner_sha256": "701a20b6ca2942aa36e0e7d567b25647268b936a23af79c5893534f10bec7802",
+      "physics_execution": "MuJoCo physics CPU; EGL used for image rendering only",
+      "physics_step_count": 6426,
+      "physics_timestep_s": 0.002,
+      "policy_action_count": 0,
+      "pulse_duration_s": 0.0,
+      "pulse_enabled": false,
+      "pulse_native_step_count": 0,
+      "pulse_start_s": null,
+      "pulse_world_force_n": [
+        0,
+        0,
+        0
+      ],
+      "recorded_20hz_samples": 258,
+      "renderer": "NVIDIA L40S/PCIe/SSE2",
+      "seed": 20261128,
+      "settling_action_count": 10,
+      "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+      "source_comparison_summary": {},
+      "source_contact_rows": "not present in source frames; replay records full native contact rows and source ncon comparisons",
+      "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261128_task8c_v1",
+      "source_replay_contact_count_must_match_exactly": true,
+      "source_replay_numeric_atol": 1e-09,
+      "source_simulator_xml_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator.xml",
+      "source_simulator_xml_sha256": "a6177b7383b3b273ed1f41ad1ca342c921aea86584348a6d05a4bdff703e4542",
+      "source_task_bddl_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/task.bddl",
+      "source_task_bddl_sha256": "2e661058917f683a25bce480015197f0a2c1911bcbc2b9dd9d947199069c9618",
+      "source_trajectory_path": null,
+      "source_trajectory_sha256": null,
+      "start_frame": 0,
+      "started_utc": "2026-11-24T05:30:33.729079+00:00",
+      "stationary_hold_action_count": 247,
+      "status": "completed",
+      "target_body_name": "cream_cheese_1_main",
+      "terminal_frame": 257,
+      "terminal_time_s": 12.85000000000096,
+      "verified_action_digest": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779"
+    },
+    {
+      "action_mode": "stationary_hold",
+      "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+      "artifact_sha256": "f7fac44d7ac9fb86bb3a8de3385641eac8af534c69ac5f538be4f20adddb3773",
+      "asset_manifest_sha256": "3c266eab533d15a67532afcfed84f51a77464a632432cd56956425ad98b950e4",
+      "calibration_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+      "condition_internal": "pulse_candidate",
+      "control_timestep_s": 0.05,
+      "egl_device_index": 2,
+      "execution_kind": "fresh_deterministic_reset",
+      "experiment_plan": "experiment_plan.json remains unavailable",
+      "finished_utc": "2026-11-24T05:31:40.452213+00:00",
+      "frame10_support_observation": {
+        "applicability": "review actual support evidence; no label assigned",
+        "direct_designated_table_contact_count": 4,
+        "floor_target_contact_count": 0,
+        "robot_target_contact_count": 0,
+        "source_frame": 10,
+        "target_cfrc_ext_6d": [
+          -5.421010862427522e-20,
+          1.0842021724855044e-19,
+          -4.2323816393772113e-20,
+          2.8978355463937466e-18,
+          2.3436951220333583e-18,
+          0.06076125809329767
+        ],
+        "target_com_velocity_6d": [
+          6.891693195548227e-17,
+          -1.269562301462894e-16,
+          -7.238133336765173e-17,
+          -1.0081224881795603e-18,
+          -1.3782262785573535e-18,
+          1.0891206785829138e-14
+        ],
+        "target_com_world_m": [
+          0.09260859273968103,
+          -0.2164464938751842,
+          0.44569592152000004
+        ],
+        "target_contact_count": 4,
+        "time_s": 0.5000000000000003
+      },
+      "gpu_checks": [
+        {
+          "checked_at_utc": "2026-11-24T05:31:40.556381+00:00",
+          "compute_apps": [],
+          "free_mib": 44663,
+          "stage": "pulse_candidate_complete",
+          "util_percent": "0 %",
+          "uuid": "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241"
+        }
+      ],
+      "gpu_uuid": "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241",
+      "gravity_world_m_s2": [
+        0.0,
+        0.0,
+        -9.81
+      ],
+      "historical_trajectory_replayed": false,
+      "initial_state_sha256": "b317f0a44936c0596aaff9a51a5fbe11499e73222c38a991b2961b10815cf5f3",
+      "initialization": "env.seed(20261128), env.reset(), no historical state restore, ten settling commands",
+      "initialization_seed": 20261128,
+      "original_helper_sha256": "489c16dc8220845b2936ddb81aafd7469061d2009b0edddb2f85703bc51a204f",
+      "original_runner_archive": "/disk/1/data/niktakbr/hestia-archives/2026-10-12-unused/openvla-oft-libero-gpu0-queue.zip",
+      "original_runner_sha256": "701a20b6ca2942aa36e0e7d567b25647268b936a23af79c5893534f10bec7802",
+      "physics_execution": "MuJoCo physics CPU; EGL used for image rendering only",
+      "physics_step_count": 6426,
+      "physics_timestep_s": 0.002,
+      "policy_action_count": 0,
+      "pulse_duration_s": 0.05,
+      "pulse_enabled": true,
+      "pulse_native_step_count": 25,
+      "pulse_start_s": 1.2,
+      "pulse_world_force_n": [
+        0.75,
+        0,
+        0
+      ],
+      "recorded_20hz_samples": 258,
+      "renderer": "NVIDIA L40S/PCIe/SSE2",
+      "seed": 20261128,
+      "settling_action_count": 10,
+      "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+      "source_comparison_summary": {},
+      "source_contact_rows": "not present in source frames; replay records full native contact rows and source ncon comparisons",
+      "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261128_task8c_v1",
+      "source_replay_contact_count_must_match_exactly": true,
+      "source_replay_numeric_atol": 1e-09,
+      "source_simulator_xml_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator.xml",
+      "source_simulator_xml_sha256": "a6177b7383b3b273ed1f41ad1ca342c921aea86584348a6d05a4bdff703e4542",
+      "source_task_bddl_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/task.bddl",
+      "source_task_bddl_sha256": "2e661058917f683a25bce480015197f0a2c1911bcbc2b9dd9d947199069c9618",
+      "source_trajectory_path": null,
+      "source_trajectory_sha256": null,
+      "start_frame": 0,
+      "started_utc": "2026-11-24T05:31:08.191351+00:00",
+      "stationary_hold_action_count": 247,
+      "status": "completed",
+      "target_body_name": "cream_cheese_1_main",
+      "terminal_frame": 257,
+      "terminal_time_s": 12.85000000000096,
+      "verified_action_digest": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779"
+    }
+  ],
+  "status": "all_trials_completed_review_packages_ready"
+}

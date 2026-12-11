@@ -1,0 +1,4 @@
+kind,remote_path,size_bytes,sha256,provenance_note
+raw_source_episode,/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/trajectory.h5,126852784,b32c8bd571d7d7191ed3fae6493572fdfc226ba9c283582a80a8e6c8bfa46803,seed-1000 source episode; not replayed by the ten fresh-reset groups
+case_evidence,/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261124_cream_cheese_v1/blinded_evidence/case_d438b297.h5,54193490,cfcf62ae411d2ea1a4df7735a57e189a8f618c234e3bd1368125529b33c7dcff,case source-runner linkage unresolved; not equal to raw group recording
+case_evidence,/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261124_cream_cheese_v1/blinded_evidence/case_d71df8f3.h5,54273428,e49cb5cc2b0bb638849273ef4ef0c30b0ce605497584ff7493573c2d9a89fdc1,case source-runner linkage unresolved; not equal to raw group recording

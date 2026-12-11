@@ -1,0 +1,179 @@
+"""Read-only preflight for the controlled-fall regeneration on Hestia.
+
+Run it with the same Python interpreter that will run the recorder. It only
+reads files, environment variables, package versions and nvidia-smi output;
+it does not start LIBERO, step physics or create the output root. Every check
+is recorded in a new JSON file and the exit status is 1 if any check fails.
+
+    python preflight_hestia.py --cohort cohort.json --runner RUNNER \
+        --output-root NEW_DIR --report PREFLIGHT.json
+"""
+from __future__ import annotations
+
+import argparse
+import importlib
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from common import sha256_file, write_new_json
+
+EXPECTED_GPU_UUID = "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241"
+EXPECTED_ENV = {
+    "LIBERO_CONFIG_PATH": "/disk/1/data/niktakbr/.n3-libero-config-20261119",
+    "MUJOCO_GL": "egl",
+    "PYOPENGL_PLATFORM": "egl",
+    "MUJOCO_EGL_DEVICE_ID": "2",
+}
+# Each group writes two raw HDF5 files, two blinded copies and two reviewer
+# copies plus ZIPs (about 0.7 GB); keep a margin above ten groups.
+MIN_FREE_BYTES = 12 * 1024 ** 3
+MODULES = ("numpy", "h5py", "mujoco", "OpenGL", "PIL", "robosuite", "libero")
+
+
+class Checks:
+    def __init__(self):
+        self.items = []
+
+    def add(self, name, ok, detail=None):
+        self.items.append({"check": name, "status": "PASS" if ok else "FAIL", "detail": detail})
+        return ok
+
+    @property
+    def failed(self):
+        return [i for i in self.items if i["status"] == "FAIL"]
+
+
+def module_versions(checks):
+    versions = {}
+    for name in MODULES:
+        try:
+            mod = importlib.import_module(name)
+            versions[name] = {"version": getattr(mod, "__version__", None),
+                              "path": getattr(mod, "__file__", None)}
+            checks.add(f"import {name}", True, versions[name])
+        except Exception as exc:  # report every import problem, not only the first
+            versions[name] = {"error": repr(exc)}
+            checks.add(f"import {name}", False, repr(exc))
+    try:
+        importlib.import_module("libero.libero.envs").OffScreenRenderEnv
+        checks.add("import libero.libero.envs.OffScreenRenderEnv", True)
+    except Exception as exc:
+        checks.add("import libero.libero.envs.OffScreenRenderEnv", False, repr(exc))
+    return versions
+
+
+def gpu_state(checks, gpu_index):
+    try:
+        row = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=uuid,name,memory.free,memory.total,utilization.gpu,driver_version",
+             "--format=csv,noheader", "-i", str(gpu_index)], text=True).strip()
+        uuid, name, free, total, util, driver = [x.strip() for x in row.split(",")]
+        free_mib = int(free.split()[0])
+        apps = subprocess.check_output(
+            ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,used_memory", "--format=csv,noheader"],
+            text=True)
+        on_gpu = [line.strip() for line in apps.splitlines() if line.strip().startswith(uuid)]
+    except Exception as exc:
+        checks.add("nvidia-smi query", False, repr(exc))
+        return {"error": repr(exc)}
+    state = {"uuid": uuid, "name": name, "free_mib": free_mib, "total": total,
+             "utilization": util, "driver_version": driver, "compute_apps": on_gpu}
+    checks.add("GPU 2 UUID matches the recorder guard", uuid == EXPECTED_GPU_UUID, uuid)
+    checks.add("GPU 2 free memory >= 15 GiB (recorder guard)", free_mib >= 15360, free_mib)
+    checks.add("GPU 2 has no other compute process (recorder guard)", not on_gpu, on_gpu)
+    return state
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--cohort", type=Path, required=True)
+    parser.add_argument("--runner", type=Path, required=True)
+    parser.add_argument("--output-root", type=Path, required=True)
+    parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--gpu-index", type=int, default=2)
+    parser.add_argument("--skip-original-hashes", action="store_true",
+                        help="check original recording sizes only (faster)")
+    args = parser.parse_args(argv)
+
+    cohort = json.loads(args.cohort.read_text())
+    checks = Checks()
+
+    runner_sha = sha256_file(args.runner) if args.runner.is_file() else None
+    checks.add("runner SHA-256 equals the recovered fresh-init runner",
+               runner_sha == cohort["recovered_runner_sha256"], runner_sha)
+    for key in ("source_simulator_xml", "source_task_bddl"):
+        path = Path(cohort[key + "_path"])
+        actual = sha256_file(path) if path.is_file() else None
+        checks.add(f"{key} SHA-256", actual == cohort[key + "_sha256"], {"path": str(path), "sha256": actual})
+
+    for key, value in EXPECTED_ENV.items():
+        checks.add(f"environment {key}", os.environ.get(key) == value, os.environ.get(key))
+    checks.add("LIBERO config directory exists", Path(EXPECTED_ENV["LIBERO_CONFIG_PATH"]).is_dir())
+
+    versions = module_versions(checks)
+    ffmpeg = shutil.which("ffmpeg")
+    checks.add("ffmpeg available (otherwise the recorder writes GIF review videos)", True, ffmpeg)
+    gpu = gpu_state(checks, args.gpu_index)
+
+    checks.add("output root does not exist yet", not args.output_root.exists(), str(args.output_root))
+    parent = args.output_root.parent
+    free = shutil.disk_usage(parent).free if parent.is_dir() else 0
+    checks.add("free space at output parent >= 12 GiB", free >= MIN_FREE_BYTES, free)
+
+    originals = []
+    for group in cohort["groups"]:
+        for condition, trial in group["trials"].items():
+            path = Path(trial["original_recording_path"])
+            row = {"seed": group["seed"], "condition": condition, "path": str(path)}
+            if not path.is_file():
+                checks.add(f"original {group['seed']} {condition} present", False, row)
+                continue
+            row["size_bytes"] = path.stat().st_size
+            ok = row["size_bytes"] == trial["original_recording_size_bytes"]
+            if not args.skip_original_hashes:
+                row["sha256"] = sha256_file(path)
+                ok = ok and row["sha256"] == trial["original_recording_sha256"]
+            checks.add(f"original {group['seed']} {condition} matches manifest", ok, row)
+            originals.append(row)
+
+    repo = Path(__file__).resolve().parents[2]
+    try:
+        commit = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+        dirty = subprocess.check_output(["git", "-C", str(repo), "status", "--porcelain"], text=True).strip()
+    except Exception as exc:
+        commit, dirty = None, repr(exc)
+    report = {
+        "schema_version": "m6-controlled-fall-preflight-1.0",
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "host": platform.node(),
+        "platform": platform.platform(),
+        "python": sys.version,
+        "python_executable": sys.executable,
+        "argv": sys.argv,
+        "repository_commit": commit,
+        "repository_uncommitted_changes": dirty,
+        "runner_path": str(args.runner.resolve()),
+        "runner_sha256": runner_sha,
+        "module_versions": versions,
+        "ffmpeg": ffmpeg,
+        "gpu": gpu,
+        "environment": {k: os.environ.get(k) for k in EXPECTED_ENV},
+        "checks": checks.items,
+        "failed_checks": len(checks.failed),
+        "ready": not checks.failed,
+    }
+    write_new_json(args.report, report)
+    for item in checks.items:
+        print(f"[{item['status']}] {item['check']}")
+    print("READY" if report["ready"] else f"NOT READY: {len(checks.failed)} failed check(s)")
+    return 0 if report["ready"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,1391 @@
+{
+  "blinded_case_evidence": [
+    {
+      "path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261124_cream_cheese_v1/blinded_evidence/case_d438b297.h5",
+      "sha256": "cfcf62ae411d2ea1a4df7735a57e189a8f618c234e3bd1368125529b33c7dcff",
+      "size_bytes": 54193490
+    },
+    {
+      "path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261124_cream_cheese_v1/blinded_evidence/case_d71df8f3.h5",
+      "sha256": "e49cb5cc2b0bb638849273ef4ef0c30b0ce605497584ff7493573c2d9a89fdc1",
+      "size_bytes": 54273428
+    }
+  ],
+  "description": "Ten fresh-reset pulse/sham groups recovered from the Task 8C handoff.",
+  "groups": [
+    {
+      "frame10_initial_state_sha256": "aecf0c329116b02348e6880bc5766c3b2b48bd2a487090549d505b51b02debfc",
+      "intervention": {
+        "body_id": 22,
+        "force_world_xyz_n": [
+          0.75,
+          0.0,
+          0.0
+        ],
+        "hold_steps": 247,
+        "pulse_duration_s": 0.05,
+        "pulse_offset_after_frame10_s": 0.7,
+        "pulse_start_absolute_s": 1.2,
+        "settling_steps": 10,
+        "target_body": "cream_cheese_1_main",
+        "target_object": "cream_cheese_1",
+        "terminal_frame": 257
+      },
+      "original_group_directory": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261124_cream_cheese_v1",
+      "original_runner_recovered": false,
+      "original_runner_sha256": "eb1f4edb3a63d9cbc7eca716025159e052ca91f8c7951e26ddf843d7896be2c5",
+      "seed": 20261124,
+      "trials": {
+        "matched_sham": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -1.6263032587282567e-19,
+              -1.0842021724855044e-19,
+              1.4309099341017782e-19,
+              -4.458886882932571e-18,
+              -9.40225231520046e-18,
+              0.06076125809329767
+            ],
+            "target_com_velocity_6d": [
+              -4.9615766194729176e-18,
+              7.789123891685736e-18,
+              -8.840350177178123e-17,
+              1.4343880061768663e-18,
+              3.1037921351563833e-18,
+              1.0890118900013275e-14
+            ],
+            "target_com_world_m": [
+              0.11978376421040529,
+              -0.1784712908897771,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": "d69512b2c185c905f1a74be20e382ac84360e25ce9f73c561bf57fefae63c1bc",
+          "initial_state_sha256": "aecf0c329116b02348e6880bc5766c3b2b48bd2a487090549d505b51b02debfc",
+          "original_finished_utc": "2026-11-24T05:21:45.602263+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261124_cream_cheese_v1/matched_sham.h5",
+          "original_recording_sha256": "ccae7b39d0638efbaff169f90d23006dfc2bc6b2b188f21b9cbf9ec2b035c0dd",
+          "original_recording_size_bytes": 54170446,
+          "original_runner_sha256": "eb1f4edb3a63d9cbc7eca716025159e052ca91f8c7951e26ddf843d7896be2c5",
+          "original_started_utc": "2026-11-24T05:21:12.147900+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.0,
+          "pulse_enabled": false,
+          "pulse_native_step_count": 0,
+          "pulse_start_s": null,
+          "pulse_world_force_n": [
+            0,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261124_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        },
+        "pulse_candidate": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -1.6263032587282567e-19,
+              -1.0842021724855044e-19,
+              1.4309099341017782e-19,
+              -4.458886882932571e-18,
+              -9.40225231520046e-18,
+              0.06076125809329767
+            ],
+            "target_com_velocity_6d": [
+              -4.9615766194729176e-18,
+              7.789123891685736e-18,
+              -8.840350177178123e-17,
+              1.4343880061768663e-18,
+              3.1037921351563833e-18,
+              1.0890118900013275e-14
+            ],
+            "target_com_world_m": [
+              0.11978376421040529,
+              -0.1784712908897771,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": null,
+          "initial_state_sha256": "aecf0c329116b02348e6880bc5766c3b2b48bd2a487090549d505b51b02debfc",
+          "original_finished_utc": "2026-11-24T05:22:19.969225+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261124_cream_cheese_v1/pulse_candidate.h5",
+          "original_recording_sha256": "8c50e258041774c7e9acf888c0af906fb64006c66143c45188f75ac6d7b46581",
+          "original_recording_size_bytes": 54214364,
+          "original_runner_sha256": "eb1f4edb3a63d9cbc7eca716025159e052ca91f8c7951e26ddf843d7896be2c5",
+          "original_started_utc": "2026-11-24T05:21:46.116216+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.05,
+          "pulse_enabled": true,
+          "pulse_native_step_count": 25,
+          "pulse_start_s": 1.2,
+          "pulse_world_force_n": [
+            0.75,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261124_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        }
+      }
+    },
+    {
+      "frame10_initial_state_sha256": "7171baef0bfd47efcaefbff744836b0ee8488f44f0f3c35b39fefc27cdc06a99",
+      "intervention": {
+        "body_id": 22,
+        "force_world_xyz_n": [
+          0.75,
+          0.0,
+          0.0
+        ],
+        "hold_steps": 247,
+        "pulse_duration_s": 0.05,
+        "pulse_offset_after_frame10_s": 0.7,
+        "pulse_start_absolute_s": 1.2,
+        "settling_steps": 10,
+        "target_body": "cream_cheese_1_main",
+        "target_object": "cream_cheese_1",
+        "terminal_frame": 257
+      },
+      "original_group_directory": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261125_cream_cheese_v1",
+      "original_runner_recovered": true,
+      "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+      "seed": 20261125,
+      "trials": {
+        "matched_sham": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              1.6263032587282567e-18,
+              -1.0842021724855044e-19,
+              -2.1911417400182382e-20,
+              6.613357227385912e-19,
+              -1.304923820916782e-18,
+              0.06076125809329765
+            ],
+            "target_com_velocity_6d": [
+              1.2200051101968572e-16,
+              -1.0234921650606833e-17,
+              7.529726890047973e-17,
+              3.2030271273537644e-20,
+              8.969804528977555e-19,
+              1.0893354192594958e-14
+            ],
+            "target_com_world_m": [
+              0.08876180102926909,
+              -0.19674469322436522,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": "14affd9d81dabb688e896a5b395e71184461d4f19f60e2be0e5bbc1518bbab13",
+          "initial_state_sha256": "7171baef0bfd47efcaefbff744836b0ee8488f44f0f3c35b39fefc27cdc06a99",
+          "original_finished_utc": "2026-11-24T05:26:48.382566+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261125_cream_cheese_v1/matched_sham.h5",
+          "original_recording_sha256": "f40b3a1955101452e95a1c2be8be9ef971b0a3b658d828e75ebb94a1ad185566",
+          "original_recording_size_bytes": 54206274,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:26:15.309535+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.0,
+          "pulse_enabled": false,
+          "pulse_native_step_count": 0,
+          "pulse_start_s": null,
+          "pulse_world_force_n": [
+            0,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261125_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        },
+        "pulse_candidate": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              1.6263032587282567e-18,
+              -1.0842021724855044e-19,
+              -2.1911417400182382e-20,
+              6.613357227385912e-19,
+              -1.304923820916782e-18,
+              0.06076125809329765
+            ],
+            "target_com_velocity_6d": [
+              1.2200051101968572e-16,
+              -1.0234921650606833e-17,
+              7.529726890047973e-17,
+              3.2030271273537644e-20,
+              8.969804528977555e-19,
+              1.0893354192594958e-14
+            ],
+            "target_com_world_m": [
+              0.08876180102926909,
+              -0.19674469322436522,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": null,
+          "initial_state_sha256": "7171baef0bfd47efcaefbff744836b0ee8488f44f0f3c35b39fefc27cdc06a99",
+          "original_finished_utc": "2026-11-24T05:27:21.546251+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261125_cream_cheese_v1/pulse_candidate.h5",
+          "original_recording_sha256": "0f812b1873c0e2f0b293b8e2d2bcb6b6b6a979cab4dbe0ae874b0d98a78e8de9",
+          "original_recording_size_bytes": 54196294,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:26:48.891233+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.05,
+          "pulse_enabled": true,
+          "pulse_native_step_count": 25,
+          "pulse_start_s": 1.2,
+          "pulse_world_force_n": [
+            0.75,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261125_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        }
+      }
+    },
+    {
+      "frame10_initial_state_sha256": "ddc92e3fce9fba5e1351a27ce293cffcce3f1b4e38b138e5f1962425bf0e5943",
+      "intervention": {
+        "body_id": 22,
+        "force_world_xyz_n": [
+          0.75,
+          0.0,
+          0.0
+        ],
+        "hold_steps": 247,
+        "pulse_duration_s": 0.05,
+        "pulse_offset_after_frame10_s": 0.7,
+        "pulse_start_absolute_s": 1.2,
+        "settling_steps": 10,
+        "target_body": "cream_cheese_1_main",
+        "target_object": "cream_cheese_1",
+        "terminal_frame": 257
+      },
+      "original_group_directory": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261126_cream_cheese_v1",
+      "original_runner_recovered": true,
+      "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+      "seed": 20261126,
+      "trials": {
+        "matched_sham": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              5.583641188300348e-18,
+              0.0,
+              -1.4463806515997618e-20,
+              2.8673785948215163e-19,
+              -2.8166623626237973e-16,
+              0.06076125809329767
+            ],
+            "target_com_velocity_6d": [
+              3.418320073922507e-17,
+              5.87168925536624e-17,
+              2.7654218732256196e-17,
+              1.6063771532299233e-20,
+              1.211601894690006e-19,
+              1.0891511447533278e-14
+            ],
+            "target_com_world_m": [
+              0.1160491968942359,
+              -0.2006588880689544,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": "670a24ba69762377d4c579c4678e3755d4c95b00da418bd27c4e3ad16c41e426",
+          "initial_state_sha256": "ddc92e3fce9fba5e1351a27ce293cffcce3f1b4e38b138e5f1962425bf0e5943",
+          "original_finished_utc": "2026-11-24T05:28:39.615869+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261126_cream_cheese_v1/matched_sham.h5",
+          "original_recording_sha256": "5bbd6b2c5d93e58292887689af31f521302ed695ee2a1bdc66285251d0b81a71",
+          "original_recording_size_bytes": 54265501,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:28:06.259857+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.0,
+          "pulse_enabled": false,
+          "pulse_native_step_count": 0,
+          "pulse_start_s": null,
+          "pulse_world_force_n": [
+            0,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261126_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        },
+        "pulse_candidate": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              5.583641188300348e-18,
+              0.0,
+              -1.4463806515997618e-20,
+              2.8673785948215163e-19,
+              -2.8166623626237973e-16,
+              0.06076125809329767
+            ],
+            "target_com_velocity_6d": [
+              3.418320073922507e-17,
+              5.87168925536624e-17,
+              2.7654218732256196e-17,
+              1.6063771532299233e-20,
+              1.211601894690006e-19,
+              1.0891511447533278e-14
+            ],
+            "target_com_world_m": [
+              0.1160491968942359,
+              -0.2006588880689544,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": null,
+          "initial_state_sha256": "ddc92e3fce9fba5e1351a27ce293cffcce3f1b4e38b138e5f1962425bf0e5943",
+          "original_finished_utc": "2026-11-24T05:29:12.881068+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261126_cream_cheese_v1/pulse_candidate.h5",
+          "original_recording_sha256": "5091c740d98852246cd8b546d61296950ec06da47d4c6a43adcae29ba86a1df1",
+          "original_recording_size_bytes": 54225987,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:28:40.101473+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.05,
+          "pulse_enabled": true,
+          "pulse_native_step_count": 25,
+          "pulse_start_s": 1.2,
+          "pulse_world_force_n": [
+            0.75,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261126_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        }
+      }
+    },
+    {
+      "frame10_initial_state_sha256": "b83bbabdc67f0e26affff95ab0a3cc70cae5295a7411c486bb592993dc1e7d7f",
+      "intervention": {
+        "body_id": 22,
+        "force_world_xyz_n": [
+          0.75,
+          0.0,
+          0.0
+        ],
+        "hold_steps": 247,
+        "pulse_duration_s": 0.05,
+        "pulse_offset_after_frame10_s": 0.7,
+        "pulse_start_absolute_s": 1.2,
+        "settling_steps": 10,
+        "target_body": "cream_cheese_1_main",
+        "target_object": "cream_cheese_1",
+        "terminal_frame": 257
+      },
+      "original_group_directory": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261127_cream_cheese_v1",
+      "original_runner_recovered": true,
+      "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+      "seed": 20261127,
+      "trials": {
+        "matched_sham": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -5.421010862427522e-20,
+              -3.2526065174565133e-19,
+              7.937775769843721e-20,
+              -1.8114777292838155e-18,
+              2.3935054797533803e-18,
+              0.060761258093297674
+            ],
+            "target_com_velocity_6d": [
+              1.464782585823954e-17,
+              -7.485709564846515e-18,
+              2.6330961118716698e-18,
+              -2.419437944120946e-20,
+              4.356839749267411e-20,
+              1.0890659958898455e-14
+            ],
+            "target_com_world_m": [
+              0.10257692246431598,
+              -0.18395966838450734,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": "4f75f563a1caf582e1d8d93234a3b1d209cdbab92dee3ae899275fa182c55072",
+          "initial_state_sha256": "b83bbabdc67f0e26affff95ab0a3cc70cae5295a7411c486bb592993dc1e7d7f",
+          "original_finished_utc": "2026-11-24T05:29:53.480911+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261127_cream_cheese_v1/matched_sham.h5",
+          "original_recording_sha256": "9729b14c836278ed773b8c1cfbf5c628449d53c38e5daf8fe6bd6ffcf243f66f",
+          "original_recording_size_bytes": 54291841,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:29:19.038570+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.0,
+          "pulse_enabled": false,
+          "pulse_native_step_count": 0,
+          "pulse_start_s": null,
+          "pulse_world_force_n": [
+            0,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261127_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        },
+        "pulse_candidate": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -5.421010862427522e-20,
+              -3.2526065174565133e-19,
+              7.937775769843721e-20,
+              -1.8114777292838155e-18,
+              2.3935054797533803e-18,
+              0.060761258093297674
+            ],
+            "target_com_velocity_6d": [
+              1.464782585823954e-17,
+              -7.485709564846515e-18,
+              2.6330961118716698e-18,
+              -2.419437944120946e-20,
+              4.356839749267411e-20,
+              1.0890659958898455e-14
+            ],
+            "target_com_world_m": [
+              0.10257692246431598,
+              -0.18395966838450734,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": null,
+          "initial_state_sha256": "b83bbabdc67f0e26affff95ab0a3cc70cae5295a7411c486bb592993dc1e7d7f",
+          "original_finished_utc": "2026-11-24T05:30:27.772433+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261127_cream_cheese_v1/pulse_candidate.h5",
+          "original_recording_sha256": "aa80aa401b02cc9c4af6b952bbefe33c62e5b418b46e4cb25623f83aff22b50f",
+          "original_recording_size_bytes": 54254830,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:29:53.976088+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.05,
+          "pulse_enabled": true,
+          "pulse_native_step_count": 25,
+          "pulse_start_s": 1.2,
+          "pulse_world_force_n": [
+            0.75,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261127_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        }
+      }
+    },
+    {
+      "frame10_initial_state_sha256": "b317f0a44936c0596aaff9a51a5fbe11499e73222c38a991b2961b10815cf5f3",
+      "intervention": {
+        "body_id": 22,
+        "force_world_xyz_n": [
+          0.75,
+          0.0,
+          0.0
+        ],
+        "hold_steps": 247,
+        "pulse_duration_s": 0.05,
+        "pulse_offset_after_frame10_s": 0.7,
+        "pulse_start_absolute_s": 1.2,
+        "settling_steps": 10,
+        "target_body": "cream_cheese_1_main",
+        "target_object": "cream_cheese_1",
+        "terminal_frame": 257
+      },
+      "original_group_directory": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261128_cream_cheese_v1",
+      "original_runner_recovered": true,
+      "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+      "seed": 20261128,
+      "trials": {
+        "matched_sham": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -5.421010862427522e-20,
+              1.0842021724855044e-19,
+              -4.2323816393772113e-20,
+              2.8978355463937466e-18,
+              2.3436951220333583e-18,
+              0.06076125809329767
+            ],
+            "target_com_velocity_6d": [
+              6.891693195548227e-17,
+              -1.269562301462894e-16,
+              -7.238133336765173e-17,
+              -1.0081224881795603e-18,
+              -1.3782262785573535e-18,
+              1.0891206785829138e-14
+            ],
+            "target_com_world_m": [
+              0.09260859273968103,
+              -0.2164464938751842,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": "2aa6fd9ea2aea28e854212619db558809a9930207bb39525fa2989f9c6504e40",
+          "initial_state_sha256": "b317f0a44936c0596aaff9a51a5fbe11499e73222c38a991b2961b10815cf5f3",
+          "original_finished_utc": "2026-11-24T05:31:07.667394+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261128_cream_cheese_v1/matched_sham.h5",
+          "original_recording_sha256": "6cb8c57790b3d1ff7384797b54b6a57010e8f23dab064b2ea7843138b558c0ad",
+          "original_recording_size_bytes": 53916527,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:30:33.729079+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.0,
+          "pulse_enabled": false,
+          "pulse_native_step_count": 0,
+          "pulse_start_s": null,
+          "pulse_world_force_n": [
+            0,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261128_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        },
+        "pulse_candidate": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -5.421010862427522e-20,
+              1.0842021724855044e-19,
+              -4.2323816393772113e-20,
+              2.8978355463937466e-18,
+              2.3436951220333583e-18,
+              0.06076125809329767
+            ],
+            "target_com_velocity_6d": [
+              6.891693195548227e-17,
+              -1.269562301462894e-16,
+              -7.238133336765173e-17,
+              -1.0081224881795603e-18,
+              -1.3782262785573535e-18,
+              1.0891206785829138e-14
+            ],
+            "target_com_world_m": [
+              0.09260859273968103,
+              -0.2164464938751842,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": null,
+          "initial_state_sha256": "b317f0a44936c0596aaff9a51a5fbe11499e73222c38a991b2961b10815cf5f3",
+          "original_finished_utc": "2026-11-24T05:31:40.452213+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261128_cream_cheese_v1/pulse_candidate.h5",
+          "original_recording_sha256": "f7fac44d7ac9fb86bb3a8de3385641eac8af534c69ac5f538be4f20adddb3773",
+          "original_recording_size_bytes": 53985527,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:31:08.191351+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.05,
+          "pulse_enabled": true,
+          "pulse_native_step_count": 25,
+          "pulse_start_s": 1.2,
+          "pulse_world_force_n": [
+            0.75,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261128_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        }
+      }
+    },
+    {
+      "frame10_initial_state_sha256": "9ea639c2ac55115872ffedd49c4b7fab1e6489e376856d7fbb309622244024d7",
+      "intervention": {
+        "body_id": 22,
+        "force_world_xyz_n": [
+          0.75,
+          0.0,
+          0.0
+        ],
+        "hold_steps": 247,
+        "pulse_duration_s": 0.05,
+        "pulse_offset_after_frame10_s": 0.7,
+        "pulse_start_absolute_s": 1.2,
+        "settling_steps": 10,
+        "target_body": "cream_cheese_1_main",
+        "target_object": "cream_cheese_1",
+        "terminal_frame": 257
+      },
+      "original_group_directory": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261129_cream_cheese_v1",
+      "original_runner_recovered": true,
+      "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+      "seed": 20261129,
+      "trials": {
+        "matched_sham": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              5.421010862427522e-20,
+              0.0,
+              1.7586823760062797e-19,
+              4.318877299702784e-18,
+              -1.2536306297565544e-17,
+              0.06076125809329768
+            ],
+            "target_com_velocity_6d": [
+              1.604658380068022e-16,
+              4.4412571964277074e-17,
+              -1.0674968867499675e-16,
+              -1.4155892235547904e-18,
+              4.121207259968202e-18,
+              1.0888445223454083e-14
+            ],
+            "target_com_world_m": [
+              0.08424518754635009,
+              -0.19858257155229259,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": "05eb69119b96d40bf331a23ec9c7e75e9ca5742455402429e52046d1e0c2bfd9",
+          "initial_state_sha256": "9ea639c2ac55115872ffedd49c4b7fab1e6489e376856d7fbb309622244024d7",
+          "original_finished_utc": "2026-11-24T05:32:20.145064+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261129_cream_cheese_v1/matched_sham.h5",
+          "original_recording_sha256": "b932db9089a2a29aa9ab09d28d61e3d54bfcfb7fa01e079bc991fa47d2df2957",
+          "original_recording_size_bytes": 54182497,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:31:46.461580+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.0,
+          "pulse_enabled": false,
+          "pulse_native_step_count": 0,
+          "pulse_start_s": null,
+          "pulse_world_force_n": [
+            0,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261129_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        },
+        "pulse_candidate": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              5.421010862427522e-20,
+              0.0,
+              1.7586823760062797e-19,
+              4.318877299702784e-18,
+              -1.2536306297565544e-17,
+              0.06076125809329768
+            ],
+            "target_com_velocity_6d": [
+              1.604658380068022e-16,
+              4.4412571964277074e-17,
+              -1.0674968867499675e-16,
+              -1.4155892235547904e-18,
+              4.121207259968202e-18,
+              1.0888445223454083e-14
+            ],
+            "target_com_world_m": [
+              0.08424518754635009,
+              -0.19858257155229259,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": null,
+          "initial_state_sha256": "9ea639c2ac55115872ffedd49c4b7fab1e6489e376856d7fbb309622244024d7",
+          "original_finished_utc": "2026-11-24T05:32:53.493730+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261129_cream_cheese_v1/pulse_candidate.h5",
+          "original_recording_sha256": "970c5c6c13cb68834b2938db97bfc27e485157e7e62649460c2f3ff8b4bbea80",
+          "original_recording_size_bytes": 54229432,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:32:20.623053+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.05,
+          "pulse_enabled": true,
+          "pulse_native_step_count": 25,
+          "pulse_start_s": 1.2,
+          "pulse_world_force_n": [
+            0.75,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261129_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        }
+      }
+    },
+    {
+      "frame10_initial_state_sha256": "e75828db5511b7277c611a44883c56c182206478354cc40c0242c5eb1d1af5ec",
+      "intervention": {
+        "body_id": 22,
+        "force_world_xyz_n": [
+          0.75,
+          0.0,
+          0.0
+        ],
+        "hold_steps": 247,
+        "pulse_duration_s": 0.05,
+        "pulse_offset_after_frame10_s": 0.7,
+        "pulse_start_absolute_s": 1.2,
+        "settling_steps": 10,
+        "target_body": "cream_cheese_1_main",
+        "target_object": "cream_cheese_1",
+        "terminal_frame": 257
+      },
+      "original_group_directory": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261130_cream_cheese_v1",
+      "original_runner_recovered": true,
+      "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+      "seed": 20261130,
+      "trials": {
+        "matched_sham": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              0.0,
+              9.75781955236954e-19,
+              -3.415316313640963e-19,
+              -4.125313693197853e-19,
+              -2.8477427628161156e-18,
+              0.06076125809329766
+            ],
+            "target_com_velocity_6d": [
+              2.087235816929534e-17,
+              1.9567768145722034e-17,
+              8.566974266545314e-17,
+              -1.2237118501151538e-19,
+              3.8758113714141094e-19,
+              1.089419311649092e-14
+            ],
+            "target_com_world_m": [
+              0.1011623837812868,
+              -0.19466551979389715,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": "69f9f2df555f205d1d11e9a0c17befb100d6439d48cc871d127332ae62332284",
+          "initial_state_sha256": "e75828db5511b7277c611a44883c56c182206478354cc40c0242c5eb1d1af5ec",
+          "original_finished_utc": "2026-11-24T05:33:33.495132+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261130_cream_cheese_v1/matched_sham.h5",
+          "original_recording_sha256": "ac27c24a5aba8b647be7abc5414ca333dcf1703d4cf943f89c5b905f8a7f29b9",
+          "original_recording_size_bytes": 54250034,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:32:59.547803+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.0,
+          "pulse_enabled": false,
+          "pulse_native_step_count": 0,
+          "pulse_start_s": null,
+          "pulse_world_force_n": [
+            0,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261130_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        },
+        "pulse_candidate": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              0.0,
+              9.75781955236954e-19,
+              -3.415316313640963e-19,
+              -4.125313693197853e-19,
+              -2.8477427628161156e-18,
+              0.06076125809329766
+            ],
+            "target_com_velocity_6d": [
+              2.087235816929534e-17,
+              1.9567768145722034e-17,
+              8.566974266545314e-17,
+              -1.2237118501151538e-19,
+              3.8758113714141094e-19,
+              1.089419311649092e-14
+            ],
+            "target_com_world_m": [
+              0.1011623837812868,
+              -0.19466551979389715,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": null,
+          "initial_state_sha256": "e75828db5511b7277c611a44883c56c182206478354cc40c0242c5eb1d1af5ec",
+          "original_finished_utc": "2026-11-24T05:34:07.696346+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261130_cream_cheese_v1/pulse_candidate.h5",
+          "original_recording_sha256": "9e872fcf7b44a5937f5dee3188b39ff46039af4f7ab93eedb78bd95d72bf4ee0",
+          "original_recording_size_bytes": 54286507,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:33:33.965074+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.05,
+          "pulse_enabled": true,
+          "pulse_native_step_count": 25,
+          "pulse_start_s": 1.2,
+          "pulse_world_force_n": [
+            0.75,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261130_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        }
+      }
+    },
+    {
+      "frame10_initial_state_sha256": "0f737e1f5b6964a50b360493cfc76f03cbafa6bc6fe7d6a452926545ecd85079",
+      "intervention": {
+        "body_id": 22,
+        "force_world_xyz_n": [
+          0.75,
+          0.0,
+          0.0
+        ],
+        "hold_steps": 247,
+        "pulse_duration_s": 0.05,
+        "pulse_offset_after_frame10_s": 0.7,
+        "pulse_start_absolute_s": 1.2,
+        "settling_steps": 10,
+        "target_body": "cream_cheese_1_main",
+        "target_object": "cream_cheese_1",
+        "terminal_frame": 257
+      },
+      "original_group_directory": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261131_cream_cheese_v1",
+      "original_runner_recovered": true,
+      "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+      "seed": 20261131,
+      "trials": {
+        "matched_sham": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -5.421010862427522e-20,
+              0.0,
+              -4.652976712296678e-21,
+              1.1789135959119988e-19,
+              1.2628744914204574e-18,
+              0.06076125809329767
+            ],
+            "target_com_velocity_6d": [
+              1.835009698661446e-16,
+              -6.663155735083785e-17,
+              -5.777488797369441e-18,
+              -3.791773312401229e-20,
+              -1.3942113440117443e-19,
+              1.0892366289144419e-14
+            ],
+            "target_com_world_m": [
+              0.08958579655922536,
+              -0.1909105579598291,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": "8056920eda17050ad01487839823034100e4bf487cb77b125da60594a0e88c7e",
+          "initial_state_sha256": "0f737e1f5b6964a50b360493cfc76f03cbafa6bc6fe7d6a452926545ecd85079",
+          "original_finished_utc": "2026-11-24T05:34:47.914168+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261131_cream_cheese_v1/matched_sham.h5",
+          "original_recording_sha256": "bfd29fe5fdd90cf5a6b8dbd9c62d05fea01b86c8df842b9c566378fad4ff0d4e",
+          "original_recording_size_bytes": 54209027,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:34:13.841856+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.0,
+          "pulse_enabled": false,
+          "pulse_native_step_count": 0,
+          "pulse_start_s": null,
+          "pulse_world_force_n": [
+            0,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261131_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        },
+        "pulse_candidate": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -5.421010862427522e-20,
+              0.0,
+              -4.652976712296678e-21,
+              1.1789135959119988e-19,
+              1.2628744914204574e-18,
+              0.06076125809329767
+            ],
+            "target_com_velocity_6d": [
+              1.835009698661446e-16,
+              -6.663155735083785e-17,
+              -5.777488797369441e-18,
+              -3.791773312401229e-20,
+              -1.3942113440117443e-19,
+              1.0892366289144419e-14
+            ],
+            "target_com_world_m": [
+              0.08958579655922536,
+              -0.1909105579598291,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": null,
+          "initial_state_sha256": "0f737e1f5b6964a50b360493cfc76f03cbafa6bc6fe7d6a452926545ecd85079",
+          "original_finished_utc": "2026-11-24T05:35:21.073522+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261131_cream_cheese_v1/pulse_candidate.h5",
+          "original_recording_sha256": "26600b70a840ef67fbb7cf6e5c60cf9c233aeacc7170192d69c928fe6eb3792b",
+          "original_recording_size_bytes": 54219629,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:34:48.427531+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.05,
+          "pulse_enabled": true,
+          "pulse_native_step_count": 25,
+          "pulse_start_s": 1.2,
+          "pulse_world_force_n": [
+            0.75,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261131_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        }
+      }
+    },
+    {
+      "frame10_initial_state_sha256": "11e1874ab5624067b194bed0804ffbb2742066512eb322fbc82d9ff3719fd8c0",
+      "intervention": {
+        "body_id": 22,
+        "force_world_xyz_n": [
+          0.75,
+          0.0,
+          0.0
+        ],
+        "hold_steps": 247,
+        "pulse_duration_s": 0.05,
+        "pulse_offset_after_frame10_s": 0.7,
+        "pulse_start_absolute_s": 1.2,
+        "settling_steps": 10,
+        "target_body": "cream_cheese_1_main",
+        "target_object": "cream_cheese_1",
+        "terminal_frame": 257
+      },
+      "original_group_directory": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261132_cream_cheese_v1",
+      "original_runner_recovered": true,
+      "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+      "seed": 20261132,
+      "trials": {
+        "matched_sham": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -1.6263032587282567e-19,
+              0.0,
+              4.958620103431991e-19,
+              8.346319665039122e-18,
+              -1.7508062553961017e-18,
+              0.06076125809329766
+            ],
+            "target_com_velocity_6d": [
+              -5.924486947458971e-17,
+              2.398334423447748e-17,
+              -9.979200807119826e-17,
+              -1.9878349802224153e-18,
+              7.134322441560614e-19,
+              1.0893354273747418e-14
+            ],
+            "target_com_world_m": [
+              0.0908164983673779,
+              -0.18880579811147652,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": "d16033f4dc885c005b720cad1b17659ed433b4414ee63f948a81e1ec562d5e13",
+          "initial_state_sha256": "11e1874ab5624067b194bed0804ffbb2742066512eb322fbc82d9ff3719fd8c0",
+          "original_finished_utc": "2026-11-24T05:36:01.461479+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261132_cream_cheese_v1/matched_sham.h5",
+          "original_recording_sha256": "867564de9911e80a06e5052fca6a7268f20c764d571c84783b90533cdd57732f",
+          "original_recording_size_bytes": 54035143,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:35:27.145319+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.0,
+          "pulse_enabled": false,
+          "pulse_native_step_count": 0,
+          "pulse_start_s": null,
+          "pulse_world_force_n": [
+            0,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261132_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        },
+        "pulse_candidate": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -1.6263032587282567e-19,
+              0.0,
+              4.958620103431991e-19,
+              8.346319665039122e-18,
+              -1.7508062553961017e-18,
+              0.06076125809329766
+            ],
+            "target_com_velocity_6d": [
+              -5.924486947458971e-17,
+              2.398334423447748e-17,
+              -9.979200807119826e-17,
+              -1.9878349802224153e-18,
+              7.134322441560614e-19,
+              1.0893354273747418e-14
+            ],
+            "target_com_world_m": [
+              0.0908164983673779,
+              -0.18880579811147652,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": null,
+          "initial_state_sha256": "11e1874ab5624067b194bed0804ffbb2742066512eb322fbc82d9ff3719fd8c0",
+          "original_finished_utc": "2026-11-24T05:36:35.039194+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261132_cream_cheese_v1/pulse_candidate.h5",
+          "original_recording_sha256": "0ad6401e2b6b907b5049451f49b28fd466afebdc8ad7666d525b6dee6a5e4156",
+          "original_recording_size_bytes": 54031042,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:36:01.981693+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.05,
+          "pulse_enabled": true,
+          "pulse_native_step_count": 25,
+          "pulse_start_s": 1.2,
+          "pulse_world_force_n": [
+            0.75,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261132_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        }
+      }
+    },
+    {
+      "frame10_initial_state_sha256": "39f66e780661556b0ed8067495e92c904cfd6a1d2c0f4033f036b279b3380706",
+      "intervention": {
+        "body_id": 22,
+        "force_world_xyz_n": [
+          0.75,
+          0.0,
+          0.0
+        ],
+        "hold_steps": 247,
+        "pulse_duration_s": 0.05,
+        "pulse_offset_after_frame10_s": 0.7,
+        "pulse_start_absolute_s": 1.2,
+        "settling_steps": 10,
+        "target_body": "cream_cheese_1_main",
+        "target_object": "cream_cheese_1",
+        "terminal_frame": 257
+      },
+      "original_group_directory": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261133_cream_cheese_v1",
+      "original_runner_recovered": true,
+      "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+      "seed": 20261133,
+      "trials": {
+        "matched_sham": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -1.0842021724855044e-19,
+              -2.168404344971009e-19,
+              1.675123299628599e-20,
+              1.895776964379786e-18,
+              4.6545590514467455e-18,
+              0.060761258093297674
+            ],
+            "target_com_velocity_6d": [
+              -4.427955088052268e-17,
+              5.521744441705423e-17,
+              -9.739168729438e-18,
+              -6.226552925044204e-19,
+              -1.4508201729636993e-18,
+              1.0889552494914786e-14
+            ],
+            "target_com_world_m": [
+              0.10880060442087816,
+              -0.17787029609927565,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": "7e11ceb61a065b8efbc92d0148e0635ab8d51654437175b7dc64c1ec20bced87",
+          "initial_state_sha256": "39f66e780661556b0ed8067495e92c904cfd6a1d2c0f4033f036b279b3380706",
+          "original_finished_utc": "2026-11-24T05:37:14.187037+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261133_cream_cheese_v1/matched_sham.h5",
+          "original_recording_sha256": "2754afb4a47eb6b4edb3c157812b17cdf433cfe5d3ddce2d1ceba0e86e619185",
+          "original_recording_size_bytes": 54223708,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:36:40.993844+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.0,
+          "pulse_enabled": false,
+          "pulse_native_step_count": 0,
+          "pulse_start_s": null,
+          "pulse_world_force_n": [
+            0,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261133_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        },
+        "pulse_candidate": {
+          "action_stream_sha256": "bf9e6db9733aa0dcb24e2a08eb6ab3656a985b81ca5701592b7540f1edbcc779",
+          "frame10_support_observation": {
+            "applicability": "review actual support evidence; no label assigned",
+            "direct_designated_table_contact_count": 4,
+            "floor_target_contact_count": 0,
+            "robot_target_contact_count": 0,
+            "source_frame": 10,
+            "target_cfrc_ext_6d": [
+              -1.0842021724855044e-19,
+              -2.168404344971009e-19,
+              1.675123299628599e-20,
+              1.895776964379786e-18,
+              4.6545590514467455e-18,
+              0.060761258093297674
+            ],
+            "target_com_velocity_6d": [
+              -4.427955088052268e-17,
+              5.521744441705423e-17,
+              -9.739168729438e-18,
+              -6.226552925044204e-19,
+              -1.4508201729636993e-18,
+              1.0889552494914786e-14
+            ],
+            "target_com_world_m": [
+              0.10880060442087816,
+              -0.17787029609927565,
+              0.44569592152000004
+            ],
+            "target_contact_count": 4,
+            "time_s": 0.5000000000000003
+          },
+          "fresh_terminal_state_sha256": null,
+          "initial_state_sha256": "39f66e780661556b0ed8067495e92c904cfd6a1d2c0f4033f036b279b3380706",
+          "original_finished_utc": "2026-11-24T05:37:46.843783+00:00",
+          "original_recording_path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261133_cream_cheese_v1/pulse_candidate.h5",
+          "original_recording_sha256": "efd2806d16805f6ecf4b3d1d3a7927e82abcf5d304ad6d8ccb4895c50f16127d",
+          "original_recording_size_bytes": 54195164,
+          "original_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+          "original_started_utc": "2026-11-24T05:37:14.691308+00:00",
+          "physics_step_count": 6426,
+          "pulse_duration_s": 0.05,
+          "pulse_enabled": true,
+          "pulse_native_step_count": 25,
+          "pulse_start_s": 1.2,
+          "pulse_world_force_n": [
+            0.75,
+            0,
+            0
+          ],
+          "recorded_20hz_samples": 258,
+          "settling_actions_sha256": "e0a79001aed2102788395a8fdacb49186e69f58cf24c2919ebf6d0ee0a21170a",
+          "source_id": "libero_long_openvla_oft_task00_freshreset_seed20261133_task8c_v1",
+          "terminal_time_s": 12.85000000000096
+        }
+      }
+    }
+  ],
+  "handoff_inputs_sha256": {
+    "configuration_manifest.csv": "0596655811b33610d880f54e6f2ff2c452bdcedcb608c08c70815770bdf267d5",
+    "group_manifest.csv": "18b33559290c899f57aff3db1038e6bf260434b69553a7d097a072c387c5b8ef",
+    "large_artifacts.csv": "cc585c24482f5a8507fe9ee024caac2b1994a2f73250d91fb73f403faf3b2702",
+    "receipts/seed20261124.execution_status.json": "5cc3f32187f573a55a1c48e080e74b2bdbf852706d2ab339b2d4168693f9d125",
+    "receipts/seed20261125.execution_status.json": "c9efa1dd6576003b18ad047fcd99c74e212f0fdfdf7258be7c31fc1ffdea04df",
+    "receipts/seed20261126.execution_status.json": "fd69db5d8afba110564c2dd654527b0ea1d96f36fda2d995b3acbbafb5c557b6",
+    "receipts/seed20261127.execution_status.json": "efe50287cead86635af5c85bccc63c506bf9afc3311382189fffb49bdbca476c",
+    "receipts/seed20261128.execution_status.json": "1e012be091656385f1819c4011cb089f2a1ddf70826995fb7799cee885ccef92",
+    "receipts/seed20261129.execution_status.json": "e1224c68f5d7b12c2161e8fdaf3cb6691bcc291bc91c2306a9c337b111829552",
+    "receipts/seed20261130.execution_status.json": "fa7a43a65982d5c453dc65e4f3173fb7872049660c65cb17775e4685b6d92026",
+    "receipts/seed20261131.execution_status.json": "43c3d495dbd6ff0cd815e7c89ccda30e7bd3ea670d9a50f0a3a41f2b95f47cd1",
+    "receipts/seed20261132.execution_status.json": "4743a3814a75e35f0f13ed5851a3d0bc2b13a7bdf7b57063510c39f7a79224ed",
+    "receipts/seed20261133.execution_status.json": "a6651227eda37996139ddbfd78fa3d3af8d7baad74ba86b3ac72091150ca749e",
+    "recordings_manifest.csv": "f90c9a02feaca7e39af3b1dd901ca4b0289b34854cc1dc992837cdd131cac702",
+    "run_task8c_fresh_init.py": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406"
+  },
+  "recovered_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
+  "schema_version": "m6-controlled-fall-cohort-1.0",
+  "source_simulator_xml_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator.xml",
+  "source_simulator_xml_sha256": "a6177b7383b3b273ed1f41ad1ca342c921aea86584348a6d05a4bdff703e4542",
+  "source_task_bddl_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/task.bddl",
+  "source_task_bddl_sha256": "2e661058917f683a25bce480015197f0a2c1911bcbc2b9dd9d947199069c9618",
+  "unrecovered_runner_sha256": "eb1f4edb3a63d9cbc7eca716025159e052ca91f8c7951e26ddf843d7896be2c5"
+}
