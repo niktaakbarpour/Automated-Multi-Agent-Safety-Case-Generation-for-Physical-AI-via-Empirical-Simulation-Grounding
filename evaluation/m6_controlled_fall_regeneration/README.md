@@ -19,25 +19,25 @@ The 0.70 s offset differs from the seed-1000 pilot (0.20 s) described in Appendi
 | File | Runs on | Purpose |
 |---|---|---|
 | `cohort.json` | — | Cohort definition built from the handoff by `build_cohort.py` (expected hashes, settings, original paths); the build fails closed if any receipt disagrees with the group manifest on intervention, body, settling/hold counts, timing, inputs or completion status |
-| `preflight_hestia.py` | Hestia, CPU | Read-only readiness check, including the simulator asset tree; writes `PREFLIGHT.json` |
+| `preflight_hestia.py` | Hestia, CPU | Read-only readiness check, including the simulator asset tree and that `cohort.json` equals the fail-closed rebuild from the handoff receipts; writes `PREFLIGHT.json` |
 | `asset_provenance.py` | Hestia, CPU | Verifies every asset in the original `simulator_asset_manifest.json` (SHA-256 `3c266eab…`) on disk, every XML file reference, and that the assets lie in the roots the live LIBERO and robosuite load from |
-| `run_regeneration.sh` | Hestia, GPU 2 (EGL rendering) | Runs the unmodified recorder for each seed and logs commands, exit codes and environment |
+| `run_regeneration.sh` | Hestia, GPU 2 (EGL rendering) | Runs the unmodified recorder for each seed and logs commands, exit codes and environment; refuses to start unless `PREFLIGHT.json` is READY with a verified asset tree for this runner and cohort; umask 077 |
 | `compare_regeneration.py` | Hestia, CPU | Checks provenance, the recorded force channel and every HDF5 dataset against the originals |
 | `link_blinded_cases.py` | Hestia, CPU | Links `case_d438b297` and `case_d71df8f3` to the raw recording they were copied from; output directory 0700, files 0600, mapping never printed |
 | `run_frozen_checker.py` | Hestia, CPU | Runs the frozen adapter and Checker on regenerated and original recordings, fail-closed on runner provenance |
 | `prepare_reference_approval.py` | Hestia, CPU | Writes the approval record (0600) that binds the reference join, `cohort.json` and the reference's source files, and prints its SHA-256 |
 | `score_against_reference.py` | Hestia, CPU | Scores predictions against the approved reference join with Wilson intervals; blocked unless the approval verifies; requires exactly one valid prediction per seed/condition; writes aggregates only |
-| `tests/` | anywhere, CPU | 67 tests with synthetic recordings and asset trees; no LIBERO, GPU or original data |
+| `tests/` | anywhere, CPU | 75 tests with synthetic recordings and asset trees; no LIBERO, GPU or original data |
 
 ## CPU validation done before handoff
 
 ```sh
 cd evaluation/m6_controlled_fall_regeneration
-python3 -m unittest discover -s tests -v      # 67 tests, all pass
+python3 -m unittest discover -s tests -v      # 75 tests, all pass
 DRY_RUN=1 PYTHON=python3 RUNNER=handoff/run_task8c_fresh_init.py OUT_ROOT=/tmp/x ./run_regeneration.sh
 ```
 
-The tests confirm that the handoff manifests and receipts agree and that any disagreement in intervention, body, settling/hold counts, timing, inputs or completion status stops the cohort build; that the asset check fails on a changed, resized, missing, unmanifested or out-of-root asset and on a changed manifest; that blinded-link output is 0700/0600 and never printed; that scoring rejects duplicate, missing, unknown-label, unknown-status and tampered predictions; that scoring stays blocked, writing nothing, without a valid approval (missing, edited, unapproved, wrong cohort, join or source changed, or readable by others); that the bundled recorder is the recovered one, that the comparison passes identical recordings and fails on state divergence, a wrong pulse length or a wrong frame-10 hash, that blinded copies link to their raw source, that the Checker driver executes only with verified runner provenance, and that the frozen Checker inputs in this repository match the Task 7B freeze hashes. The repository's own adapter tests (31) also pass. Nothing here can test LIBERO rendering or MuJoCo determinism; the Hestia run does that.
+The tests confirm that the handoff manifests and receipts agree and that any disagreement in intervention, body, settling/hold counts, timing, inputs or completion status stops the cohort build; that the preflight rejects a `cohort.json` that differs from the rebuild; that the GPU run refuses to start without a READY preflight with a verified asset tree for the same runner and cohort; that the asset check fails on a changed, resized, missing, unmanifested or out-of-root asset and on a changed manifest; that blinded-link output is 0700/0600 and never printed; that scoring rejects duplicate, missing, unknown-label, unknown-status and tampered predictions; that scoring stays blocked, writing nothing, without a valid approval (missing, edited, unapproved, wrong cohort, join or source changed, or readable by others); that the bundled recorder is the recovered one, that the comparison passes identical recordings and fails on state divergence, a wrong pulse length or a wrong frame-10 hash, that blinded copies link to their raw source, that the Checker driver executes only with verified runner provenance, and that the frozen Checker inputs in this repository match the Task 7B freeze hashes. The repository's own adapter tests (31) also pass. Nothing here can test LIBERO rendering or MuJoCo determinism; the Hestia run does that.
 
 ## Hestia commands
 
@@ -63,11 +63,11 @@ $PYTHON preflight_hestia.py --cohort cohort.json --runner $RUNNER \
   --output-root $OUT_ROOT --report $WORK/PREFLIGHT.json
 ```
 
-**Step 2 — regeneration (GPU 2).** Review the exact commands first, then run.
+**Step 2 — regeneration (GPU 2).** Review the exact commands first, then run. The run refuses to start unless `PREFLIGHT` points to a READY report with a verified asset tree for this runner and `cohort.json`.
 
 ```sh
 DRY_RUN=1 ./run_regeneration.sh
-./run_regeneration.sh 2>&1 | tee $WORK/regeneration.log
+PREFLIGHT=$WORK/PREFLIGHT.json ./run_regeneration.sh 2>&1 | tee $WORK/regeneration.log
 ```
 
 **Step 3 — comparison with the originals (CPU).**

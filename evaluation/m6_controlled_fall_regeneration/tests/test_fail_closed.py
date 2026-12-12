@@ -19,6 +19,7 @@ import json
 import os
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -34,6 +35,7 @@ import asset_provenance  # noqa: E402
 import build_cohort  # noqa: E402
 import common  # noqa: E402
 import link_blinded_cases  # noqa: E402
+import preflight_hestia  # noqa: E402
 import prepare_reference_approval  # noqa: E402
 import score_against_reference as score  # noqa: E402
 from test_regeneration_package import Fixture  # noqa: E402
@@ -200,6 +202,25 @@ class CohortFailClosedTests(unittest.TestCase):
                 self.assert_refused()
 
 
+    def test_preflight_accepts_committed_cohort(self):
+        cohort = json.loads((PKG / "cohort.json").read_text())
+        ok, detail = preflight_hestia.cohort_matches_handoff(cohort)
+        self.assertTrue(ok, detail)
+
+    def test_preflight_rejects_hand_edited_cohort(self):
+        cohort = json.loads((PKG / "cohort.json").read_text())
+        cohort["groups"][0]["intervention"]["pulse_duration_s"] = 0.2
+        ok, _ = preflight_hestia.cohort_matches_handoff(cohort)
+        self.assertFalse(ok)
+
+    def test_preflight_rejects_cohort_when_receipts_disagree(self):
+        cohort = json.loads((PKG / "cohort.json").read_text())
+        self.edit_receipt("pulse_candidate", pulse_native_step_count=100)
+        ok, detail = preflight_hestia.cohort_matches_handoff(cohort, self.handoff)
+        self.assertFalse(ok)
+        self.assertIn("refused", detail)
+
+
 # 3 ---------------------------------------------------------------------------
 class AssetTreeTests(unittest.TestCase):
     def setUp(self):
@@ -295,6 +316,54 @@ class AssetTreeTests(unittest.TestCase):
         self.assertEqual(cohort["source_asset_manifest_sha256"], build_cohort.ASSET_MANIFEST_SHA256)
         self.assertEqual(Path(cohort["source_asset_manifest_path"]).parent,
                          Path(cohort["source_simulator_xml_path"]).parent)
+
+
+class RegenerationRequiresVerifiedPreflightTests(unittest.TestCase):
+    """The GPU run must not start without a READY preflight with a verified asset tree."""
+
+    RUNNER = PKG / "handoff/run_task8c_fresh_init.py"
+
+    def run_wrapper(self, tmp, report):
+        out = Path(tmp) / "regen"
+        env = {**os.environ, "PYTHON": sys.executable, "RUNNER": str(self.RUNNER), "OUT_ROOT": str(out)}
+        env.pop("PREFLIGHT", None)
+        env.pop("DRY_RUN", None)
+        if report is not None:
+            path = Path(tmp) / "PREFLIGHT.json"
+            path.write_text(json.dumps(report))
+            env["PREFLIGHT"] = str(path)
+        res = subprocess.run(["bash", str(PKG / "run_regeneration.sh")], capture_output=True, text=True, env=env)
+        return res, out
+
+    def good_report(self):
+        return {"ready": True, "failed_checks": 0, "assets": {"verified": True},
+                "runner_sha256": common.sha256_file(self.RUNNER),
+                "cohort_sha256": common.sha256_file(PKG / "cohort.json")}
+
+    def assert_refused(self, report, message):
+        with tempfile.TemporaryDirectory() as tmp:
+            res, out = self.run_wrapper(tmp, report)
+            self.assertEqual(res.returncode, 2, res.stderr)
+            self.assertIn(message, res.stderr)
+            self.assertFalse(out.exists(), "no output may be created before the preflight gate")
+
+    def test_missing_preflight_refused(self):
+        self.assert_refused(None, "PREFLIGHT")
+
+    def test_not_ready_refused(self):
+        self.assert_refused({**self.good_report(), "ready": False, "failed_checks": 3}, "not READY")
+
+    def test_unverified_assets_refused(self):
+        self.assert_refused({**self.good_report(), "assets": {"verified": False}}, "asset tree is not verified")
+
+    def test_preflight_for_other_runner_or_cohort_refused(self):
+        self.assert_refused({**self.good_report(), "runner_sha256": "0" * 64}, "different runner")
+        self.assert_refused({**self.good_report(), "cohort_sha256": "0" * 64}, "different cohort.json")
+
+    def test_wrapper_sets_private_umask_before_creating_anything(self):
+        text = (PKG / "run_regeneration.sh").read_text()
+        self.assertIn("\numask 077\n", text)
+        self.assertLess(text.index("umask 077"), text.index("mkdir"))
 
 
 # 4 and 5: shared fixture ---------------------------------------------------------

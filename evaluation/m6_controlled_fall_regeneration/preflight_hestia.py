@@ -23,6 +23,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import build_cohort
 from asset_provenance import live_asset_roots, verify_asset_tree
 from common import sha256_file, write_new_json
 
@@ -37,6 +38,21 @@ EXPECTED_ENV = {
 # copies plus ZIPs (about 0.7 GB); keep a margin above ten groups.
 MIN_FREE_BYTES = 12 * 1024 ** 3
 MODULES = ("numpy", "h5py", "mujoco", "OpenGL", "PIL", "robosuite", "libero")
+
+
+HANDOFF = Path(__file__).resolve().parent / "handoff"
+
+
+def cohort_matches_handoff(cohort, handoff=HANDOFF):
+    """Rebuild the cohort from the handoff (fail-closed) and compare it exactly."""
+    try:
+        rebuilt = json.loads(json.dumps(build_cohort.build(handoff)))
+    except Exception as exc:
+        return False, f"fail-closed cohort build refused the handoff: {exc}"
+    if rebuilt != cohort:
+        differing = sorted(k for k in set(rebuilt) | set(cohort) if rebuilt.get(k) != cohort.get(k))
+        return False, f"cohort.json differs from the handoff rebuild in {differing}"
+    return True, "identical to the fail-closed rebuild from handoff/"
 
 
 class Checks:
@@ -106,6 +122,8 @@ def main(argv=None):
 
     cohort = json.loads(args.cohort.read_text())
     checks = Checks()
+    ok, detail = cohort_matches_handoff(cohort)
+    checks.add("cohort.json equals the fail-closed rebuild from the handoff receipts", ok, detail)
 
     runner_sha = sha256_file(args.runner) if args.runner.is_file() else None
     checks.add("runner SHA-256 equals the recovered fresh-init runner",
@@ -171,6 +189,8 @@ def main(argv=None):
         "repository_uncommitted_changes": dirty,
         "runner_path": str(args.runner.resolve()),
         "runner_sha256": runner_sha,
+        "cohort_path": str(args.cohort.resolve()),
+        "cohort_sha256": sha256_file(args.cohort),
         "module_versions": versions,
         "ffmpeg": ffmpeg,
         "gpu": gpu,

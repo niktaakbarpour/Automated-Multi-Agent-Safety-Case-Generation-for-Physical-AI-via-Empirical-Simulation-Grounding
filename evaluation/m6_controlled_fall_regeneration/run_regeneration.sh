@@ -6,6 +6,9 @@
 #   PYTHON    interpreter with LIBERO, MuJoCo, h5py and PyOpenGL (the Task 8C one)
 #   RUNNER    path to run_task8c_fresh_init.py (SHA-256 a3aa452f...)
 #   OUT_ROOT  new directory for all outputs; must not exist
+#   PREFLIGHT PREFLIGHT.json from preflight_hestia.py; the run is refused unless
+#             it reports READY, a verified asset tree, this runner and this
+#             cohort.json (not needed for DRY_RUN=1)
 # Optional:
 #   SEEDS     space-separated subset of cohort seeds (default: all ten)
 #   DRY_RUN=1 print the exact recorder commands and exit without running them
@@ -14,6 +17,9 @@
 # input hashes, the 0.70 s pulse offset, 25 native pulse steps and terminal
 # frame 257. This wrapper does not change any of those settings.
 set -euo pipefail
+# Nothing written by this wrapper or the recorder (including the recorder's
+# temporary files before it sets 0600) may be readable by group or others.
+umask 077
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COHORT="${COHORT:-$HERE/cohort.json}"
@@ -47,6 +53,29 @@ fi
 
 if [[ -e "$OUT_ROOT" ]]; then echo "refusing: $OUT_ROOT already exists" >&2; exit 2; fi
 
+if [[ -z "${PREFLIGHT:-}" ]]; then
+  echo "refusing: set PREFLIGHT to the PREFLIGHT.json written by preflight_hestia.py" >&2; exit 2
+fi
+"$PYTHON" - "$PREFLIGHT" "$actual_runner" "$(sha256sum "$COHORT" | cut -d' ' -f1)" <<'PY' || exit 2
+import json, sys
+path, runner_sha, cohort_sha = sys.argv[1:]
+try:
+    report = json.load(open(path))
+except Exception as exc:
+    sys.exit(f"refusing: cannot read preflight report {path}: {exc!r}")
+problems = []
+if report.get("ready") is not True:
+    problems.append(f"preflight is not READY ({report.get('failed_checks')} failed check(s))")
+if (report.get("assets") or {}).get("verified") is not True:
+    problems.append("simulator asset tree is not verified")
+if report.get("runner_sha256") != runner_sha:
+    problems.append("preflight was run for a different runner")
+if report.get("cohort_sha256") != cohort_sha:
+    problems.append("preflight was run for a different cohort.json")
+if problems:
+    sys.exit("refusing: " + "; ".join(problems))
+PY
+
 mkdir -p "$OUT_ROOT/logs" "$OUT_ROOT/environment"
 chmod 700 "$OUT_ROOT"
 LEDGER="$OUT_ROOT/RUN_LEDGER.jsonl"
@@ -63,7 +92,8 @@ LEDGER="$OUT_ROOT/RUN_LEDGER.jsonl"
 "$PYTHON" -m pip freeze > "$OUT_ROOT/environment/pip_freeze.txt" 2>&1 || true
 nvidia-smi -q -i 2 > "$OUT_ROOT/environment/nvidia_smi_gpu2.txt" 2>&1 || true
 cp "$COHORT" "$OUT_ROOT/environment/cohort.json"
-sha256sum "$RUNNER" "$COHORT" "$HERE/run_regeneration.sh" > "$OUT_ROOT/environment/input_sha256.txt"
+cp "$PREFLIGHT" "$OUT_ROOT/environment/PREFLIGHT.json"
+sha256sum "$RUNNER" "$COHORT" "$HERE/run_regeneration.sh" "$PREFLIGHT" > "$OUT_ROOT/environment/input_sha256.txt"
 
 for seed in $SEEDS; do
   out="$OUT_ROOT/seed$seed"
