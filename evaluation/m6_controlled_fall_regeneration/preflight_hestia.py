@@ -2,7 +2,9 @@
 
 Run it with the same Python interpreter that will run the recorder. It only
 reads files, environment variables, package versions and nvidia-smi output;
-it does not start LIBERO, step physics or create the output root. Every check
+it does not start LIBERO, step physics or create the output root. Besides the
+XML and BDDL hashes it verifies the simulator asset tree itself against the
+original asset manifest (see asset_provenance.py). Every check
 is recorded in a new JSON file and the exit status is 1 if any check fails.
 
     python preflight_hestia.py --cohort cohort.json --runner RUNNER \
@@ -21,6 +23,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from asset_provenance import live_asset_roots, verify_asset_tree
 from common import sha256_file, write_new_json
 
 EXPECTED_GPU_UUID = "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241"
@@ -117,6 +120,14 @@ def main(argv=None):
     checks.add("LIBERO config directory exists", Path(EXPECTED_ENV["LIBERO_CONFIG_PATH"]).is_dir())
 
     versions = module_versions(checks)
+
+    roots, root_errors = live_asset_roots()
+    checks.add("live LIBERO and robosuite asset roots resolved", not root_errors,
+               {"roots": {n: str(r) for n, r in roots}, "errors": root_errors})
+    assets = verify_asset_tree(cohort["source_asset_manifest_path"], cohort["source_asset_manifest_sha256"],
+                               Path(cohort["source_simulator_xml_path"]), roots)
+    checks.add("simulator asset tree matches the original asset manifest", assets["verified"],
+               {"failure_count": assets.get("failure_count"), "first_failures": assets["failures"][:5]})
     ffmpeg = shutil.which("ffmpeg")
     checks.add("ffmpeg available (otherwise the recorder writes GIF review videos)", True, ffmpeg)
     gpu = gpu_state(checks, args.gpu_index)
@@ -163,6 +174,7 @@ def main(argv=None):
         "module_versions": versions,
         "ffmpeg": ffmpeg,
         "gpu": gpu,
+        "assets": assets,
         "environment": {k: os.environ.get(k) for k in EXPECTED_ENV},
         "checks": checks.items,
         "failed_checks": len(checks.failed),

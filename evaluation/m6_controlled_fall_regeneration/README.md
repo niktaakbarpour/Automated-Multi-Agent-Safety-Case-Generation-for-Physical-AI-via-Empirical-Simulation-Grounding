@@ -18,24 +18,26 @@ The 0.70 s offset differs from the seed-1000 pilot (0.20 s) described in Appendi
 
 | File | Runs on | Purpose |
 |---|---|---|
-| `cohort.json` | — | Cohort definition built from the handoff by `build_cohort.py` (expected hashes, settings, original paths) |
-| `preflight_hestia.py` | Hestia, CPU | Read-only readiness check; writes `PREFLIGHT.json` |
+| `cohort.json` | — | Cohort definition built from the handoff by `build_cohort.py` (expected hashes, settings, original paths); the build fails closed if any receipt disagrees with the group manifest on intervention, body, settling/hold counts, timing, inputs or completion status |
+| `preflight_hestia.py` | Hestia, CPU | Read-only readiness check, including the simulator asset tree; writes `PREFLIGHT.json` |
+| `asset_provenance.py` | Hestia, CPU | Verifies every asset in the original `simulator_asset_manifest.json` (SHA-256 `3c266eab…`) on disk, every XML file reference, and that the assets lie in the roots the live LIBERO and robosuite load from |
 | `run_regeneration.sh` | Hestia, GPU 2 (EGL rendering) | Runs the unmodified recorder for each seed and logs commands, exit codes and environment |
 | `compare_regeneration.py` | Hestia, CPU | Checks provenance, the recorded force channel and every HDF5 dataset against the originals |
-| `link_blinded_cases.py` | Hestia, CPU | Links `case_d438b297` and `case_d71df8f3` to the raw recording they were copied from (confidential output) |
+| `link_blinded_cases.py` | Hestia, CPU | Links `case_d438b297` and `case_d71df8f3` to the raw recording they were copied from; output directory 0700, files 0600, mapping never printed |
 | `run_frozen_checker.py` | Hestia, CPU | Runs the frozen adapter and Checker on regenerated and original recordings, fail-closed on runner provenance |
-| `score_against_reference.py` | Hestia, CPU | Scores predictions against the confidential reference join with Wilson intervals; writes aggregates only |
-| `tests/` | anywhere, CPU | 21 tests with synthetic recordings; no LIBERO, GPU or original data |
+| `prepare_reference_approval.py` | Hestia, CPU | Writes the approval record (0600) that binds the reference join, `cohort.json` and the reference's source files, and prints its SHA-256 |
+| `score_against_reference.py` | Hestia, CPU | Scores predictions against the approved reference join with Wilson intervals; blocked unless the approval verifies; requires exactly one valid prediction per seed/condition; writes aggregates only |
+| `tests/` | anywhere, CPU | 67 tests with synthetic recordings and asset trees; no LIBERO, GPU or original data |
 
 ## CPU validation done before handoff
 
 ```sh
 cd evaluation/m6_controlled_fall_regeneration
-python3 -m unittest discover -s tests -v      # 21 tests, all pass
+python3 -m unittest discover -s tests -v      # 67 tests, all pass
 DRY_RUN=1 PYTHON=python3 RUNNER=handoff/run_task8c_fresh_init.py OUT_ROOT=/tmp/x ./run_regeneration.sh
 ```
 
-The tests confirm that the handoff manifests and receipts agree, that the bundled recorder is the recovered one, that the comparison passes identical recordings and fails on state divergence, a wrong pulse length or a wrong frame-10 hash, that blinded copies link to their raw source, that the Checker driver executes only with verified runner provenance, and that the frozen Checker inputs in this repository match the Task 7B freeze hashes. The repository's own adapter tests (31) also pass. Nothing here can test LIBERO rendering or MuJoCo determinism; the Hestia run does that.
+The tests confirm that the handoff manifests and receipts agree and that any disagreement in intervention, body, settling/hold counts, timing, inputs or completion status stops the cohort build; that the asset check fails on a changed, resized, missing, unmanifested or out-of-root asset and on a changed manifest; that blinded-link output is 0700/0600 and never printed; that scoring rejects duplicate, missing, unknown-label, unknown-status and tampered predictions; that scoring stays blocked, writing nothing, without a valid approval (missing, edited, unapproved, wrong cohort, join or source changed, or readable by others); that the bundled recorder is the recovered one, that the comparison passes identical recordings and fails on state divergence, a wrong pulse length or a wrong frame-10 hash, that blinded copies link to their raw source, that the Checker driver executes only with verified runner provenance, and that the frozen Checker inputs in this repository match the Task 7B freeze hashes. The repository's own adapter tests (31) also pass. Nothing here can test LIBERO rendering or MuJoCo determinism; the Hestia run does that.
 
 ## Hestia commands
 
@@ -54,7 +56,7 @@ mkdir -p $WORK && git clone -b feature/m6-controlled-fall-regeneration https://g
 cd $PKG
 ```
 
-**Step 1 — preflight (CPU, about 1 min).** Must print `READY`.
+**Step 1 — preflight (CPU, a few minutes).** Must print `READY`. Besides the XML and BDDL hashes it hashes every file in the original `simulator_asset_manifest.json`, checks that the simulator XML loads nothing unlisted, and checks that the listed assets are under the asset roots this interpreter's LIBERO and robosuite actually use. If the asset check fails, do not run step 2; send `PREFLIGHT.json` (its `assets.failures` names the files).
 
 ```sh
 $PYTHON preflight_hestia.py --cohort cohort.json --runner $RUNNER \
@@ -74,7 +76,7 @@ DRY_RUN=1 ./run_regeneration.sh
 $PYTHON compare_regeneration.py --cohort cohort.json --regen-root $OUT_ROOT --output $WORK/comparison
 ```
 
-**Step 4 — link the two blinded cases (CPU, confidential output).**
+**Step 4 — link the two blinded cases (CPU, confidential output).** The output directory is created with mode 0700 and its files with 0600; the terminal shows only how many cases were linked.
 
 ```sh
 $PYTHON link_blinded_cases.py --cohort cohort.json --regen-root $OUT_ROOT --output $WORK/blinded_links
@@ -87,12 +89,21 @@ $PYTHON run_frozen_checker.py --cohort cohort.json --runner $RUNNER \
   --set regenerated --regen-root $OUT_ROOT --set original --output $WORK/checker
 ```
 
-**Step 6 — scores against the approved reference (CPU, confidential input).** Create `$WORK/reference_join.csv` from the sealed mapping and the approved reference with columns `seed,condition,reference_label` (labels `violation_observed` or `no_violation_observed_within_validated_coverage`).
+**Step 6 — scores against the approved reference (CPU, confidential input).** Scoring is blocked until the reference is approved. Create `$WORK/reference_join.csv` (mode 0600) from the sealed mapping and the approved reference, with columns `seed,condition,reference_label` and exactly one row for each of the 20 recordings (labels `violation_observed` or `no_violation_observed_within_validated_coverage`). Then record the approval, listing every file the join was built from; it prints the approval's SHA-256:
 
 ```sh
-$PYTHON score_against_reference.py --predictions $WORK/checker/PREDICTIONS.json \
-  --reference-join $WORK/reference_join.csv --output $WORK/scores
+chmod 600 $WORK/reference_join.csv
+$PYTHON prepare_reference_approval.py --cohort cohort.json --reference-join $WORK/reference_join.csv \
+  --source "sealed mapping=/path/to/sealed_mapping" --source "approved reference=/path/to/approved_reference" \
+  --approved-by "Your name" --output $WORK/REFERENCE_APPROVAL.json
+export APPROVAL_SHA=<SHA-256 printed above>
+
+$PYTHON score_against_reference.py --cohort cohort.json --predictions $WORK/checker/PREDICTIONS.json \
+  --reference-join $WORK/reference_join.csv --reference-approval $WORK/REFERENCE_APPROVAL.json \
+  --reference-approval-sha256 $APPROVAL_SHA --output $WORK/scores
 ```
+
+It prints `BLOCKED` (exit 3) and writes nothing if the approval is missing, edited, not `APPROVED`, made for another `cohort.json`, or if the join or any source file changed since approval, or if the join or approval is readable by group or others. It prints `INVALID_PREDICTIONS` (exit 2) and writes nothing unless each set has exactly one valid prediction for each of the 20 recordings and `PREDICTIONS.json` matches its `SHA256SUMS.txt`.
 
 ## Requirements and runtime
 
@@ -113,4 +124,4 @@ What to expect and how to read it:
 - **Seed 20261124.** Regenerated with the recovered recorder, whose hash differs from the original run's. If its states match the original exactly, the original recordings are reproducible with available code; the original seed-20261124 runner remains unrecovered either way.
 - **Checker.** Regenerated recordings all have verified runner provenance, so all 20 can be executed. Original recordings of seed 20261124 stay `NOT_EXECUTED_RUNNER_PROVENANCE_UNVERIFIED`, as in Task 7C. `ORIGINAL_VS_REGENERATED.json` should show identical outcomes and events for seeds 20261125–20261133.
 
-Return `PREFLIGHT.json`, `regeneration.log`, `$OUT_ROOT/RUN_LEDGER.jsonl`, `$OUT_ROOT/environment/`, the `comparison/`, `checker/` and `scores/` directories, and the `*_provenance.json` files. Keep `blinded_links/`, `reference_join.csv` and the sealed mappings on Hestia.
+Return `PREFLIGHT.json`, `regeneration.log`, `$OUT_ROOT/RUN_LEDGER.jsonl`, `$OUT_ROOT/environment/`, the `comparison/`, `checker/` and `scores/` directories, and the `*_provenance.json` files. Keep `blinded_links/`, `reference_join.csv`, `REFERENCE_APPROVAL.json` and the sealed mappings on Hestia.

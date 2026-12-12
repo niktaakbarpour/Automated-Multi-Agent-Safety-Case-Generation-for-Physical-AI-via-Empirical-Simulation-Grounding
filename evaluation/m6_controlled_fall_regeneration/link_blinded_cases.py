@@ -7,7 +7,10 @@ by construction. This script compares every copied dataset value by value and
 reports which raw recording, if any, each blinded case reproduces exactly.
 
 The output identifies the raw source of each blinded case and therefore its
-condition. Keep it with the restricted reviewer materials on Hestia.
+condition. It is written only to a new directory with mode 0700, as files
+with mode 0600, and the mapping is never printed: stdout reports only how
+many cases were linked and where the report is. Keep it with the restricted
+reviewer materials on Hestia.
 
     python3 link_blinded_cases.py --cohort cohort.json --output NEW_DIR \
         [--regen-root OUT_ROOT]
@@ -23,7 +26,9 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-from common import new_output_dir, sha256_file, write_new_json, write_sha256sums
+import os
+
+from common import new_private_dir, sha256_file, write_new_json, write_sha256sums
 
 COPIED_GROUPS = ("actions", "observations", "contacts")
 COPIED_PHYSICS = ("time_before", "time_after", "qpos", "qvel", "ctrl", "actuator_force", "body_xpos",
@@ -64,12 +69,13 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=20261124,
                         help="group whose raw recordings are candidates (default: the group of the two cases)")
     args = parser.parse_args(argv)
+    os.umask(0o077)  # nothing this script creates may be group/world readable
     cohort = json.loads(args.cohort.read_text())
     group = next(g for g in cohort["groups"] if g["seed"] == args.seed)
     candidates = [Path(t["original_recording_path"]) for t in group["trials"].values()]
     if args.regen_root:
         candidates += [args.regen_root / f"seed{args.seed}" / f"{c}.h5" for c in group["trials"]]
-    out = new_output_dir(args.output)
+    out = new_private_dir(args.output)
     links = []
     for case in cohort["blinded_case_evidence"]:
         path = Path(case["path"])
@@ -80,11 +86,13 @@ def main(argv=None):
         links.append(row)
     report = {"schema_version": "m6-blinded-case-link-1.0", "confidential": True,
               "created_utc": datetime.now(timezone.utc).isoformat(), "seed": args.seed, "links": links}
-    write_new_json(out / "BLINDED_CASE_LINKS.json", report)
-    write_sha256sums(out)
-    for row in links:
-        print(row["blinded_case"], "->", row["exact_sources"] or "no exact source")
-    return 0 if all(r["exact_sources"] for r in links) else 1
+    write_new_json(out / "BLINDED_CASE_LINKS.json", report, private=True)
+    write_sha256sums(out, private=True)
+    linked = sum(bool(r["exact_sources"]) for r in links)
+    # Counts only: the case-to-recording mapping stays in the 0600 report.
+    print(f"linked {linked}/{len(links)} blinded case(s) to an exact raw source; "
+          f"confidential report: {out / 'BLINDED_CASE_LINKS.json'} (mode 0600)")
+    return 0 if links and linked == len(links) else 1
 
 
 if __name__ == "__main__":

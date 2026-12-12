@@ -5,6 +5,11 @@ receipts, cross-checks them against each other, and writes one
 machine-readable cohort definition that the regeneration, comparison and
 Checker steps all read. Refuses to overwrite an existing output file.
 
+Fails closed: any disagreement between the group manifest and a receipt on
+the intervention (enabled, start, duration, force, native step count), the
+target body (ID and name), the settling or hold counts, the timing, the
+simulator inputs or the completion status stops the build with an error.
+
     python3 build_cohort.py --handoff handoff --output cohort.json
 """
 from __future__ import annotations
@@ -21,7 +26,95 @@ RECOVERED_RUNNER_SHA256 = "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169
 UNRECOVERED_RUNNER_SHA256 = "eb1f4edb3a63d9cbc7eca716025159e052ca91f8c7951e26ddf843d7896be2c5"
 XML_SHA256 = "a6177b7383b3b273ed1f41ad1ca342c921aea86584348a6d05a4bdff703e4542"
 BDDL_SHA256 = "2e661058917f683a25bce480015197f0a2c1911bcbc2b9dd9d947199069c9618"
+ASSET_MANIFEST_SHA256 = "3c266eab533d15a67532afcfed84f51a77464a632432cd56956425ad98b950e4"
 CONDITIONS = ("matched_sham", "pulse_candidate")
+# Values the recovered recorder and run_regeneration.sh use for every group.
+EXPECTED_BODY_ID = 22
+EXPECTED_BODY_NAME = "cream_cheese_1_main"
+EXPECTED_SETTLING_STEPS = 10
+EXPECTED_HOLD_STEPS = 247
+EXPECTED_TERMINAL_FRAME = 257
+PHYSICS_TIMESTEP_S = 0.002
+CONTROL_TIMESTEP_S = 0.05
+GROUP_COMPLETED = "all_trials_completed_review_packages_ready"
+TRIAL_COMPLETED = "completed"
+TOL = 1e-9
+
+
+def _require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def _close(a, b):
+    return a is not None and b is not None and abs(float(a) - float(b)) <= TOL
+
+
+def check_group_manifest(seed, g):
+    """Fail closed on any group setting other than the recovered recorder's."""
+    where = f"seed {seed} group manifest"
+    _require(int(g["body_id"]) == EXPECTED_BODY_ID, f"{where}: body_id {g['body_id']} != {EXPECTED_BODY_ID}")
+    _require(g["target_body"] == EXPECTED_BODY_NAME, f"{where}: target_body {g['target_body']!r}")
+    _require(int(g["settling_steps"]) == EXPECTED_SETTLING_STEPS, f"{where}: settling_steps {g['settling_steps']}")
+    _require(int(g["hold_steps"]) == EXPECTED_HOLD_STEPS, f"{where}: hold_steps {g['hold_steps']}")
+    _require(int(g["terminal_frame"]) == EXPECTED_TERMINAL_FRAME, f"{where}: terminal_frame {g['terminal_frame']}")
+    _require(int(g["settling_steps"]) + int(g["hold_steps"]) == int(g["terminal_frame"]),
+             f"{where}: settling + hold steps != terminal frame")
+    force = [float(x) for x in g["force_world_xyz_n"].split(",")]
+    _require(len(force) == 3 and any(force), f"{where}: invalid pulse force {force}")
+    duration = float(g["pulse_duration_s"])
+    _require(duration > 0, f"{where}: pulse duration {duration}")
+    steps = duration / PHYSICS_TIMESTEP_S
+    _require(abs(steps - round(steps)) <= 1e-6, f"{where}: pulse duration is not a whole number of native steps")
+    frame10_s = EXPECTED_SETTLING_STEPS * CONTROL_TIMESTEP_S
+    _require(_close(float(g["pulse_start_absolute_s"]), frame10_s + float(g["pulse_offset_after_frame10_s"])),
+             f"{where}: pulse start {g['pulse_start_absolute_s']} != frame-10 time + offset")
+    return {"force": force, "duration": duration, "native_steps": int(round(steps)),
+            "start": float(g["pulse_start_absolute_s"])}
+
+
+def check_receipt_trial(seed, condition, rec, g, pulse):
+    """Fail closed when a receipt disagrees with the group manifest."""
+    where = f"seed {seed} {condition} receipt"
+    _require(rec.get("status") == TRIAL_COMPLETED, f"{where}: status {rec.get('status')!r} is not completed")
+    _require(rec.get("execution_kind") == "fresh_deterministic_reset", f"{where}: execution_kind {rec.get('execution_kind')!r}")
+    _require(rec.get("initialization_seed") == seed, f"{where}: initialization_seed {rec.get('initialization_seed')}")
+    _require(rec.get("target_body_name") == g["target_body"],
+             f"{where}: target body {rec.get('target_body_name')!r} != manifest {g['target_body']!r}")
+    _require(rec.get("settling_action_count") == int(g["settling_steps"]),
+             f"{where}: settling count {rec.get('settling_action_count')} != manifest {g['settling_steps']}")
+    _require(rec.get("stationary_hold_action_count") == int(g["hold_steps"]),
+             f"{where}: hold count {rec.get('stationary_hold_action_count')} != manifest {g['hold_steps']}")
+    _require(rec.get("policy_action_count") == 0, f"{where}: policy actions present")
+    _require(_close(rec.get("physics_timestep_s"), PHYSICS_TIMESTEP_S), f"{where}: physics timestep")
+    _require(_close(rec.get("control_timestep_s"), CONTROL_TIMESTEP_S), f"{where}: control timestep")
+    _require(rec.get("recorded_20hz_samples") == int(g["terminal_frame"]) + 1, f"{where}: recorded sample count")
+    _require(_close(rec.get("terminal_time_s"), int(g["terminal_frame"]) * CONTROL_TIMESTEP_S),
+             f"{where}: terminal time {rec.get('terminal_time_s')}")
+    frame10 = rec.get("frame10_support_observation") or {}
+    _require(frame10.get("source_frame") == 10, f"{where}: frame-10 support observation missing")
+    _require(_close(frame10.get("time_s"), int(g["settling_steps"]) * CONTROL_TIMESTEP_S),
+             f"{where}: frame-10 time {frame10.get('time_s')}")
+    _require(rec.get("source_simulator_xml_sha256") == XML_SHA256, f"{where}: simulator XML hash")
+    _require(rec.get("source_task_bddl_sha256") == BDDL_SHA256, f"{where}: task BDDL hash")
+    _require(rec.get("asset_manifest_sha256") == ASSET_MANIFEST_SHA256, f"{where}: asset manifest hash")
+    if condition == "pulse_candidate":
+        _require(rec.get("pulse_enabled") is True, f"{where}: pulse not enabled")
+        _require(_close(rec.get("pulse_start_s"), pulse["start"]),
+                 f"{where}: pulse start {rec.get('pulse_start_s')} != manifest {pulse['start']}")
+        _require(_close(rec.get("pulse_duration_s"), pulse["duration"]),
+                 f"{where}: pulse duration {rec.get('pulse_duration_s')} != manifest {pulse['duration']}")
+        _require(rec.get("pulse_native_step_count") == pulse["native_steps"],
+                 f"{where}: native pulse steps {rec.get('pulse_native_step_count')} != {pulse['native_steps']}")
+        force = rec.get("pulse_world_force_n") or []
+        _require(len(force) == 3 and all(_close(a, b) for a, b in zip(force, pulse["force"])),
+                 f"{where}: pulse force {force} != manifest {pulse['force']}")
+    else:
+        _require(rec.get("pulse_enabled") is False, f"{where}: sham has pulse enabled")
+        _require(rec.get("pulse_start_s") is None, f"{where}: sham has a pulse start")
+        _require(_close(rec.get("pulse_duration_s"), 0.0), f"{where}: sham pulse duration")
+        _require(rec.get("pulse_native_step_count") == 0, f"{where}: sham pulse steps")
+        _require(all(_close(x, 0.0) for x in rec.get("pulse_world_force_n") or [1]), f"{where}: sham force")
 
 
 def _rows(path):
@@ -42,12 +135,16 @@ def build(handoff: Path) -> dict:
         g = groups[seed]
         receipt_path = handoff / "receipts" / f"seed{seed}.execution_status.json"
         receipt = json.loads(receipt_path.read_text())
+        _require(receipt.get("status") == GROUP_COMPLETED,
+                 f"seed {seed}: receipt status {receipt.get('status')!r} is not {GROUP_COMPLETED}")
+        conditions = [r["condition_internal"] for r in receipt["results"]]
+        _require(sorted(conditions) == sorted(CONDITIONS), f"seed {seed}: receipt conditions {conditions}")
         by_condition = {r["condition_internal"]: r for r in receipt["results"]}
-        if set(by_condition) != set(CONDITIONS):
-            raise ValueError(f"seed {seed}: receipt conditions {sorted(by_condition)}")
+        pulse = check_group_manifest(seed, g)
         trials = {}
         for condition in CONDITIONS:
             rec = by_condition[condition]
+            check_receipt_trial(seed, condition, rec, g, pulse)
             man = recordings[(seed, condition)]
             expected_sha = g["sham_sha256"] if condition == "matched_sham" else g["pulse_sha256"]
             for label, value in (("recordings_manifest", man["sha256"]), ("receipt", rec["artifact_sha256"])):
@@ -112,6 +209,8 @@ def build(handoff: Path) -> dict:
         "source_simulator_xml_sha256": XML_SHA256,
         "source_task_bddl_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/task.bddl",
         "source_task_bddl_sha256": BDDL_SHA256,
+        "source_asset_manifest_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator_asset_manifest.json",
+        "source_asset_manifest_sha256": ASSET_MANIFEST_SHA256,
         "blinded_case_evidence": [
             {"path": r["remote_path"], "size_bytes": int(r["size_bytes"]), "sha256": r["sha256"]}
             for r in large if r["kind"] == "case_evidence"
