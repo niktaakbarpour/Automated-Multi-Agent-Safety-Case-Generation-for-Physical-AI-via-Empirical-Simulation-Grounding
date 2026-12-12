@@ -1,0 +1,4 @@
+file,original_hestia_path,sha256,provenance_note
+benchmark_initial_states.init,/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/benchmark_initial_states.init,1899fe54c51e24a41d5f9e32254730d6777f4894ab68e0e873f1fa7ae2062030,seed-1000 source initialization; not used by ten-group fresh-reset runs
+simulator.xml,/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator.xml,a6177b7383b3b273ed1f41ad1ca342c921aea86584348a6d05a4bdff703e4542,original source simulator configuration
+task.bddl,/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/task.bddl,2e661058917f683a25bce480015197f0a2c1911bcbc2b9dd9d947199069c9618,original task definition
