@@ -2,7 +2,7 @@
 from copy import deepcopy
 import re
 
-from . import checks, contract
+from critic import checks, contract
 
 _RANGE = re.compile(
     r'\bframes?\s+(\d{1,10})\s*(?:[-–—]|\bto\b|\bthrough\b|\band\b)\s*'

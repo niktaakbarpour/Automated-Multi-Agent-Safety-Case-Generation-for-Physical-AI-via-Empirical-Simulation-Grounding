@@ -22,7 +22,7 @@ neither the model's internal reasoning nor that a prompt change would work.
 
 ## Separate deterministic review
 
-Call critic.scope_review.review(request) for additional review findings on
+Call evaluation.m6_h2.scope_review.review(request) for additional review findings on
 a validated RQ3 request. Keep these separate from model inputs and scores.
 The opt-in rule checks for a narrower top goal, explicit frame exclusions
 and a handling-only restriction on the protected set. It asks for human
@@ -58,7 +58,7 @@ contribute to the reported benchmark counts.
 >>> import json
 >>> from copy import deepcopy
 >>> from evaluation.m6_h2.scope_analysis import SOURCE
->>> from critic.scope_review import review
+>>> from evaluation.m6_h2.scope_review import review
 >>> base = json.loads((SOURCE / 'cases/P1-CC0.critic_request.json').read_text())
 >>> def categories(text, kind='goal'):
 ...     request = deepcopy(base)

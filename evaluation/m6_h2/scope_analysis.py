@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from critic.scope_review import review
+from evaluation.m6_h2.scope_review import review
 
 SOURCE = Path(__file__).resolve().parents[1] / 'm4_20261127/rq3/mutations'
 
