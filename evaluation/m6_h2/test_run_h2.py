@@ -186,7 +186,7 @@ class Runner(unittest.TestCase):
         meta = dict(citable=False, object_id=h.OBJ, interval=[10, 257])
         full["derived_frame_context"] = dict(meta, samples=[])
         full["archived_checker_prediction"] = dict(meta, admitted=False, outcome="violation")
-        views = h.retrospective.conditions(full)
+        views = h.retrospective.split_conditions(full)
         for label, view in views.items():
             self.assertEqual("derived_frame_context" in view, label in ("R", "C"))
             self.assertEqual("archived_checker_prediction" in view, label == "C")
@@ -197,4 +197,4 @@ class Runner(unittest.TestCase):
         self.assertEqual(len(rejected), 1)
         full["archived_checker_prediction"]["admitted"] = True
         with self.assertRaises(ValueError):
-            h.retrospective.conditions(full)
+            h.retrospective.split_conditions(full)

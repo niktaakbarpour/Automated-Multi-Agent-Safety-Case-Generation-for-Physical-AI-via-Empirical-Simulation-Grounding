@@ -6,7 +6,7 @@ from evaluation.r1_v4.provenance import strict_loads
 from . import admission as a, prepare_conditions as pc, prepare_pairs, prepare_requests
 
 
-def conditions(full):
+def split_conditions(full):
     context = full["derived_frame_context"]
     prediction = full["archived_checker_prediction"]
     a.require(not full["evidence_records"] and not full["admitted_checker_assessments"]
@@ -63,4 +63,4 @@ def cases(source):
                 object_id=a.OBJECT, interval=[start, end], admitted=False, citable=False,
                 outcome=original["checker_outcome"], applicability=original["checker_applicability"],
                 fall_intervals=intervals, usage="Retrospective diagnostic only. Independent verification required.")
-            yield role, a.OBJECT + ":G1", conditions(view)
+            yield role, a.OBJECT + ":G1", split_conditions(view)

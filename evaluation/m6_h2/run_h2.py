@@ -93,7 +93,7 @@ def validate_rows(rows):
         for role in ("control", "no_fall_claim"):
             full = trials[role, "C", 1]["view"]
             if "archived_checker_prediction" in full:
-                expected = retrospective.conditions(full)
+                expected = retrospective.split_conditions(full)
             else:
                 expected = pc.conditions(full, preview="checker_status" in full)
             for label, view in expected.items():
@@ -200,6 +200,7 @@ def score(out, *, source=None):
     backend = llm.ScriptedLLM('{"findings":[]}') if offline else client()
     require(batch["settings"] == backend.settings(), "Backend settings differ")
     result = {}
+    review_candidates = []
     for i, row in enumerate(rows):
         saved = pc.read(out / f"{i:03}.json")
         trace = saved["trace"]
@@ -229,6 +230,15 @@ def score(out, *, source=None):
                 "Response replay mismatch")
         counts = result.setdefault(row["condition"], dict(mutations=0, hits=0, controls=0,
                                   control_objections=0, target_control_objections=0, rejected=0, c07_hits=0))
+        if source is not None:
+            for finding in accepted:
+                if (row["role"] == "control" or
+                        (finding["object_id"], finding["node_id"]) == (OBJ, row["node"])):
+                    review_candidates.append({
+                        "trace": f"{i:03}.json", "execution": row["view"]["execution_id"],
+                        "condition": row["condition"], "repeat": row["repeat"],
+                        "role": row["role"], "finding": finding,
+                    })
         counts["rejected"] += len(rejected)
         cats = {f["category"] for f in accepted if f["object_id"] == OBJ and f["node_id"] == row["node"]}
         if row["role"] == "control":
@@ -243,7 +253,8 @@ def score(out, *, source=None):
             for c in result.values()), "Unbalanced batch")
     if source is not None:
         return dict(study="retrospective_task7c_controlled", offline=offline,
-                    independently_admitted=0, counts=result)
+                    independently_admitted=0, counts=result,
+                    review_candidates=review_candidates)
     return dict(offline=offline, counts=result)
 
 

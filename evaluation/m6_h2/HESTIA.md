@@ -175,3 +175,32 @@ arguments isolate one statement change. They repeat across seven selected
 true positives, so the three repetitions per condition are nested trials.
 This route uses neither new Drafter generations nor a live retrieval query.
 Keep the input directory, batch and response traces private.
+
+### Scoring the retrospective comparison
+
+Automatic mutation hits count screened C05, C06 or C12 findings on the
+edited goal. These categories can capture generic unsupported claims, so
+report C minus R as the change in target objections. Use R minus T to
+describe the effect of adding frame context. Summarize repetitions within
+each execution and report the matched differences by execution.
+
+Use the scorer's private review_candidates list and its trace names
+to review each target finding. Label it using these criteria.
+
+- **Archived prediction conflict**. The finding identifies the archived
+  in-scope fall for the same object and explains why it conflicts with the
+  quoted no-fall claim. Check the explanation against the supplied prediction
+  and scope. Only C receives this prediction.
+- **Frame-based objection**. The finding identifies specific observations
+  in the supplied frames and explains the concern. Frame observations alone
+  do not establish a verified fall.
+- **Missing evidence**. The finding objects that the claim lacks support,
+  coverage or verification without identifying a conflict in the supplied context.
+- **Other or ambiguous**. Preserve the reason and resolve disagreements
+  before drawing conclusions.
+
+Count each label at most once per response. Report how many C responses
+explicitly identified the archived prediction conflict alongside the change
+in overall target objection rate. Review objections to controls separately
+before counting any as false positives. A rejected C07 is a screening
+diagnostic and contributes zero to detection counts.
