@@ -25,7 +25,8 @@ from pathlib import Path
 
 import build_cohort
 from asset_provenance import live_asset_roots, verify_asset_tree
-from common import sha256_file, write_new_json
+from cohort_pins import UnverifiedCohort, load_verified_cohort
+from common import is_private, sha256_file, write_new_json
 
 EXPECTED_GPU_UUID = "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241"
 EXPECTED_ENV = {
@@ -120,7 +121,19 @@ def main(argv=None):
                         help="check original recording sizes only (faster)")
     args = parser.parse_args(argv)
 
-    cohort = json.loads(args.cohort.read_text())
+    os.umask(0o077)  # the report and anything else created here: owner only
+    work = args.report.resolve().parent
+    if not work.exists():
+        work.mkdir(parents=True, mode=0o700)
+    if not is_private(work):
+        print(f"refusing: work directory {work} must be owned by you with mode 0700 "
+              f"(run: chmod 700 {work})", file=sys.stderr)
+        return 2
+    try:
+        cohort = load_verified_cohort(args.cohort)
+    except UnverifiedCohort as exc:
+        print(f"refusing: {exc}", file=sys.stderr)
+        return 2
     checks = Checks()
     ok, detail = cohort_matches_handoff(cohort)
     checks.add("cohort.json equals the fail-closed rebuild from the handoff receipts", ok, detail)
@@ -191,6 +204,7 @@ def main(argv=None):
         "runner_sha256": runner_sha,
         "cohort_path": str(args.cohort.resolve()),
         "cohort_sha256": sha256_file(args.cohort),
+        "work_directory": str(work),
         "module_versions": versions,
         "ffmpeg": ffmpeg,
         "gpu": gpu,
@@ -200,7 +214,7 @@ def main(argv=None):
         "failed_checks": len(checks.failed),
         "ready": not checks.failed,
     }
-    write_new_json(args.report, report)
+    write_new_json(args.report, report, private=True)
     for item in checks.items:
         print(f"[{item['status']}] {item['check']}")
     print("READY" if report["ready"] else f"NOT READY: {len(checks.failed)} failed check(s)")

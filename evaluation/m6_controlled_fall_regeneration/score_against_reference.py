@@ -9,13 +9,17 @@ Reference (fails closed with BLOCKED, exit status 3):
   ``seed,condition,reference_label[,case_id]``, covering exactly the cohort's
   20 seed/condition pairs, with reference_label ``violation_observed`` or
   ``no_violation_observed_within_validated_coverage`` and no duplicates.
-* A reference approval record (see prepare_reference_approval.py) must have
-  status APPROVED, name at least one approver, and bind the SHA-256 of the
-  reference join, of cohort.json and of every source file the reference was
-  built from (for example the sealed mapping and the adjudicated forms). Each
-  source file is re-hashed here.
-* The approval record's own SHA-256 must be given on the command line, so a
-  changed record is refused.
+* A reference approval record (see prepare_reference_approval.py) must
+  bind the SHA-256 of the reference join, of the pinned cohort.json and of
+  every source file the reference was built from (for example the sealed
+  mapping and the adjudicated forms). Each source file is re-hashed here.
+* The record must carry a valid SSH signature (ssh-keygen -Y sign, namespace
+  m6-controlled-fall-reference-approval) by the approver it names, made with
+  a key listed for that approver in reference_allowed_signers in this
+  package. A typed name alone authorizes nothing: the signature is what is
+  verified, and keys can only be added to that file through a reviewed
+  commit. The committed file lists no keys, so scoring stays BLOCKED until
+  an approver's key is added that way.
 * The join and the approval record must be owned by the current user and not
   readable by group or others (mode 0600 or stricter).
 
@@ -36,7 +40,7 @@ binary confusion matrix, as in Task 7C.
 
     python3 score_against_reference.py --cohort cohort.json \
         --predictions DIR/PREDICTIONS.json --reference-join JOIN.csv \
-        --reference-approval APPROVAL.json --reference-approval-sha256 SHA \
+        --reference-approval APPROVAL.json --reference-approval-signature APPROVAL.json.sig \
         --output NEW_DIR
 """
 from __future__ import annotations
@@ -45,17 +49,21 @@ import argparse
 import csv
 import json
 import os
+import shutil
+import subprocess
 import sys
-from datetime import datetime
 from pathlib import Path
 
+from cohort_pins import UnverifiedCohort, load_verified_cohort
 from common import (is_private, new_private_dir, read_sha256sums, sha256_file, wilson_interval,
                     write_new_json, write_private_text, write_sha256sums)
 
 POSITIVE_LABEL = "violation_observed"
 NEGATIVE_LABEL = "no_violation_observed_within_validated_coverage"
 REFERENCE_LABELS = (POSITIVE_LABEL, NEGATIVE_LABEL)
-APPROVAL_SCHEMA = "m6-controlled-fall-reference-approval-1.0"
+APPROVAL_SCHEMA = "m6-controlled-fall-reference-approval-2.0"
+SIGNATURE_NAMESPACE = "m6-controlled-fall-reference-approval"
+ALLOWED_SIGNERS = Path(__file__).resolve().parent / "reference_allowed_signers"
 PREDICTIONS_SCHEMA = "m6-controlled-fall-checker-predictions-1.0"
 SETS = ("original", "regenerated")
 STATUSES = ("EXECUTED", "NOT_EXECUTED_RUNNER_PROVENANCE_UNVERIFIED", "RECORDING_MISSING",
@@ -103,31 +111,63 @@ def load_reference(path, keys):
     return reference
 
 
-def verify_reference(join_path, approval_path, approval_sha256, cohort_path, keys):
-    """Return (reference, approval) only if the approved provenance verifies."""
+def authorized_principals(allowed_signers):
+    """Principals listed in an OpenSSH allowed_signers file (comments ignored)."""
+    path = Path(allowed_signers)
+    if not path.is_file():
+        return []
+    principals = []
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            principals.extend(p for p in line.split()[0].split(",") if p)
+    return principals
+
+
+def verify_signature(approval_path, signature_path, identity, allowed_signers):
+    """Verify an ssh-keygen -Y signature; return ssh-keygen's confirmation line."""
+    principals = authorized_principals(allowed_signers)
+    if not principals:
+        raise ReferenceBlocked(
+            f"no authorized reference approver is configured in {Path(allowed_signers).name}; an approver's "
+            "SSH public key must be added there through a reviewed commit before scoring can run")
+    if identity not in principals:
+        raise ReferenceBlocked(f"approver {identity!r} is not an authorized signer in {Path(allowed_signers).name}")
+    if not Path(signature_path).is_file():
+        raise ReferenceBlocked(f"approval signature not found: {signature_path}")
+    ssh_keygen = shutil.which("ssh-keygen")
+    if ssh_keygen is None:
+        raise ReferenceBlocked("ssh-keygen is not available, so the approval signature cannot be verified")
+    with open(approval_path, "rb") as message:
+        res = subprocess.run([ssh_keygen, "-Y", "verify", "-f", str(allowed_signers), "-I", identity,
+                              "-n", SIGNATURE_NAMESPACE, "-s", str(signature_path)],
+                             stdin=message, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             universal_newlines=True)
+    if res.returncode != 0:
+        raise ReferenceBlocked(f"approval signature does not verify for {identity!r}: "
+                               f"{(res.stderr or res.stdout).strip()}")
+    return res.stdout.strip()
+
+
+def verify_reference(join_path, approval_path, signature_path, cohort_path, keys,
+                     allowed_signers=None):
+    """Return (reference, approval, signature_report) only if the signed approval verifies."""
+    allowed_signers = ALLOWED_SIGNERS if allowed_signers is None else allowed_signers
     for label, path in (("reference join", join_path), ("reference approval", approval_path)):
         if not Path(path).is_file():
             raise ReferenceBlocked(f"{label} not found: {path}")
         if not is_private(path):
             raise ReferenceBlocked(f"{label} {path} must be owned by you with mode 0600 or stricter")
-    actual_approval = sha256_file(approval_path)
-    if actual_approval != approval_sha256:
-        raise ReferenceBlocked(f"reference approval SHA-256 {actual_approval} != pinned {approval_sha256}")
     try:
         approval = json.loads(Path(approval_path).read_text())
     except Exception as exc:
         raise ReferenceBlocked(f"reference approval unreadable: {exc!r}")
     if approval.get("schema_version") != APPROVAL_SCHEMA:
         raise ReferenceBlocked(f"reference approval schema {approval.get('schema_version')!r}")
-    if approval.get("status") != "APPROVED":
-        raise ReferenceBlocked(f"reference approval status {approval.get('status')!r} is not APPROVED")
-    approvers = approval.get("approved_by")
-    if not isinstance(approvers, list) or not approvers or not all(isinstance(a, str) and a.strip() for a in approvers):
-        raise ReferenceBlocked("reference approval names no approver")
-    try:
-        datetime.fromisoformat(str(approval.get("approved_utc")).replace("Z", "+00:00"))
-    except ValueError:
-        raise ReferenceBlocked(f"reference approval time {approval.get('approved_utc')!r} is not ISO 8601")
+    identity = approval.get("approver_identity")
+    if not isinstance(identity, str) or not identity.strip():
+        raise ReferenceBlocked("reference approval names no approver identity")
+    signature_report = verify_signature(approval_path, signature_path, identity, allowed_signers)
     if approval.get("cohort_sha256") != sha256_file(cohort_path):
         raise ReferenceBlocked("reference approval was made for a different cohort.json")
     if approval.get("reference_join_sha256") != sha256_file(join_path):
@@ -144,7 +184,7 @@ def verify_reference(join_path, approval_path, approval_sha256, cohort_path, key
     reference = load_reference(join_path, keys)
     if approval.get("reference_rows") != len(reference):
         raise ReferenceBlocked("reference approval row count does not match the join")
-    return reference, approval
+    return reference, approval, signature_report
 
 
 def validate_predictions(predictions_path, keys):
@@ -254,16 +294,20 @@ def main(argv=None):
     parser.add_argument("--predictions", type=Path, required=True)
     parser.add_argument("--reference-join", type=Path, required=True)
     parser.add_argument("--reference-approval", type=Path, required=True)
-    parser.add_argument("--reference-approval-sha256", required=True,
-                        help="SHA-256 of the approval record, as printed by prepare_reference_approval.py")
+    parser.add_argument("--reference-approval-signature", type=Path, required=True,
+                        help="ssh-keygen -Y signature of the approval record (APPROVAL.json.sig)")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     os.umask(0o077)
-    cohort = json.loads(args.cohort.read_text())
+    try:
+        cohort = load_verified_cohort(args.cohort)
+    except UnverifiedCohort as exc:
+        print(f"BLOCKED: human-reference scoring not run: {exc}", file=sys.stderr)
+        return 3
     keys = cohort_keys(cohort)
     try:
-        reference, approval = verify_reference(args.reference_join, args.reference_approval,
-                                               args.reference_approval_sha256, args.cohort, keys)
+        reference, approval, signature_report = verify_reference(
+            args.reference_join, args.reference_approval, args.reference_approval_signature, args.cohort, keys)
     except ReferenceBlocked as exc:
         print(f"BLOCKED: human-reference scoring not run: {exc}", file=sys.stderr)
         return 3
@@ -275,13 +319,14 @@ def main(argv=None):
     results = [score(list(by_set[s].values()), reference, s) for s in sorted(by_set)]
     out = new_private_dir(args.output)
     write_new_json(out / "SCORES.json", {
-        "schema_version": "m6-controlled-fall-scores-1.1",
+        "schema_version": "m6-controlled-fall-scores-1.2",
         "cohort_sha256": sha256_file(args.cohort),
         "predictions_sha256": sha256_file(args.predictions),
         "reference_join_sha256": sha256_file(args.reference_join),
-        "reference_approval_sha256": args.reference_approval_sha256,
-        "reference_approved_by": approval["approved_by"],
-        "reference_approved_utc": approval["approved_utc"],
+        "reference_approval_sha256": sha256_file(args.reference_approval),
+        "reference_approval_signature_sha256": sha256_file(args.reference_approval_signature),
+        "reference_approver_identity": approval["approver_identity"],
+        "reference_signature_verification": signature_report,
         "reference_rows_copied": False, "results": results}, private=True)
     write_private_text(out / "SCORES.md", markdown(results))
     write_sha256sums(out, private=True)

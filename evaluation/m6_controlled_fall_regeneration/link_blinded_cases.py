@@ -28,6 +28,7 @@ import numpy as np
 
 import os
 
+from cohort_pins import UnverifiedCohort, load_verified_cohort
 from common import new_private_dir, sha256_file, write_new_json, write_sha256sums
 
 COPIED_GROUPS = ("actions", "observations", "contacts")
@@ -70,7 +71,11 @@ def main(argv=None):
                         help="group whose raw recordings are candidates (default: the group of the two cases)")
     args = parser.parse_args(argv)
     os.umask(0o077)  # nothing this script creates may be group/world readable
-    cohort = json.loads(args.cohort.read_text())
+    try:
+        cohort = load_verified_cohort(args.cohort)
+    except UnverifiedCohort as exc:
+        print(f"refusing: {exc}", file=sys.stderr)
+        return 2
     group = next(g for g in cohort["groups"] if g["seed"] == args.seed)
     candidates = [Path(t["original_recording_path"]) for t in group["trials"].values()]
     if args.regen_root:

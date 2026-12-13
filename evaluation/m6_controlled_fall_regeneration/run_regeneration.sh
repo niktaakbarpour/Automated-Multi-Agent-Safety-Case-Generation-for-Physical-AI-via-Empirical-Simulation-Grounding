@@ -38,6 +38,10 @@ if [[ "$actual_runner" != "$expected_runner" ]]; then
   echo "refusing: runner SHA-256 $actual_runner != $expected_runner" >&2; exit 2
 fi
 
+# Only the pinned, verified cohort may be run (cohort_pins.py), even as a dry run.
+(cd "$HERE" && "$PYTHON" -c 'import sys; from cohort_pins import load_verified_cohort; load_verified_cohort(sys.argv[1])' "$COHORT") \
+  || { echo "refusing: $COHORT is not the pinned verified cohort" >&2; exit 2; }
+
 ALL_SEEDS="$("$PYTHON" -c 'import json,sys; print(" ".join(str(g["seed"]) for g in json.load(open(sys.argv[1]))["groups"]))' "$COHORT")"
 SEEDS="${SEEDS:-$ALL_SEEDS}"
 
@@ -56,6 +60,14 @@ if [[ -e "$OUT_ROOT" ]]; then echo "refusing: $OUT_ROOT already exists" >&2; exi
 if [[ -z "${PREFLIGHT:-}" ]]; then
   echo "refusing: set PREFLIGHT to the PREFLIGHT.json written by preflight_hestia.py" >&2; exit 2
 fi
+# The preflight report and the work directory that holds the outputs must be
+# owned by this user and closed to group and others.
+out_parent="$(dirname "$OUT_ROOT")"
+for p in "$PREFLIGHT" "$out_parent"; do
+  if [[ ! -e "$p" || ! -O "$p" || -n "$(find "$p" -maxdepth 0 -perm /077 2>/dev/null)" ]]; then
+    echo "refusing: $p must exist, be owned by you, and have mode 0600 (file) or 0700 (directory)" >&2; exit 2
+  fi
+done
 "$PYTHON" - "$PREFLIGHT" "$actual_runner" "$(sha256sum "$COHORT" | cut -d' ' -f1)" <<'PY' || exit 2
 import json, sys
 path, runner_sha, cohort_sha = sys.argv[1:]
@@ -118,6 +130,18 @@ PY
   if [[ "$status" -ne 0 ]]; then
     echo "seed $seed failed with exit status $status; see $OUT_ROOT/logs/seed$seed.stderr" >&2
     exit "$status"
+  fi
+  # Stop immediately if this seed's frame-10 initial state differs from the cohort.
+  set +e
+  (cd "$HERE" && "$PYTHON" check_frame10.py --cohort "$COHORT" --seed "$seed" --seed-dir "$out") \
+    >> "$OUT_ROOT/logs/frame10_checks.log" 2>&1
+  f10=$?
+  set -e
+  "$PYTHON" -c 'import json,sys; open(sys.argv[1],"a").write(json.dumps({"seed":int(sys.argv[2]),"frame10_check_exit_status":int(sys.argv[3])})+"\n")' \
+    "$LEDGER" "$seed" "$f10"
+  if [[ "$f10" -ne 0 ]]; then
+    echo "STOPPED: seed $seed frame-10 initial-state hash differs from the cohort; see $OUT_ROOT/logs/frame10_checks.log" >&2
+    exit 4
   fi
 done
 echo "All requested seeds completed. Outputs: $OUT_ROOT"

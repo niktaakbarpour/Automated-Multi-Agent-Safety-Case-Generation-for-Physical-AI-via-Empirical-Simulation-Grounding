@@ -19,6 +19,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import h5py
 import numpy as np
@@ -31,6 +32,7 @@ sys.path.insert(0, str(REPO / "evaluation/r1_v4/task8c_r1v3_adapter/tests"))
 sys.path.insert(0, str(REPO / "evaluation/r1_v3"))
 
 import build_cohort  # noqa: E402
+import cohort_pins  # noqa: E402
 import common  # noqa: E402
 import compare_regeneration  # noqa: E402
 import link_blinded_cases  # noqa: E402
@@ -38,6 +40,11 @@ import run_frozen_checker  # noqa: E402
 import score_against_reference  # noqa: E402
 import task8c_adapter  # noqa: E402
 from test_task8c_adapter import fixture_geometry, write_h5  # noqa: E402
+
+
+def pinned_to(cohort_path):
+    """Treat a synthetic test cohort as the pinned cohort (the real pin is tested separately)."""
+    return mock.patch.object(cohort_pins, "COHORT_SHA256", common.sha256_file(cohort_path))
 
 SAMPLES = 6426
 
@@ -157,8 +164,9 @@ class CompareTests(unittest.TestCase):
 
     def run_compare(self):
         out = self.root / "cmp"
-        code = compare_regeneration.main(["--cohort", str(self.fx.cohort_path),
-                                          "--regen-root", str(self.fx.regen_root), "--output", str(out)])
+        with pinned_to(self.fx.cohort_path):
+            code = compare_regeneration.main(["--cohort", str(self.fx.cohort_path),
+                                              "--regen-root", str(self.fx.regen_root), "--output", str(out)])
         return code, json.loads((out / "REGENERATION_COMPARISON.json").read_text())
 
     def test_identical_regeneration_passes(self):
@@ -246,7 +254,8 @@ class LinkTests(unittest.TestCase):
             with h5py.File(sham, "a") as h:
                 h["physics/qpos"][0, 0] = 9.0
             fx.save_cohort()
-            code = link_blinded_cases.main(["--cohort", str(fx.cohort_path), "--output", str(root / "links")])
+            with pinned_to(fx.cohort_path):
+                code = link_blinded_cases.main(["--cohort", str(fx.cohort_path), "--output", str(root / "links")])
             report = json.loads((root / "links/BLINDED_CASE_LINKS.json").read_text())
             self.assertEqual(code, 0)
             self.assertEqual(report["links"][0]["exact_sources"], [str(raw)])

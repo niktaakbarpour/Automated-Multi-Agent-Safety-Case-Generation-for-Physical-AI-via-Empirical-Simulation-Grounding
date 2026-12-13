@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import math
 import sys
 from datetime import datetime, timezone
@@ -20,7 +21,8 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-from common import new_output_dir, sha256_file, write_new_json, write_sha256sums
+from cohort_pins import UnverifiedCohort, load_verified_cohort
+from common import new_private_dir, sha256_file, write_new_json, write_sha256sums
 
 IMAGE_DATASETS = {"observations/agentview_image", "observations/wrist_image"}
 # Attributes that legitimately describe the run environment rather than the
@@ -204,8 +206,13 @@ def main(argv=None):
     parser.add_argument("--regen-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
-    cohort = json.loads(args.cohort.read_text())
-    out = new_output_dir(args.output)
+    os.umask(0o077)  # outputs readable only by the owner
+    try:
+        cohort = load_verified_cohort(args.cohort)
+    except UnverifiedCohort as exc:
+        print(f"refusing: {exc}", file=sys.stderr)
+        return 2
+    out = new_private_dir(args.output)
     results = []
     for group in cohort["groups"]:
         regen_dir = args.regen_root / f"seed{group['seed']}"

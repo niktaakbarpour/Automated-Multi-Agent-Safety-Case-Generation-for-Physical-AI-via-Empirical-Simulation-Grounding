@@ -15,13 +15,15 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import platform
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from common import new_output_dir, sha256_file, write_new_json, write_sha256sums
+from cohort_pins import UnverifiedCohort, load_verified_cohort
+from common import new_private_dir, sha256_file, write_new_json, write_sha256sums
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -157,10 +159,15 @@ def main(argv=None):
     parser.add_argument("--repo-root", type=Path, default=REPO)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    os.umask(0o077)  # outputs readable only by the owner
     if "regenerated" in args.sets and not args.regen_root:
         parser.error("--set regenerated requires --regen-root")
 
-    cohort = json.loads(args.cohort.read_text())
+    try:
+        cohort = load_verified_cohort(args.cohort)
+    except UnverifiedCohort as exc:
+        print(f"refusing: {exc}", file=sys.stderr)
+        return 2
     frozen_hashes = verify_frozen_inputs(args.repo_root)
     runner_sha = sha256_file(args.runner)
     if runner_sha != cohort["recovered_runner_sha256"]:
@@ -169,7 +176,7 @@ def main(argv=None):
     if sha256_file(xml_path) != cohort["source_simulator_xml_sha256"]:
         raise SystemExit("simulator XML hash mismatch")
     frozen = load_frozen(args.repo_root)
-    out = new_output_dir(args.output)
+    out = new_private_dir(args.output)
 
     started = time.perf_counter()
     predictions = []

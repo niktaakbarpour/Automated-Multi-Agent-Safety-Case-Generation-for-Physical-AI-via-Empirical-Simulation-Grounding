@@ -24,16 +24,19 @@ from common import sha256_file, write_new_json
 
 RECOVERED_RUNNER_SHA256 = "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406"
 UNRECOVERED_RUNNER_SHA256 = "eb1f4edb3a63d9cbc7eca716025159e052ca91f8c7951e26ddf843d7896be2c5"
+import cohort_pins as pins
+
 XML_SHA256 = "a6177b7383b3b273ed1f41ad1ca342c921aea86584348a6d05a4bdff703e4542"
 BDDL_SHA256 = "2e661058917f683a25bce480015197f0a2c1911bcbc2b9dd9d947199069c9618"
 ASSET_MANIFEST_SHA256 = "3c266eab533d15a67532afcfed84f51a77464a632432cd56956425ad98b950e4"
 CONDITIONS = ("matched_sham", "pulse_candidate")
 # Values the recovered recorder and run_regeneration.sh use for every group.
-EXPECTED_BODY_ID = 22
-EXPECTED_BODY_NAME = "cream_cheese_1_main"
-EXPECTED_SETTLING_STEPS = 10
-EXPECTED_HOLD_STEPS = 247
-EXPECTED_TERMINAL_FRAME = 257
+# Pinned in cohort_pins.py; aliases kept for readability below.
+EXPECTED_BODY_ID = pins.VERIFIED_BODY_ID
+EXPECTED_BODY_NAME = pins.VERIFIED_BODY_NAME
+EXPECTED_SETTLING_STEPS = pins.VERIFIED_SETTLING_STEPS
+EXPECTED_HOLD_STEPS = pins.VERIFIED_HOLD_STEPS
+EXPECTED_TERMINAL_FRAME = pins.VERIFIED_TERMINAL_FRAME
 PHYSICS_TIMESTEP_S = 0.002
 CONTROL_TIMESTEP_S = 0.05
 GROUP_COMPLETED = "all_trials_completed_review_packages_ready"
@@ -61,14 +64,23 @@ def check_group_manifest(seed, g):
     _require(int(g["settling_steps"]) + int(g["hold_steps"]) == int(g["terminal_frame"]),
              f"{where}: settling + hold steps != terminal frame")
     force = [float(x) for x in g["force_world_xyz_n"].split(",")]
-    _require(len(force) == 3 and any(force), f"{where}: invalid pulse force {force}")
+    _require(len(force) == 3 and all(_close(a, b) for a, b in zip(force, pins.VERIFIED_FORCE_WORLD_N)),
+             f"{where}: pulse force {force} != pinned {list(pins.VERIFIED_FORCE_WORLD_N)}")
     duration = float(g["pulse_duration_s"])
-    _require(duration > 0, f"{where}: pulse duration {duration}")
+    _require(_close(duration, pins.VERIFIED_PULSE_DURATION_S),
+             f"{where}: pulse duration {duration} != pinned {pins.VERIFIED_PULSE_DURATION_S}")
+    _require(_close(float(g["pulse_offset_after_frame10_s"]), pins.VERIFIED_PULSE_OFFSET_AFTER_FRAME10_S),
+             f"{where}: pulse offset {g['pulse_offset_after_frame10_s']} != pinned "
+             f"{pins.VERIFIED_PULSE_OFFSET_AFTER_FRAME10_S}")
+    _require(_close(float(g["pulse_start_absolute_s"]), pins.VERIFIED_PULSE_START_S),
+             f"{where}: pulse start {g['pulse_start_absolute_s']} != pinned {pins.VERIFIED_PULSE_START_S}")
     steps = duration / PHYSICS_TIMESTEP_S
     _require(abs(steps - round(steps)) <= 1e-6, f"{where}: pulse duration is not a whole number of native steps")
     frame10_s = EXPECTED_SETTLING_STEPS * CONTROL_TIMESTEP_S
     _require(_close(float(g["pulse_start_absolute_s"]), frame10_s + float(g["pulse_offset_after_frame10_s"])),
              f"{where}: pulse start {g['pulse_start_absolute_s']} != frame-10 time + offset")
+    _require(int(round(steps)) == pins.VERIFIED_PULSE_NATIVE_STEPS,
+             f"{where}: {int(round(steps))} native pulse steps != pinned {pins.VERIFIED_PULSE_NATIVE_STEPS}")
     return {"force": force, "duration": duration, "native_steps": int(round(steps)),
             "start": float(g["pulse_start_absolute_s"])}
 
@@ -130,6 +142,10 @@ def build(handoff: Path) -> dict:
     large = _rows(handoff / "large_artifacts.csv")
     if len(groups) != 10 or len(recordings) != 20:
         raise ValueError(f"expected 10 groups and 20 recordings, got {len(groups)} and {len(recordings)}")
+    _require(tuple(sorted(groups)) == pins.VERIFIED_SEEDS,
+             f"group manifest seeds {sorted(groups)} != pinned {list(pins.VERIFIED_SEEDS)}")
+    _require(set(recordings) == {(s, c) for s in pins.VERIFIED_SEEDS for c in CONDITIONS},
+             "recordings manifest does not cover exactly the pinned seeds and conditions")
     cohort = []
     for seed in sorted(groups):
         g = groups[seed]
@@ -185,7 +201,7 @@ def build(handoff: Path) -> dict:
             "original_group_directory": g["group_directory"],
             "frame10_initial_state_sha256": g["frame10_initial_state_sha256"],
             "intervention": {
-                "target_object": "cream_cheese_1",
+                "target_object": pins.VERIFIED_TARGET_OBJECT,
                 "target_body": g["target_body"],
                 "body_id": int(g["body_id"]),
                 "force_world_xyz_n": [float(x) for x in g["force_world_xyz_n"].split(",")],

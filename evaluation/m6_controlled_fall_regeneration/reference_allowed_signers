@@ -1,0 +1,15 @@
+# Authorized signers for the controlled-fall reference approval (OpenSSH
+# allowed_signers format, read by ssh-keygen -Y verify).
+#
+# score_against_reference.py accepts a reference approval only if it is
+# signed, with namespace m6-controlled-fall-reference-approval, by a key
+# listed here for the identity named in the approval record. A name typed
+# into the record is not enough.
+#
+# This file lists no keys, so human-reference scoring is BLOCKED. To
+# authorize an approver, add one line through a reviewed pull request:
+#
+#   <identity> namespaces="m6-controlled-fall-reference-approval" <ssh public key>
+#
+# for example
+#   approver@yorku.ca namespaces="m6-controlled-fall-reference-approval" ssh-ed25519 AAAA...
