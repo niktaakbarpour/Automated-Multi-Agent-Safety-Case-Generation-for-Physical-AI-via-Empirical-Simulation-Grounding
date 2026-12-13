@@ -307,6 +307,64 @@ class AssetTreeTests(unittest.TestCase):
         other = [("libero_assets", (Path(self.tmp.name) / "other_install").resolve())]
         self.assertIn("asset_outside_live_roots", self.kinds(self.verify(roots=other)))
 
+    def test_hestia_mount_alias_requires_per_asset_filesystem_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            live_root = base / "disk" / "0" / "home" / "user" / "assets"
+            live_root.mkdir(parents=True)
+            (live_root / "mesh.stl").write_bytes(b"verified mesh")
+            alias_root = base / "local" / "home" / "user" / "assets"
+            alias_root.parent.mkdir(parents=True)
+            alias_root.symlink_to(live_root, target_is_directory=True)
+            alias_path = alias_root / "mesh.stl"
+            aliases = ((str(base / "local" / "home"), str(base / "disk" / "0" / "home")),)
+            contained, identity_checked = asset_provenance._inside_live_root(
+                alias_path, [("robosuite_assets", live_root)], aliases=aliases)
+            self.assertTrue(contained)
+            self.assertTrue(identity_checked)
+            self.assertEqual(os.stat(alias_path).st_dev, os.stat(live_root / "mesh.stl").st_dev)
+            self.assertEqual(os.stat(alias_path).st_ino, os.stat(live_root / "mesh.stl").st_ino)
+
+    def test_unrelated_path_is_not_accepted_as_a_mount_alias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            live_root = base / "disk" / "0" / "home" / "user" / "assets"
+            live_root.mkdir(parents=True)
+            unrelated = base / "unrelated" / "mesh.stl"
+            unrelated.parent.mkdir()
+            unrelated.write_bytes(b"same bytes do not establish containment")
+            aliases = ((str(base / "local" / "home"), str(base / "disk" / "0" / "home")),)
+            contained, identity_checked = asset_provenance._inside_live_root(
+                unrelated, [("robosuite_assets", live_root)], aliases=aliases)
+            self.assertFalse(contained)
+            self.assertFalse(identity_checked)
+
+    def test_symlink_escape_and_nonidentical_alias_root_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            live_root = base / "disk" / "0" / "home" / "user" / "assets"
+            live_root.mkdir(parents=True)
+            (live_root / "mesh.stl").write_bytes(b"live mesh")
+            alias_root = base / "local" / "home" / "user" / "assets"
+            alias_root.parent.mkdir(parents=True)
+            alias_root.mkdir()
+            (alias_root / "mesh.stl").write_bytes(b"different mesh")
+            outside = base / "outside.stl"
+            outside.write_bytes(b"outside")
+            (alias_root / "escape.stl").symlink_to(outside)
+            aliases = ((str(base / "local" / "home"), str(base / "disk" / "0" / "home")),)
+
+            not_same_tree, identity_checked = asset_provenance._inside_live_root(
+                alias_root / "mesh.stl", [("robosuite_assets", live_root)], aliases=aliases)
+            self.assertFalse(not_same_tree)
+            self.assertFalse(identity_checked)
+
+            escaped = (alias_root / "escape.stl").resolve()
+            escaped_inside, escaped_identity_checked = asset_provenance._inside_live_root(
+                escaped, [("robosuite_assets", live_root)], aliases=aliases)
+            self.assertFalse(escaped_inside)
+            self.assertFalse(escaped_identity_checked)
+
     def test_no_live_roots_is_unverified(self):
         report = self.verify(roots=[])
         self.assertFalse(report["verified"])

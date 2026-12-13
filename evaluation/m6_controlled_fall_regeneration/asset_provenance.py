@@ -20,12 +20,20 @@ from __future__ import annotations
 
 import hashlib
 import json
+import stat
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from common import sha256_file
 
 MAX_REPORTED_FAILURES = 50
+
+# Hestia exposes the same home tree through these two bind-mount names.
+# No other path aliases are accepted implicitly.
+FILESYSTEM_PATH_ALIASES = (
+    ("/local/home", "/disk/0/home"),
+    ("/disk/0/home", "/local/home"),
+)
 
 
 def _inside(path, root):
@@ -35,6 +43,48 @@ def _inside(path, root):
         return True
     except ValueError:
         return False
+
+
+def _inside_live_root(path, roots, aliases=FILESYSTEM_PATH_ALIASES):
+    """Check direct containment, or a known alias with per-object identity.
+
+    ``path`` and ``roots`` are resolved paths. Bind mounts retain their
+    respective lexical prefixes after ``Path.resolve()``, so an alias is only
+    accepted when the corresponding roots are the same filesystem directory
+    and this individual asset is the same filesystem object through both
+    names. This does not accept arbitrary hard links or paths outside the
+    explicitly paired mount prefixes.
+    """
+    for _, root in roots:
+        if _inside(path, root):
+            return True, False
+
+    for source_prefix, target_prefix in aliases:
+        for _, root in roots:
+            root_text = str(root)
+            if not root_text.startswith(target_prefix + "/"):
+                continue
+            alias_root = Path(source_prefix + root_text[len(target_prefix):])
+            if not _inside(path, alias_root):
+                continue
+            try:
+                root_stat = root.stat()
+                alias_root_stat = alias_root.stat()
+                if not stat.S_ISDIR(root_stat.st_mode) or (root_stat.st_dev, root_stat.st_ino) != \
+                        (alias_root_stat.st_dev, alias_root_stat.st_ino):
+                    continue
+                relative = path.relative_to(alias_root)
+                counterpart = root / relative
+                path_stat = path.stat()
+                counterpart_stat = counterpart.stat()
+                if not stat.S_ISREG(path_stat.st_mode) or not stat.S_ISREG(counterpart_stat.st_mode):
+                    continue
+                if (path_stat.st_dev, path_stat.st_ino) == \
+                        (counterpart_stat.st_dev, counterpart_stat.st_ino):
+                    return True, True
+            except (OSError, ValueError):
+                continue
+    return False, False
 
 
 def live_asset_roots():
@@ -104,6 +154,7 @@ def verify_asset_tree(manifest_path, expected_manifest_sha256, xml_path, roots):
         return report
 
     by_path, digest = {}, hashlib.sha256()
+    alias_identity_checks = 0
     for row in rows:
         try:
             p = Path(row["path"]).resolve()
@@ -115,8 +166,11 @@ def verify_asset_tree(manifest_path, expected_manifest_sha256, xml_path, roots):
         if key in by_path and by_path[key] != (want_sha, want_bytes):
             fail("conflicting_manifest_rows", key)
         by_path[key] = (want_sha, want_bytes)
-        if roots and not any(_inside(p, root) for _, root in roots):
-            fail("asset_outside_live_roots", key)
+        if roots:
+            contained, via_alias = _inside_live_root(p, roots)
+            alias_identity_checks += int(via_alias)
+            if not contained:
+                fail("asset_outside_live_roots", key)
         if not p.is_file():
             fail("asset_missing", key)
             continue
@@ -144,6 +198,7 @@ def verify_asset_tree(manifest_path, expected_manifest_sha256, xml_path, roots):
 
     report["assets_listed"] = len(rows)
     report["assets_unique"] = len(by_path)
+    report["filesystem_alias_identity_checks"] = alias_identity_checks
     report["verified_asset_content_digest"] = digest.hexdigest()
     report["failure_count"] = report.get("failure_count", 0)
     report["verified"] = report["failure_count"] == 0
