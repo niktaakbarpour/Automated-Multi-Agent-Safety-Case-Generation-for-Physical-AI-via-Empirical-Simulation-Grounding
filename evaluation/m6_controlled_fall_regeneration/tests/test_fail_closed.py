@@ -379,6 +379,12 @@ CONDITIONS = ("matched_sham", "pulse_candidate")
 IDENTITY = "approver@yorku.ca"
 
 
+def git(cwd, *args):
+    subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                    "-c", "init.defaultBranch=main", *args], cwd=str(cwd), check=True,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 class ScoringFixture:
     """Synthetic cohort, predictions and reference, with real SSH keys for signing approvals."""
 
@@ -400,8 +406,14 @@ class ScoringFixture:
         for name in ("approver", "intruder", "colleague"):
             subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", name,
                             "-f", str(self.keys / name)], check=True)
-        self.allowed = root / "allowed_signers"
-        self.write_allowed({IDENTITY: "approver", "colleague@yorku.ca": "colleague"})
+        self.origin = root / "origin.git"
+        self.repo = root / "checkout"
+        git(root, "init", "-q", "--bare", str(self.origin))
+        git(self.origin, "symbolic-ref", "HEAD", "refs/heads/main")
+        git(root, "clone", "-q", str(self.origin), str(self.repo))
+        git(self.repo, "checkout", "-q", "-b", "main")
+        self.allowed = self.repo / "reference_allowed_signers"
+        self.publish_signers({IDENTITY: "approver", "colleague@yorku.ca": "colleague"})
         self.patches = [pinned_to(self.cohort_path), mock.patch.object(score, "ALLOWED_SIGNERS", self.allowed),
                         mock.patch.object(prepare_reference_approval, "ALLOWED_SIGNERS", self.allowed)]
         for patch in self.patches:
@@ -411,12 +423,20 @@ class ScoringFixture:
         for patch in reversed(self.patches):
             patch.stop()
 
-    def write_allowed(self, signers):
+    def signer_lines(self, signers):
         lines = []
         for identity, key in signers.items():
             pub = (self.keys / f"{key}.pub").read_text().split()
             lines.append(f'{identity} namespaces="{score.SIGNATURE_NAMESPACE}" {pub[0]} {pub[1]}')
-        self.allowed.write_text("# test signers\n" + "\n".join(lines) + "\n")
+        return "# test signers\n" + "\n".join(lines) + "\n"
+
+    def publish_signers(self, signers, branch="main"):
+        """Commit the signers file and push it to origin/<branch> (main = a reviewed merge)."""
+        self.allowed.write_text(self.signer_lines(signers))
+        git(self.repo, "add", self.allowed.name)
+        git(self.repo, "commit", "-q", "-m", "signers")
+        git(self.repo, "push", "-q", "origin", f"HEAD:{branch}")
+        git(self.repo, "fetch", "-q", "origin")
 
     def predictions(self, sets=("regenerated",)):
         rows = []
@@ -612,7 +632,9 @@ class ReferenceGateTests(unittest.TestCase):
         result = json.loads((out / "SCORES.json").read_text())
         self.assertEqual(result["results"][0]["confusion"], {"TP": 10, "FP": 0, "TN": 10, "FN": 0})
         self.assertEqual(result["reference_approver_identity"], IDENTITY)
-        self.assertIn("Good", result["reference_signature_verification"])
+        verification = result["reference_signature_verification"]
+        self.assertIn("Good", verification["ssh_keygen"])
+        self.assertEqual(verification["authorizing_ref"], "origin/main")
         self.assertNotIn(POS, (out / "SCORES.json").read_text())
 
     def test_committed_signers_file_lists_no_keys_so_scoring_is_blocked(self):
@@ -650,9 +672,63 @@ class ReferenceGateTests(unittest.TestCase):
         common.write_new_json(self.fx.approval, approval, private=True)
         self.assert_blocked("does not verify")
 
+    def test_key_added_locally_without_commit_blocks(self):
+        self.fx.allowed.write_text(self.fx.signer_lines({IDENTITY: "approver", "intruder@x": "intruder"}))
+        self.fx.write_approval(identity="intruder@x", key="intruder")
+        self.assert_blocked("differs from the version merged")
+
+    def test_key_committed_locally_but_not_merged_blocks(self):
+        self.fx.allowed.write_text(self.fx.signer_lines({IDENTITY: "approver", "intruder@x": "intruder"}))
+        git(self.fx.repo, "commit", "-q", "-am", "add my own key")
+        self.fx.write_approval(identity="intruder@x", key="intruder")
+        self.assert_blocked("differs from the version merged")
+
+    def test_key_pushed_to_feature_branch_only_blocks(self):
+        self.fx.allowed.write_text(self.fx.signer_lines({IDENTITY: "approver", "intruder@x": "intruder"}))
+        git(self.fx.repo, "commit", "-q", "-am", "add my own key")
+        git(self.fx.repo, "push", "-q", "origin", "HEAD:feature/keys")
+        git(self.fx.repo, "fetch", "-q", "origin")
+        self.fx.write_approval(identity="intruder@x", key="intruder")
+        self.assert_blocked("differs from the version merged")
+
+    def test_key_merged_to_main_is_accepted(self):
+        self.fx.publish_signers({IDENTITY: "approver", "second@yorku.ca": "intruder"})
+        self.fx.write_approval(identity="second@yorku.ca", key="intruder")
+        code, err = self.fx.run()
+        self.assertEqual(code, 0, err)
+
+    def test_key_merged_to_main_counts_from_a_feature_branch_checkout(self):
+        git(self.fx.repo, "checkout", "-q", "-b", "feature/package")
+        self.fx.write_approval()
+        code, err = self.fx.run()
+        self.assertEqual(code, 0, err)
+
+    def test_missing_origin_main_blocks(self):
+        git(self.fx.repo, "update-ref", "-d", "refs/remotes/origin/main")
+        self.fx.write_approval()
+        self.assert_blocked("origin/main is not available")
+
+    def test_signers_file_absent_from_main_blocks(self):
+        git(self.fx.repo, "rm", "-q", self.fx.allowed.name)
+        git(self.fx.repo, "commit", "-q", "-m", "remove")
+        git(self.fx.repo, "push", "-q", "origin", "HEAD:main")
+        git(self.fx.repo, "fetch", "-q", "origin")
+        self.fx.allowed.write_text(self.fx.signer_lines({IDENTITY: "approver"}))
+        self.fx.write_approval()
+        self.assert_blocked("does not exist on origin/main")
+
+    def test_signers_file_outside_git_blocks(self):
+        outside = self.fx.root / "loose_signers"
+        outside.write_text(self.fx.signer_lines({IDENTITY: "approver"}))
+        self.fx.write_approval()
+        with mock.patch.object(score, "ALLOWED_SIGNERS", outside):
+            self.assert_blocked("not inside a git checkout")
+
     def test_missing_ssh_keygen_blocks(self):
         self.fx.write_approval()
-        with mock.patch.object(score.shutil, "which", return_value=None):
+        real_which = shutil.which
+        with mock.patch.object(score.shutil, "which",
+                               side_effect=lambda name: None if name == "ssh-keygen" else real_which(name)):
             self.assert_blocked("ssh-keygen is not available")
 
     def test_missing_approval_blocks(self):
@@ -883,132 +959,256 @@ class SelfConsistentHandoffChangeTests(CohortFailClosedTests):
         self.assertIn("pinned", detail)
 
 
+def synthetic_cohort(root, seeds):
+    """A cohort of synthetic groups with original recordings, frame-10 hash taken from the originals."""
+    root = Path(root)
+    groups = []
+    runner_sha = common.sha256_file(RUNNER)
+    for seed in seeds:
+        fx = Fixture(root / f"s{seed}", runner_sha=runner_sha, seed=seed)
+        group = fx.cohort["groups"][0]
+        with h5py.File(group["trials"]["matched_sham"]["original_recording_path"], "r") as h:
+            group["frame10_initial_state_sha256"] = check_frame10.recomputed_initial_hash(h["physics"])
+        groups.append(group)
+    cohort = {"recovered_runner_sha256": runner_sha, "blinded_case_evidence": [], "groups": groups}
+    path = root / "cohort.json"
+    path.write_text(json.dumps(cohort))
+    return path, cohort
+
+
+def write_seed_output(seed_dir, group, report_hash=None, diverge=None):
+    """Stand-in recorder output: copies of the originals plus provenance and status files."""
+    seed_dir = Path(seed_dir)
+    seed_dir.mkdir(parents=True, exist_ok=True)
+    expected = group["frame10_initial_state_sha256"]
+    results = []
+    for condition in ("matched_sham", "pulse_candidate"):
+        h5 = seed_dir / f"{condition}.h5"
+        shutil.copyfile(group["trials"][condition]["original_recording_path"], h5)
+        if diverge:
+            with h5py.File(h5, "a") as h:
+                group_name, name, index = diverge
+                h[group_name][name][index] = h[group_name][name][index] + 1e-12
+        (seed_dir / f"{condition}_provenance.json").write_text(json.dumps(
+            {"artifact_sha256": common.sha256_file(h5), "initial_state_sha256": report_hash or expected}))
+        results.append({"condition_internal": condition, "initial_state_sha256": report_hash or expected})
+    (seed_dir / "execution_status.json").write_text(json.dumps({"results": results}))
+
+
 class Frame10CheckTests(unittest.TestCase):
-    EXPECTED = None
+    SEED = 20261124
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.cohort = json.loads(REAL_COHORT.read_text())
-        self.seed = self.cohort["groups"][0]["seed"]
-        self.expected = self.cohort["groups"][0]["frame10_initial_state_sha256"]
-        self.dir = Path(self.tmp.name) / f"seed{self.seed}"
-        write_seed_output(self.dir, self.expected)
+        root = Path(self.tmp.name)
+        self.cohort_path, self.cohort = synthetic_cohort(root, [self.SEED])
+        self.group = self.cohort["groups"][0]
+        self.dir = root / "regen" / f"seed{self.SEED}"
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_matching_seed_passes(self):
-        ok, problems = check_frame10.check_seed(self.cohort, self.seed, self.dir)
+    def check(self, **output):
+        write_seed_output(self.dir, self.group, **output)
+        return check_frame10.check_seed(self.cohort, self.SEED, self.dir)
+
+    def assert_fails(self, expect, **output):
+        ok, problems, _ = self.check(**output)
+        self.assertFalse(ok)
+        self.assertTrue(any(expect in p for p in problems), problems)
+
+    def test_matching_seed_passes_with_independent_checks(self):
+        ok, problems, info = self.check()
+        self.assertTrue(ok, problems)
+        for condition in ("matched_sham", "pulse_candidate"):
+            self.assertTrue(info[condition]["recomputed_hash_formula_validated_on_original"])
+            self.assertIn("qvel", info[condition]["physics_channels_compared"])
+            self.assertIn("target_body_xipos", info[condition]["frame10_observation_channels_compared"])
+
+    def test_reported_hash_mismatch_fails(self):
+        self.assert_fails("reported frame-10 hash", report_hash="0" * 64)
+
+    def test_recorded_state_divergence_fails_even_when_report_is_correct(self):
+        self.assert_fails("physics/qvel differs", diverge=("physics", "qvel", 100))
+
+    def test_frame10_sample_divergence_fails(self):
+        self.assert_fails("physics/qpos differs", diverge=("physics", "qpos", check_frame10.FRAME10_SAMPLE))
+
+    def test_post_reset_state_divergence_fails_recomputed_hash(self):
+        self.assert_fails("recomputed from the recording", diverge=("physics", "qpos", 0))
+
+    def test_frame10_observation_divergence_fails(self):
+        self.assert_fails("observation target_body_xipos", diverge=("observations", "target_body_xipos", 10))
+
+    def test_divergence_after_frame10_is_left_to_the_comparison_step(self):
+        ok, problems, _ = self.check(diverge=("physics", "qpos", check_frame10.FRAME10_SAMPLE + 1))
         self.assertTrue(ok, problems)
 
-    def test_provenance_hash_mismatch_fails(self):
-        prov = self.dir / "pulse_candidate_provenance.json"
-        doc = json.loads(prov.read_text())
-        doc["initial_state_sha256"] = "0" * 64
-        prov.write_text(json.dumps(doc))
-        self.assertFalse(check_frame10.check_seed(self.cohort, self.seed, self.dir)[0])
-
-    def test_execution_status_hash_mismatch_fails(self):
+    def test_execution_status_mismatch_fails(self):
+        write_seed_output(self.dir, self.group)
         status = self.dir / "execution_status.json"
         doc = json.loads(status.read_text())
         doc["results"][0]["initial_state_sha256"] = "0" * 64
         status.write_text(json.dumps(doc))
-        self.assertFalse(check_frame10.check_seed(self.cohort, self.seed, self.dir)[0])
+        ok, problems, _ = check_frame10.check_seed(self.cohort, self.SEED, self.dir)
+        self.assertFalse(ok)
 
     def test_provenance_for_other_recording_fails(self):
-        (self.dir / "matched_sham.h5").write_bytes(b"different recording")
-        self.assertFalse(check_frame10.check_seed(self.cohort, self.seed, self.dir)[0])
+        write_seed_output(self.dir, self.group)
+        prov = self.dir / "matched_sham_provenance.json"
+        doc = json.loads(prov.read_text())
+        doc["artifact_sha256"] = "0" * 64
+        prov.write_text(json.dumps(doc))
+        self.assertFalse(check_frame10.check_seed(self.cohort, self.SEED, self.dir)[0])
 
     def test_missing_output_fails(self):
+        write_seed_output(self.dir, self.group)
         (self.dir / "matched_sham.h5").unlink()
-        self.assertFalse(check_frame10.check_seed(self.cohort, self.seed, self.dir)[0])
+        self.assertFalse(check_frame10.check_seed(self.cohort, self.SEED, self.dir)[0])
+
+    def test_tampered_or_missing_original_fails(self):
+        write_seed_output(self.dir, self.group)
+        original = Path(self.group["trials"]["pulse_candidate"]["original_recording_path"])
+        with h5py.File(original, "a") as h:
+            h.attrs["edited"] = 1
+        ok, problems, _ = check_frame10.check_seed(self.cohort, self.SEED, self.dir)
+        self.assertFalse(ok)
+        self.assertTrue(any("pinned SHA-256" in p for p in problems), problems)
+        original.unlink()
+        self.assertFalse(check_frame10.check_seed(self.cohort, self.SEED, self.dir)[0])
+
+    def test_unvalidated_hash_formula_does_not_stop_a_matching_run(self):
+        self.group["frame10_initial_state_sha256"] = "e" * 64  # formula cannot reproduce it
+        ok, problems, info = self.check()
+        self.assertTrue(ok, problems)
+        self.assertFalse(info["matched_sham"]["recomputed_hash_formula_validated_on_original"])
 
     def test_cli_exit_status(self):
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(check_frame10.main(["--cohort", str(REAL_COHORT), "--seed", str(self.seed),
-                                                 "--seed-dir", str(self.dir)]), 0)
+        write_seed_output(self.dir, self.group)
+        argv = ["--cohort", str(self.cohort_path), "--seed", str(self.SEED), "--seed-dir", str(self.dir)]
+        with pinned_to(self.cohort_path), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(check_frame10.main(argv), 0)
         (self.dir / "execution_status.json").write_text("{}")
-        with contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(check_frame10.main(["--cohort", str(REAL_COHORT), "--seed", str(self.seed),
-                                                 "--seed-dir", str(self.dir)]), check_frame10.MISMATCH)
-
-
-def write_seed_output(seed_dir, frame10_hash):
-    seed_dir = Path(seed_dir)
-    seed_dir.mkdir(parents=True, exist_ok=True)
-    results = []
-    for condition in ("matched_sham", "pulse_candidate"):
-        h5 = seed_dir / f"{condition}.h5"
-        h5.write_bytes(f"stand-in recording {condition}".encode())
-        (seed_dir / f"{condition}_provenance.json").write_text(json.dumps(
-            {"artifact_sha256": common.sha256_file(h5), "initial_state_sha256": frame10_hash}))
-        results.append({"condition_internal": condition, "initial_state_sha256": frame10_hash})
-    (seed_dir / "execution_status.json").write_text(json.dumps({"results": results}))
+        with pinned_to(self.cohort_path), contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(check_frame10.main(argv), check_frame10.MISMATCH)
 
 
 STAND_IN_RECORDER = r"""
 import json, sys
 from pathlib import Path
-sys.path.insert(0, sys.argv[1])
+tests, cohort_path, plan = sys.argv[1], Path(sys.argv[2]), json.loads(sys.argv[3])
+sys.path.insert(0, tests)
 from test_fail_closed import write_seed_output
-args = sys.argv[3:]
+args = sys.argv[4:]
 seed = int(args[args.index("--fresh-seed") + 1])
 out = Path(args[args.index("--output-dir") + 1])
-cohort = json.loads(Path(sys.argv[2]).read_text())
-expected = next(g for g in cohort["groups"] if g["seed"] == seed)["frame10_initial_state_sha256"]
-bad_seed = int(Path(sys.argv[2]).parent.joinpath("BAD_SEED").read_text())
+group = next(g for g in json.loads(cohort_path.read_text())["groups"] if g["seed"] == seed)
+mode = plan.get(str(seed))
 out.mkdir(mode=0o700)
-write_seed_output(out, "0" * 64 if seed == bad_seed else expected)
+write_seed_output(out, group, report_hash="0" * 64 if mode == "report" else None,
+                  diverge=("physics", "qvel", 100) if mode == "state" else None)
 """
 
 
 class WrapperStopsOnFrame10MismatchTests(unittest.TestCase):
-    """End to end: the wrapper stops at the first seed whose frame-10 hash differs."""
+    """End to end: the GPU wrapper stops at the first seed whose frame-10 state differs."""
 
-    def run_with_bad_seed(self, bad_seed):
+    SEEDS = [20261124, 20261125, 20261126]
+
+    def run_wrapper(self, plan):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
-        work = root / "work"
-        work.mkdir(mode=0o700)
-        (root / "BAD_SEED").write_text(str(bad_seed))
-        shutil.copy(REAL_COHORT, root / "cohort.json")
+        cohort_path, _ = synthetic_cohort(root / "data", self.SEEDS)
+        # Test-only: treat the synthetic cohort as pinned inside the wrapper's Python processes.
+        site = root / "site"
+        site.mkdir()
+        (site / "sitecustomize.py").write_text(
+            f"import sys\nsys.path.insert(0, {str(PKG)!r})\nimport cohort_pins\n"
+            f"cohort_pins.COHORT_SHA256 = {common.sha256_file(cohort_path)!r}\n")
         (root / "recorder.py").write_text(STAND_IN_RECORDER)
-        # PYTHON stand-in: the recorder invocation is replaced, everything else runs real Python.
         stub = root / "python"
         stub.write_text(f"""#!/bin/bash
-if [[ "$1" == "{RUNNER}" ]]; then shift; exec "{sys.executable}" "{root}/recorder.py" "{PKG / 'tests'}" "{root}/cohort.json" "$@"; fi
+if [[ "$1" == "{RUNNER}" ]]; then shift; exec "{sys.executable}" "{root}/recorder.py" "{PKG / 'tests'}" "{cohort_path}" '{json.dumps(plan)}' "$@"; fi
 exec "{sys.executable}" "$@"
 """)
         stub.chmod(0o700)
+        work = root / "work"
+        work.mkdir(mode=0o700)
         report = work / "PREFLIGHT.json"
         common.write_private_text(report, json.dumps({
             "ready": True, "assets": {"verified": True}, "runner_sha256": common.sha256_file(RUNNER),
-            "cohort_sha256": common.sha256_file(REAL_COHORT)}))
+            "cohort_sha256": common.sha256_file(cohort_path)}))
         out = work / "regenerated"
         env = {**os.environ, "PYTHON": str(stub), "RUNNER": str(RUNNER), "OUT_ROOT": str(out),
-               "PREFLIGHT": str(report), "SEEDS": "20261124 20261125 20261126"}
+               "PREFLIGHT": str(report), "COHORT": str(cohort_path), "PYTHONPATH": str(site)}
         env.pop("DRY_RUN", None)
+        env.pop("SEEDS", None)
         res = subprocess.run(["bash", str(PKG / "run_regeneration.sh")], capture_output=True, text=True, env=env)
         return res, out
 
-    def test_stops_immediately_after_mismatching_seed(self):
-        res, out = self.run_with_bad_seed(20261125)
-        self.assertEqual(res.returncode, 4, res.stderr)
-        self.assertIn("STOPPED: seed 20261125", res.stderr)
-        self.assertTrue((out / "seed20261124").is_dir())
-        self.assertTrue((out / "seed20261125").is_dir())
-        self.assertFalse((out / "seed20261126").exists(), "no seed may run after a frame-10 mismatch")
-        ledger = [json.loads(l) for l in (out / "RUN_LEDGER.jsonl").read_text().splitlines()]
-        checks = [r for r in ledger if "frame10_check_exit_status" in r]
-        self.assertEqual([(r["seed"], r["frame10_check_exit_status"]) for r in checks],
-                         [(20261124, 0), (20261125, 4)])
+    def ledger_checks(self, out):
+        rows = [json.loads(l) for l in (out / "RUN_LEDGER.jsonl").read_text().splitlines()]
+        return [(r["seed"], r["frame10_check_exit_status"]) for r in rows if "frame10_check_exit_status" in r]
 
     def test_completes_when_every_seed_matches(self):
-        res, out = self.run_with_bad_seed(0)
+        res, out = self.run_wrapper({})
         self.assertEqual(res.returncode, 0, res.stderr)
-        self.assertTrue((out / "seed20261126").is_dir())
+        self.assertEqual(self.ledger_checks(out), [(s, 0) for s in self.SEEDS])
         self.assertEqual(mode(out), 0o700)
+
+    def test_stops_immediately_on_reported_hash_mismatch(self):
+        res, out = self.run_wrapper({"20261125": "report"})
+        self.assertEqual(res.returncode, 4, res.stderr)
+        self.assertIn("STOPPED: seed 20261125", res.stderr)
+        self.assertFalse((out / "seed20261126").exists(), "no seed may run after a frame-10 mismatch")
+        self.assertEqual(self.ledger_checks(out), [(20261124, 0), (20261125, 4)])
+
+    def test_stops_immediately_on_recorded_state_divergence_with_correct_report(self):
+        res, out = self.run_wrapper({"20261125": "state"})
+        self.assertEqual(res.returncode, 4, res.stderr)
+        self.assertFalse((out / "seed20261126").exists())
+        self.assertIn("physics/qvel differs", (out / "logs" / "frame10_checks.log").read_text())
+
+
+class RecorderArgumentsComeFromPinsTests(unittest.TestCase):
+    def test_dry_run_uses_pinned_arguments(self):
+        env = {**os.environ, "PYTHON": sys.executable, "RUNNER": str(RUNNER), "OUT_ROOT": "/nonexistent/o",
+               "DRY_RUN": "1"}
+        env.pop("SEEDS", None)
+        res = subprocess.run(["bash", str(PKG / "run_regeneration.sh")], capture_output=True, text=True, env=env)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        lines = res.stdout.strip().splitlines()
+        self.assertEqual(len(lines), len(cohort_pins.VERIFIED_SEEDS))
+        for seed, line in zip(cohort_pins.VERIFIED_SEEDS, lines):
+            self.assertIn(f"--target-object {cohort_pins.VERIFIED_TARGET_OBJECT} ", line)
+            self.assertIn(f"--body-id {cohort_pins.VERIFIED_BODY_ID} ", line)
+            self.assertIn(f"--terminal-frame {cohort_pins.VERIFIED_TERMINAL_FRAME} ", line)
+            self.assertIn(f"--fresh-seed {seed} ", line)
+
+    def test_wrapper_has_no_literal_recorder_settings(self):
+        text = (PKG / "run_regeneration.sh").read_text()
+        for literal in ("--body-id 22", "--terminal-frame 257", "--target-object cream_cheese_1"):
+            self.assertNotIn(literal, text)
+
+    def test_unpinned_seed_refused(self):
+        env = {**os.environ, "PYTHON": sys.executable, "RUNNER": str(RUNNER), "OUT_ROOT": "/nonexistent/o",
+               "DRY_RUN": "1", "SEEDS": "20261124 20269999"}
+        res = subprocess.run(["bash", str(PKG / "run_regeneration.sh")], capture_output=True, text=True, env=env)
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("not in the pinned cohort", res.stderr)
+
+    def test_recovered_recorder_hard_codes_the_pinned_pulse(self):
+        """The pulse itself is set inside the hash-pinned recorder; its values must equal the pins."""
+        src = RUNNER.read_text()
+        self.assertEqual(common.sha256_file(RUNNER), build_cohort.RECOVERED_RUNNER_SHA256)
+        self.assertIn("create_trial('pulse_candidate',0,actions,settling,True,"
+                      f"{cohort_pins.VERIFIED_PULSE_OFFSET_AFTER_FRAME10_S:.2f})", src)
+        self.assertIn(f"pulse_end=pulse_start+{cohort_pins.VERIFIED_PULSE_DURATION_S}", src)
+        self.assertIn(f"x[0]=={cohort_pins.VERIFIED_FORCE_WORLD_N[0]}", src)
+        self.assertIn(f"pulse_steps!={cohort_pins.VERIFIED_PULSE_NATIVE_STEPS}", src)
+        self.assertIn("pulse_start=run_start+(10.0*control_dt)+float(pulse_offset_s)", src)
 
 
 if __name__ == "__main__":

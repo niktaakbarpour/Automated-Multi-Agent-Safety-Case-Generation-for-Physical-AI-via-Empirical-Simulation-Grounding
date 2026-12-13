@@ -62,6 +62,8 @@ def write_recording(path, *, pulse, seed, qpos_shift=0.0, renderer="NVIDIA L40S/
         qpos = np.full((SAMPLES, 4), 0.25)
         qpos[-1, 0] += qpos_shift
         h["physics"].create_dataset("qpos", data=qpos)
+        h["physics"].create_dataset("qvel", data=np.full((SAMPLES, 3), 0.01))
+        h["observations"].create_dataset("target_body_xipos", data=np.tile([0.1, 0.2, 0.3], (258, 1)))
         h["observations"].create_dataset("agentview_image", data=np.zeros((258, 2, 2, 3), dtype=np.uint8))
         h["observations"].create_dataset("wrist_image", data=np.zeros((258, 2, 2, 3), dtype=np.uint8))
         h.attrs["initialization_seed"] = seed

@@ -42,13 +42,22 @@ fi
 (cd "$HERE" && "$PYTHON" -c 'import sys; from cohort_pins import load_verified_cohort; load_verified_cohort(sys.argv[1])' "$COHORT") \
   || { echo "refusing: $COHORT is not the pinned verified cohort" >&2; exit 2; }
 
+# Recorder arguments come from the pinned constants, not from literals here.
+read -r PIN_TARGET PIN_BODY PIN_TERMINAL < <(cd "$HERE" && "$PYTHON" -c \
+  'import cohort_pins as p; print(p.VERIFIED_TARGET_OBJECT, p.VERIFIED_BODY_ID, p.VERIFIED_TERMINAL_FRAME)')
+[[ -n "${PIN_TARGET:-}" && -n "${PIN_BODY:-}" && -n "${PIN_TERMINAL:-}" ]] \
+  || { echo "refusing: could not read the pinned recorder arguments" >&2; exit 2; }
+
 ALL_SEEDS="$("$PYTHON" -c 'import json,sys; print(" ".join(str(g["seed"]) for g in json.load(open(sys.argv[1]))["groups"]))' "$COHORT")"
 SEEDS="${SEEDS:-$ALL_SEEDS}"
+for seed in $SEEDS; do
+  [[ " $ALL_SEEDS " == *" $seed "* ]] || { echo "refusing: seed $seed is not in the pinned cohort" >&2; exit 2; }
+done
 
 if [[ "${DRY_RUN:-0}" == "1" ]]; then
   for seed in $SEEDS; do
     printf '%q ' "$PYTHON" "$RUNNER" --source-id "libero_long_openvla_oft_task00_freshreset_seed${seed}_task8c_v1" \
-      --target-object cream_cheese_1 --body-id 22 --fresh-seed "$seed" --terminal-frame 257 \
+      --target-object "$PIN_TARGET" --body-id "$PIN_BODY" --fresh-seed "$seed" --terminal-frame "$PIN_TERMINAL" \
       --output-dir "$OUT_ROOT/seed$seed"
     echo
   done
@@ -110,8 +119,8 @@ sha256sum "$RUNNER" "$COHORT" "$HERE/run_regeneration.sh" "$PREFLIGHT" > "$OUT_R
 for seed in $SEEDS; do
   out="$OUT_ROOT/seed$seed"
   source_id="libero_long_openvla_oft_task00_freshreset_seed${seed}_task8c_v1"
-  cmd=("$PYTHON" "$RUNNER" --source-id "$source_id" --target-object cream_cheese_1
-       --body-id 22 --fresh-seed "$seed" --terminal-frame 257 --output-dir "$out")
+  cmd=("$PYTHON" "$RUNNER" --source-id "$source_id" --target-object "$PIN_TARGET"
+       --body-id "$PIN_BODY" --fresh-seed "$seed" --terminal-frame "$PIN_TERMINAL" --output-dir "$out")
   start="$(date -u +%FT%T.%NZ)"
   echo "[$start] seed $seed: ${cmd[*]}"
   set +e

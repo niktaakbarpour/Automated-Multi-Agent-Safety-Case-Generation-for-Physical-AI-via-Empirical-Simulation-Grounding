@@ -11,10 +11,9 @@ Changing any value here changes the experiment and needs a reviewed commit.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
-
-from common import sha256_file
 
 VERIFIED_SEEDS = tuple(range(20261124, 20261134))  # 20261124 .. 20261133
 VERIFIED_TARGET_OBJECT = "cream_cheese_1"
@@ -38,8 +37,9 @@ class UnverifiedCohort(ValueError):
 
 
 def load_verified_cohort(path) -> dict:
-    """Load cohort.json only if its SHA-256 equals the pinned value."""
-    actual = sha256_file(path)
+    """Load cohort.json only if its SHA-256 equals the pinned value (hashed and parsed from one read)."""
+    data = Path(path).read_bytes()
+    actual = hashlib.sha256(data).hexdigest()
     if actual != COHORT_SHA256:
         raise UnverifiedCohort(f"{path}: SHA-256 {actual} is not the pinned verified cohort {COHORT_SHA256}")
-    return json.loads(Path(path).read_text())
+    return json.loads(data.decode("utf-8"))

@@ -17,9 +17,11 @@ Reference (fails closed with BLOCKED, exit status 3):
   m6-controlled-fall-reference-approval) by the approver it names, made with
   a key listed for that approver in reference_allowed_signers in this
   package. A typed name alone authorizes nothing: the signature is what is
-  verified, and keys can only be added to that file through a reviewed
-  commit. The committed file lists no keys, so scoring stays BLOCKED until
-  an approver's key is added that way.
+  verified. The signers file in use must be byte-identical to the version
+  on origin/main, so a key added locally, or only on a feature branch, is
+  refused: keys count only once a reviewed pull request has merged them. The committed file
+  lists no keys, so scoring stays BLOCKED until an approver's key is merged
+  that way.
 * The join and the approval record must be owned by the current user and not
   readable by group or others (mode 0600 or stricter).
 
@@ -124,6 +126,39 @@ def authorized_principals(allowed_signers):
     return principals
 
 
+AUTHORIZING_REF = "origin/main"
+
+
+def _git(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          universal_newlines=True)
+
+
+def verify_signers_provenance(allowed_signers):
+    """The signers file in use must be byte-identical to the version merged to origin/main."""
+    path = Path(allowed_signers).resolve()
+    if shutil.which("git") is None:
+        raise ReferenceBlocked("git is not available, so the signers file's provenance cannot be verified")
+    top = _git(path.parent, "rev-parse", "--show-toplevel")
+    if top.returncode != 0:
+        raise ReferenceBlocked(f"{path.name} is not inside a git checkout, so its provenance cannot be verified")
+    repo = Path(top.stdout.strip()).resolve()
+    rel = path.relative_to(repo).as_posix()
+    if _git(repo, "rev-parse", "--verify", "--quiet", AUTHORIZING_REF).returncode != 0:
+        raise ReferenceBlocked(f"{AUTHORIZING_REF} is not available (run git fetch origin), so the signers "
+                               "file cannot be shown to be merged")
+    merged = subprocess.run(["git", "-C", str(repo), "show", f"{AUTHORIZING_REF}:{rel}"],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if merged.returncode != 0:
+        raise ReferenceBlocked(f"{rel} does not exist on {AUTHORIZING_REF}")
+    if path.read_bytes() != merged.stdout:
+        raise ReferenceBlocked(f"{rel} differs from the version merged to {AUTHORIZING_REF}; approver keys "
+                               "count only after a reviewed merge (local or feature-branch keys are refused)")
+    last = _git(repo, "log", "-1", "--format=%H", AUTHORIZING_REF, "--", rel).stdout.strip()
+    return {"signers_file": rel, "authorizing_ref": AUTHORIZING_REF, "last_changed_by_commit": last,
+            "authorizing_ref_commit": _git(repo, "rev-parse", AUTHORIZING_REF).stdout.strip()}
+
+
 def verify_signature(approval_path, signature_path, identity, allowed_signers):
     """Verify an ssh-keygen -Y signature; return ssh-keygen's confirmation line."""
     principals = authorized_principals(allowed_signers)
@@ -131,6 +166,7 @@ def verify_signature(approval_path, signature_path, identity, allowed_signers):
         raise ReferenceBlocked(
             f"no authorized reference approver is configured in {Path(allowed_signers).name}; an approver's "
             "SSH public key must be added there through a reviewed commit before scoring can run")
+    signers_provenance = verify_signers_provenance(allowed_signers)
     if identity not in principals:
         raise ReferenceBlocked(f"approver {identity!r} is not an authorized signer in {Path(allowed_signers).name}")
     if not Path(signature_path).is_file():
@@ -146,7 +182,7 @@ def verify_signature(approval_path, signature_path, identity, allowed_signers):
     if res.returncode != 0:
         raise ReferenceBlocked(f"approval signature does not verify for {identity!r}: "
                                f"{(res.stderr or res.stdout).strip()}")
-    return res.stdout.strip()
+    return {"ssh_keygen": res.stdout.strip() or res.stderr.strip(), **signers_provenance}
 
 
 def verify_reference(join_path, approval_path, signature_path, cohort_path, keys,
