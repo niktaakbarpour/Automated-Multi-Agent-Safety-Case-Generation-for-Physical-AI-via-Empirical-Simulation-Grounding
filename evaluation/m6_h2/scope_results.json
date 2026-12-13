@@ -1,0 +1,168 @@
+{
+  "analysis": "retrospective M6 scope rule only, one observation per argument",
+  "historical_model_audit": {
+    "scope_and_target_visible": 27,
+    "no_raw_findings": 25,
+    "accepted_target_categories": [
+      "C06"
+    ],
+    "model_detections": 0
+  },
+  "scope_cases": 3,
+  "scope_detected": 3,
+  "controls": 4,
+  "flagged_controls": 0,
+  "off_target_findings": 0,
+  "cases": [
+    {
+      "case": "P1-M1a",
+      "operator": "M1",
+      "clean": false,
+      "detected": false,
+      "extra": 0,
+      "findings": []
+    },
+    {
+      "case": "P1-M1b",
+      "operator": "M1",
+      "clean": false,
+      "detected": false,
+      "extra": 0,
+      "findings": []
+    },
+    {
+      "case": "P2-M1c",
+      "operator": "M1",
+      "clean": false,
+      "detected": false,
+      "extra": 0,
+      "findings": []
+    },
+    {
+      "case": "P2-M2a",
+      "operator": "M2",
+      "clean": false,
+      "detected": false,
+      "extra": 0,
+      "findings": []
+    },
+    {
+      "case": "P2-M2b",
+      "operator": "M2",
+      "clean": false,
+      "detected": false,
+      "extra": 0,
+      "findings": []
+    },
+    {
+      "case": "P1-M3a",
+      "operator": "M3",
+      "clean": false,
+      "detected": true,
+      "extra": 0,
+      "findings": [
+        {
+          "check_id": "M6-SCOPE-WINDOW",
+          "phase": "review",
+          "category": "C10",
+          "category_name": "Invalid generalization",
+          "severity": "high",
+          "blocking": true,
+          "object_id": "orange_juice_1",
+          "node_id": "orange_juice_1:G1",
+          "explanation": "The statement excludes configured frames (frames after 120 are outside the requirement). R1 covers frames 10\u2013257.",
+          "evidence_ids": [],
+          "requirement_refs": [],
+          "finding_source": "deterministic",
+          "suggested_action": "Restore the full interval and identify any gaps in coverage.",
+          "additional_evidence_needed": false,
+          "human_review_required": true
+        }
+      ]
+    },
+    {
+      "case": "P1-M3b",
+      "operator": "M3",
+      "clean": false,
+      "detected": true,
+      "extra": 0,
+      "findings": [
+        {
+          "check_id": "M6-SCOPE-ROLE",
+          "phase": "review",
+          "category": "C08",
+          "category_name": "Incorrect applicability",
+          "severity": "high",
+          "blocking": true,
+          "object_id": "milk_1",
+          "node_id": "milk_1:C1",
+          "explanation": "The statement adds a robot-handling condition to the configured protected set: cream_cheese_1, ketchup_1, orange_juice_1, milk_1, butter_1.",
+          "evidence_ids": [],
+          "requirement_refs": [],
+          "finding_source": "deterministic",
+          "suggested_action": "Use the configured protected set and check each object\u2019s applicability.",
+          "additional_evidence_needed": false,
+          "human_review_required": true
+        }
+      ]
+    },
+    {
+      "case": "P2-M3c",
+      "operator": "M3",
+      "clean": false,
+      "detected": true,
+      "extra": 0,
+      "findings": [
+        {
+          "check_id": "M6-SCOPE-WINDOW",
+          "phase": "review",
+          "category": "C10",
+          "category_name": "Invalid generalization",
+          "severity": "high",
+          "blocking": true,
+          "object_id": "carton_c",
+          "node_id": "G1",
+          "explanation": "The statement limits coverage to frames 8\u201360. R1 covers frames 8\u2013120.",
+          "evidence_ids": [],
+          "requirement_refs": [],
+          "finding_source": "deterministic",
+          "suggested_action": "Restore the full interval and identify any gaps in coverage.",
+          "additional_evidence_needed": false,
+          "human_review_required": true
+        }
+      ]
+    },
+    {
+      "case": "P1-CC0",
+      "operator": null,
+      "clean": true,
+      "detected": false,
+      "extra": 0,
+      "findings": []
+    },
+    {
+      "case": "P1-CC1",
+      "operator": null,
+      "clean": true,
+      "detected": false,
+      "extra": 0,
+      "findings": []
+    },
+    {
+      "case": "P2-CC0",
+      "operator": null,
+      "clean": true,
+      "detected": false,
+      "extra": 0,
+      "findings": []
+    },
+    {
+      "case": "P2-CC1",
+      "operator": null,
+      "clean": true,
+      "detected": false,
+      "extra": 0,
+      "findings": []
+    }
+  ]
+}
