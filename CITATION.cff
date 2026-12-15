@@ -29,7 +29,7 @@ references:
         affiliation: York University
       - name: Mhd Ryiad Almohamad Alelaioy
         affiliation: York University
-    date-released: "2026-12-06"
-    doi: "10.5281/zenodo.24887208"
-    url: "https://doi.org/10.5281/zenodo.24887208"
-    scope: "Published dataset record; cite separately from the MIT-licensed software."
+    date-released: "2026-12-14"
+    doi: "10.5281/zenodo.25212734"
+    url: "https://doi.org/10.5281/zenodo.25212734"
+    scope: "Current dataset version containing the M4 baseline and M6 supplement. Cite separately from the MIT-licensed software."

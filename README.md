@@ -53,7 +53,11 @@ The exact direct and transitive pins are in [requirements-m4-cpu.lock](requireme
 
 ## 5. Dataset download and preparation
 
-The dataset is publicly published at Zenodo as [Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI](https://zenodo.org/records/24887208), DOI [10.5281/zenodo.24887208](https://doi.org/10.5281/zenodo.24887208). The Zenodo record metadata has no version value; the local verified package is identified as v1.0.0 in its manifests. The original hierarchy contains 60 files (58 inventory rows, `INVENTORY.csv`, and `SHA256SUMS.txt`), totaling 1,786,743,293 bytes. Its 59 checksum entries cover the 58 inventory files and the inventory itself. The authoritative files are [the original inventory](data_manifests/zenodo-v1-public-inventory.csv), [the original checksum manifest](data_manifests/zenodo-v1-public-sha256sums.txt), and [the original version/path configuration](data_manifests/zenodo-v1-public-package.json). The published Zenodo upload is a 29-file flat layout: the four `data/` inputs are at upload root, `human-reference/` and `scripts/` are preserved in two gzip tar archives, and root documentation and existing research archives stay individual files. [The flat upload configuration](data_manifests/zenodo-v1-flat-upload-package.json) maps every upload member back to the 60-file original layout. The anonymized human-reference materials are included; the original coordinator-only reviewer return archive and internal administrative drafts remain excluded.
+The current public dataset version is [Zenodo DOI 10.5281/zenodo.25212734](https://doi.org/10.5281/zenodo.25212734). It retains all 29 files from the [original M4 version](https://doi.org/10.5281/zenodo.24887208) and adds `M6-Zenodo-Reproducibility-Supplement.zip`. The supplement includes controlled-fall numerical trajectories for 20 historical and 20 compatible-environment regenerated recordings, frozen Checker predictions and run provenance, the RQ1 E5 diagnostic, RQ2 development calibration metrics, and anonymized retrospective Task 7C counts and analysis code. Full HDF5 recordings, rendered images, private response traces, and confidential source bindings remain outside the release.
+
+Retrospective Task 7C measures Critic sensitivity to archived Checker predictions in seven selected executions with true-positive predictions and a shared fall interval. Zero Checker assessments were independently admitted, and the original H2 remains unvalidated. See [download and checksum instructions](DATA_LICENSE.md#download-and-verify-the-m6-supplement).
+
+The original M4 package is identified as v1.0.0 in its manifests. The original hierarchy contains 60 files (58 inventory rows, `INVENTORY.csv`, and `SHA256SUMS.txt`), totaling 1,786,743,293 bytes. Its 59 checksum entries cover the 58 inventory files and the inventory itself. The authoritative files are [the original inventory](data_manifests/zenodo-v1-public-inventory.csv), [the original checksum manifest](data_manifests/zenodo-v1-public-sha256sums.txt), and [the original version/path configuration](data_manifests/zenodo-v1-public-package.json). The M4 upload is a 29-file flat layout: the four `data/` inputs are at upload root, `human-reference/` and `scripts/` are preserved in two gzip tar archives, and root documentation and existing research archives stay individual files. [The flat upload configuration](data_manifests/zenodo-v1-flat-upload-package.json) maps every upload member back to the 60-file original layout. The anonymized human-reference materials are included; the original coordinator-only reviewer return archive and internal administrative drafts remain excluded.
 
 Keep downloaded and staged data outside the Git checkout. Validate a local copy of the public candidate with:
 
@@ -84,19 +88,19 @@ python -m scripts.prepare_datasets \
   --reconstruct-to "$M6_RECONSTRUCTED_DATA_ROOT"
 ```
 
-The record is published and public downloads are enabled. Use its DOI to download the flat record and reconstruct the original layout:
+To download and reconstruct the original M4 layout automatically, use the M4 DOI pinned by the 29-file downloader:
 
 ```sh
-export M6_DATASET_DOI='10.5281/zenodo.24887208'
+export M4_DATASET_DOI='10.5281/zenodo.24887208'
 python -m scripts.prepare_datasets \
   --data-root "$M6_UPLOAD_ROOT" \
   --flat-upload-config data_manifests/zenodo-v1-flat-upload-package.json \
-  --zenodo-doi "$M6_DATASET_DOI" \
+  --zenodo-doi "$M4_DATASET_DOI" \
   --reconstruct-to "$M6_RECONSTRUCTED_DATA_ROOT" \
   --reconstruction-mode hardlink
 ```
 
-Both package configurations are marked `published`; the downloader additionally verifies the published title, absent Zenodo version value, CC BY 4.0 license, open access, ordered creators, exact 29-file inventory, byte sizes, API checksums, and local SHA-256 values. It safely extracts the two archives and verifies the reconstructed 60-file package against all 59 original checksums. Cite the data record as: Akbarpour, N.; Hashemi, A.; Almohamad Alelaioy, Mhd Ryiad. (2026). *Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI*. Zenodo. [https://doi.org/10.5281/zenodo.24887208](https://doi.org/10.5281/zenodo.24887208). The software retains its separate MIT citation in [CITATION.cff](CITATION.cff). The package does not include model weights, scene XML, source images/meshes/textures, or the original coordinator-only reviewer return archive. See [dataset licensing and availability](DATA_LICENSE.md); the full M4 artifact coverage matrix is in `$M6_RUN_INPUTS/M4-ARTIFACT-COVERAGE.csv`.
+Both package configurations are marked `published`; the downloader additionally verifies the published title, absent Zenodo version value, CC BY 4.0 license, open access, ordered creators, exact 29-file inventory, byte sizes, API checksums, and local SHA-256 values. It safely extracts the two archives and verifies the reconstructed 60-file package against all 59 original checksums. Cite the current dataset version as: Akbarpour, N.; Hashemi, A.; Almohamad Alelaioy, Mhd Ryiad. (2026). *Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI*. Zenodo. [Zenodo DOI 10.5281/zenodo.25212734](https://doi.org/10.5281/zenodo.25212734). The software retains its separate MIT citation in [CITATION.cff](CITATION.cff). The package does not include model weights, scene XML, source images/meshes/textures, or the original coordinator-only reviewer return archive. See [dataset licensing and availability](DATA_LICENSE.md); the full M4 artifact coverage matrix is in `$M6_RUN_INPUTS/M4-ARTIFACT-COVERAGE.csv`.
 
 ### What the public dataset supports
 

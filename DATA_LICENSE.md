@@ -2,28 +2,49 @@
 
 ## Current Zenodo status
 
-The dataset is publicly available at [Zenodo record 24887208](https://zenodo.org/records/24887208), DOI [10.5281/zenodo.24887208](https://doi.org/10.5281/zenodo.24887208). Zenodo reports the title *Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI*, open access, CC BY 4.0, and no record version value. The local verified package is identified as v1.0.0 in its manifests. Its reconstructed scientific dataset contains 60 files totaling 1,786,743,293 bytes; the flat upload contains 29 files totaling 1,786,412,567 bytes, preserving complete data and documentation using two gzip archives. The repository tracks only release inventories, checksum lists, and path/configuration metadata under `data_manifests/`; it does not track the 1.8 GB package.
+The current public dataset version is [Zenodo DOI 10.5281/zenodo.25212734](https://doi.org/10.5281/zenodo.25212734). It retains all 29 files from the [original M4 version](https://doi.org/10.5281/zenodo.24887208) and adds `M6-Zenodo-Reproducibility-Supplement.zip`. The current record is open under CC BY 4.0. The supplement includes controlled-fall numerical trajectories for 20 historical and 20 compatible-environment regenerated recordings, frozen Checker predictions and run provenance, the RQ1 E5 diagnostic, RQ2 development calibration metrics, and anonymized retrospective Task 7C counts and analysis code. Full HDF5 recordings, rendered images, private response traces, and confidential source bindings remain outside the release.
 
-The reconstructed dataset comprises 58 inventory rows plus `INVENTORY.csv` and `SHA256SUMS.txt` (60 files). Its 59 checksum entries cover the 58 inventory rows and the inventory; the configuration also pins the checksum-list file size and digest. The flat upload has its own inventory and checksum sidecars. In addition to numerical rollout projections, RQ1 databases/source mapping, frozen archives, and machine-only RQ4 output, the final package includes the approved anonymized RQ1, RQ2/Task7C, RQ4, and integrated human-reference artifacts under `human-reference/`. The original coordinator-only reviewer return archive remains excluded. See both versioned configurations for exact sizes, digests, paths, and destinations. Both package configurations are `published` and cite the public Zenodo record.
+Retrospective Task 7C measures Critic sensitivity to archived Checker predictions in seven selected executions with true-positive predictions and a shared fall interval. Zero Checker assessments were independently admitted, and the original H2 remains unvalidated.
+
+The M4 package is identified as v1.0.0 in its manifests. Its reconstructed scientific dataset contains 60 files totaling 1,786,743,293 bytes; the flat upload contains 29 files totaling 1,786,412,567 bytes, preserving complete data and documentation using two gzip archives. The repository tracks only release inventories, checksum lists, and path/configuration metadata under `data_manifests/`; it does not track the 1.8 GB package.
+
+The reconstructed dataset comprises 58 inventory rows plus `INVENTORY.csv` and `SHA256SUMS.txt` (60 files). Its 59 checksum entries cover the 58 inventory rows and the inventory; the configuration also pins the checksum-list file size and digest. The flat upload has its own inventory and checksum sidecars. In addition to numerical rollout projections, RQ1 databases/source mapping, frozen archives, and machine-only RQ4 output, the final package includes the approved anonymized RQ1, RQ2/Task7C, RQ4, and integrated human-reference artifacts under `human-reference/`. The original coordinator-only reviewer return archive remains excluded. See both versioned configurations for exact sizes, digests, paths, and destinations. Both package configurations are `published` and pin the original M4 DOI for exact reconstruction.
 
 The anonymized human-reference materials are included in the final checked-in public inventory with their file-level provenance. The original coordinator-only reviewer return archive is distinct from those anonymized materials and remains excluded from the public release. The published DOI is recorded in both package configs and as a dataset reference in [CITATION.cff](CITATION.cff); both statuses are `published` and the download command validates the public record before reconstructing inputs.
 
-The dataset citation is separate from the software: Akbarpour, N.; Hashemi, A.; Almohamad Alelaioy, Mhd Ryiad. (2026). *Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI*. Zenodo. [https://doi.org/10.5281/zenodo.24887208](https://doi.org/10.5281/zenodo.24887208). The root [CITATION.cff](CITATION.cff) keeps the software’s MIT citation metadata and stores this DOI in a dataset reference.
+The dataset citation is separate from the software: Akbarpour, N.; Hashemi, A.; Almohamad Alelaioy, Mhd Ryiad. (2026). *Evidence-Grounded Generation and Criticism of Safety Arguments for Physical AI*. Zenodo. [Zenodo DOI 10.5281/zenodo.25212734](https://doi.org/10.5281/zenodo.25212734). The root [CITATION.cff](CITATION.cff) keeps the software’s MIT citation metadata and stores this DOI in a dataset reference.
 
 ## Download, validate, and prepare
 
-The interface uses the standard library. The Zenodo record uses a 29-file flat layout, while experiment code expects the verified original 60-file hierarchy. Use an external directory for the flat download and another for the reconstructed package:
+### Download and verify the M6 supplement
+
+Download [`M6-Zenodo-Reproducibility-Supplement.zip`](https://zenodo.org/records/25212734/files/M6-Zenodo-Reproducibility-Supplement.zip?download=1) from [Zenodo DOI 10.5281/zenodo.25212734](https://doi.org/10.5281/zenodo.25212734). Verify the ZIP's SHA-256 before extracting it.
+
+```sh
+printf '%s\n' '304b8f5b239eea42d389722519e723f686efc02107be4bacbfa050ef8be6acf8  M6-Zenodo-Reproducibility-Supplement.zip' | shasum -a 256 -c -
+unzip M6-Zenodo-Reproducibility-Supplement.zip -d m6-supplement
+(cd m6-supplement && shasum -a 256 -c SHA256SUMS.txt)
+(cd m6-supplement/controlled-fall && shasum -a 256 -c SHA256SUMS.txt)
+(cd m6-supplement/task7c-retrospective && shasum -a 256 -c SHA256SUMS.txt)
+python3 m6-supplement/task7c-retrospective/reproduce.py
+```
+
+Cite and download the M6 supplement using DOI `10.5281/zenodo.25212734`. In the automated reconstruction command below, `--zenodo-doi` takes the historical M4 DOI `10.5281/zenodo.24887208` because the downloader validates exactly 29 files. To reconstruct M4 from the current record, download its 29 M4 files into the flat input directory, keep the M6 ZIP elsewhere, and use the local reconstruction command without `--zenodo-doi`.
+
+### Download and reconstruct the M4 baseline
+
+The standard-library downloader validates the original 29-file flat package and reconstructs the 60-file hierarchy. Use separate directories for the flat package and the reconstructed package.
 
 ```sh
 export M6_DATA_ROOT=/path/to/public-dataset-v1
 export M6_UPLOAD_ROOT=/path/to/flat-zenodo-upload
 export M6_RUN_INPUTS=/path/to/prepared-m6-inputs
-export M6_DATASET_DOI='10.5281/zenodo.24887208'
+export M4_DATASET_DOI='10.5281/zenodo.24887208'
 
 python -m scripts.prepare_datasets \
   --data-root "$M6_UPLOAD_ROOT" \
   --flat-upload-config data_manifests/zenodo-v1-flat-upload-package.json \
-  --zenodo-doi "$M6_DATASET_DOI" \
+  --zenodo-doi "$M4_DATASET_DOI" \
   --reconstruct-to "$M6_DATA_ROOT"
 
 python -m scripts.prepare_datasets \
@@ -33,7 +54,7 @@ python -m scripts.prepare_datasets \
   --prepare-to "$M6_RUN_INPUTS"
 ```
 
-The record is published. The downloader checks the record DOI, title and metadata, exact upload filenames, and byte sizes; it streams each file to a temporary path, verifies Zenodo's file checksum and the upload SHA-256, safely expands the two archives, then verifies the original 60-file inventory, 59 checksums, and total bytes.
+The M4 downloader checks the record DOI, title and metadata, exact upload filenames, and byte sizes; it streams each file to a temporary path, verifies Zenodo's file checksum and the upload SHA-256, safely expands the two archives, then verifies the original 60-file inventory, 59 checksums, and total bytes.
 
 For a local flat package, omit `--zenodo-doi` and use `--flat-upload-config` plus `--reconstruct-to`. The same upload sidecars, sizes, and hashes are validated before reconstruction. For an already reconstructed package, validate it with `--manifest` and `--package-config`. `--prepare-to` then creates symlinks by default; use `--mode copy` only when a tool requires copies. Paths are mapped beneath the selected destination and existing files are never overwritten. The configured staging paths include:
 
