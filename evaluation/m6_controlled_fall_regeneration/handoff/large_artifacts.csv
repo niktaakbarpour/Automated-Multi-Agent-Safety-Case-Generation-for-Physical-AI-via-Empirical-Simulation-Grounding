@@ -1,0 +1,2 @@
+kind,remote_path,size_bytes,sha256,provenance_note
+raw_source_episode,SOURCE_ROOT/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/trajectory.h5,126852784,b32c8bd571d7d7191ed3fae6493572fdfc226ba9c283582a80a8e6c8bfa46803,seed-1000 source episode; not replayed by the ten fresh-reset groups
