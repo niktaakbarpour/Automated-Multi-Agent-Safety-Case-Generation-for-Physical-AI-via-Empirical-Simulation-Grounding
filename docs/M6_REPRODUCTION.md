@@ -5,12 +5,11 @@ instructions separate verification of saved results, regeneration of tables
 and figures, and new experimental execution. Frozen artifacts are inputs and
 must not be overwritten.
 
-The public dataset is published at [Zenodo record 24887208](https://zenodo.org/records/24887208), DOI
-[`10.5281/zenodo.24887208`](https://doi.org/10.5281/zenodo.24887208). The record
-is open under CC BY 4.0 and does not provide a version value; the local verified
-package is internally identified as v1.0.0. Both download configs are published.
-Cite the dataset separately from the MIT-licensed software using the dataset
-reference in the root `CITATION.cff`.
+The current public dataset version is [Zenodo DOI 10.5281/zenodo.25212734](https://doi.org/10.5281/zenodo.25212734). It retains all 29 files from the [original M4 version](https://doi.org/10.5281/zenodo.24887208) and adds `M6-Zenodo-Reproducibility-Supplement.zip`. Cite the current dataset using the dataset reference in the root `CITATION.cff`.
+
+Follow the [download and checksum instructions](../DATA_LICENSE.md#download-and-verify-the-m6-supplement) to verify and extract the supplement. The supplement includes controlled-fall numerical trajectories for 20 historical and 20 compatible-environment regenerated recordings, frozen Checker predictions and run provenance, the RQ1 E5 diagnostic, RQ2 development calibration metrics, and anonymized retrospective Task 7C counts and analysis code. Full HDF5 recordings, rendered images, private response traces, and confidential source bindings remain outside the release.
+
+Run `python3 m6-supplement/task7c-retrospective/reproduce.py` from the directory containing the extracted supplement. The script recomputes the saved aggregate counts and paired contrasts. Adding the archived prediction to recorded frame observations changed screened mutation hits from 0/21 to 2/21 (+9.5 percentage points, exploratory two-sided paired sign-flip p = 1.000) and control objections from 3/21 to 1/21 (−9.5 percentage points, p = 0.625). The execution is the paired unit. Retrospective Task 7C measures Critic sensitivity to archived Checker predictions in seven selected executions with true-positive predictions and a shared fall interval. Zero Checker assessments were independently admitted, and the original H2 remains unvalidated.
 
 ## Manuscript results
 
