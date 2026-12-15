@@ -29,7 +29,7 @@ VERIFIED_HOLD_STEPS = 247
 VERIFIED_TERMINAL_FRAME = 257
 
 # SHA-256 of the committed cohort.json built from these values and the handoff.
-COHORT_SHA256 = "e1d94d24e66a8b5ec3a9749209bf6d232dc34768d3427e3d9119390758bbbe3c"
+COHORT_SHA256 = "c6c2001ddc826c3f10427be7172a71b852f97deb003885c693966b9c98308020"
 
 
 class UnverifiedCohort(ValueError):

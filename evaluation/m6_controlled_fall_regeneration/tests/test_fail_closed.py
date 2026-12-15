@@ -69,8 +69,8 @@ class ConfidentialMappingTests(unittest.TestCase):
         sham = Path(fx.cohort["groups"][0]["trials"]["matched_sham"]["original_recording_path"])
         with h5py.File(sham, "a") as h:
             h["physics/qpos"][0, 0] = 9.0
-        fx.cohort["blinded_case_evidence"] = [{"path": str(blind), "sha256": common.sha256_file(blind),
-                                               "size_bytes": blind.stat().st_size}]
+        common.write_new_json(fx.cohort_path.with_name("private-evidence.json"), [{"path": str(blind), "sha256": common.sha256_file(blind),
+                                               "size_bytes": blind.stat().st_size}], private=True)
         fx.save_cohort()
         return fx, raw, blind
 
@@ -79,10 +79,24 @@ class ConfidentialMappingTests(unittest.TestCase):
         old = os.umask(0o022)  # a permissive caller umask must not leak through
         try:
             with contextlib.redirect_stdout(buf), pinned_to(fx.cohort_path):
-                code = link_blinded_cases.main(["--cohort", str(fx.cohort_path), "--output", str(out)])
+                code = link_blinded_cases.main(["--cohort", str(fx.cohort_path), "--private-evidence",
+                                              str(fx.cohort_path.with_name("private-evidence.json")), "--output", str(out)])
         finally:
             os.umask(old)
         return code, buf.getvalue()
+
+    def test_changed_private_evidence_is_rejected_before_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fx, _, _ = self.make_case(root)
+            manifest = fx.cohort_path.with_name("private-evidence.json")
+            entries = json.loads(manifest.read_text())
+            entries[0]["sha256"] = "0" * 64
+            manifest.write_text(json.dumps(entries))
+            out = root / "links"
+            code, _ = self.run_link(fx, out)
+            self.assertEqual(code, 2)
+            self.assertFalse(out.exists())
 
     def test_output_directory_and_files_are_private(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -384,7 +398,7 @@ class AssetTreeTests(unittest.TestCase):
 class RegenerationRequiresVerifiedPreflightTests(unittest.TestCase):
     """The GPU run must not start without a READY preflight with a verified asset tree."""
 
-    RUNNER = PKG / "handoff/run_task8c_fresh_init.py"
+    RUNNER = Path(os.environ["M6_PRIVATE_RUNNER"])
 
     def run_wrapper(self, tmp, report):
         out = Path(tmp) / "regen"
@@ -851,7 +865,7 @@ class ReferenceGateTests(unittest.TestCase):
 
 # Second review round ------------------------------------------------------------
 REAL_COHORT = PKG / "cohort.json"
-RUNNER = PKG / "handoff/run_task8c_fresh_init.py"
+RUNNER = Path(os.environ["M6_PRIVATE_RUNNER"])
 
 
 class PrivateWorkAreaTests(unittest.TestCase):
@@ -956,7 +970,7 @@ class PinnedCohortTests(unittest.TestCase):
             changed.write_text(REAL_COHORT.read_text() + " ")
             calls = [
                 (compare_regeneration.main, ["--cohort", str(changed), "--regen-root", tmp, "--output", f"{tmp}/c"]),
-                (link_blinded_cases.main, ["--cohort", str(changed), "--output", f"{tmp}/l"]),
+                (link_blinded_cases.main, ["--cohort", str(changed), "--private-evidence", f"{tmp}/unused", "--output", f"{tmp}/l"]),
                 (run_frozen_checker.main, ["--cohort", str(changed), "--runner", str(RUNNER), "--set", "original",
                                            "--output", f"{tmp}/k"]),
                 (check_frame10.main, ["--cohort", str(changed), "--seed", "20261124", "--seed-dir", tmp]),
@@ -1028,7 +1042,7 @@ def synthetic_cohort(root, seeds):
         with h5py.File(group["trials"]["matched_sham"]["original_recording_path"], "r") as h:
             group["frame10_initial_state_sha256"] = check_frame10.recomputed_initial_hash(h["physics"])
         groups.append(group)
-    cohort = {"recovered_runner_sha256": runner_sha, "blinded_case_evidence": [], "groups": groups}
+    cohort = {"recovered_runner_sha256": runner_sha, "groups": groups}
     path = root / "cohort.json"
     path.write_text(json.dumps(cohort))
     return path, cohort

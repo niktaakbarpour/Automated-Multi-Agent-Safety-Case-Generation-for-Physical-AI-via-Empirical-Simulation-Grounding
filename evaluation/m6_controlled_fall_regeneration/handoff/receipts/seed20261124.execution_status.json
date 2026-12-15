@@ -50,11 +50,9 @@
           "compute_apps": [],
           "free_mib": 44663,
           "stage": "matched_sham_complete",
-          "util_percent": "0 %",
-          "uuid": "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241"
+          "util_percent": "0 %"
         }
       ],
-      "gpu_uuid": "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241",
       "gravity_world_m_s2": [
         0.0,
         0.0,
@@ -153,11 +151,9 @@
           "compute_apps": [],
           "free_mib": 44663,
           "stage": "pulse_candidate_complete",
-          "util_percent": "0 %",
-          "uuid": "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241"
+          "util_percent": "0 %"
         }
       ],
-      "gpu_uuid": "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241",
       "gravity_world_m_s2": [
         0.0,
         0.0,

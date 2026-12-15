@@ -139,7 +139,6 @@ def build(handoff: Path) -> dict:
     recordings = {}
     for r in _rows(handoff / "recordings_manifest.csv"):
         recordings[(int(r["seed"]), r["condition"])] = r
-    large = _rows(handoff / "large_artifacts.csv")
     if len(groups) != 10 or len(recordings) != 20:
         raise ValueError(f"expected 10 groups and 20 recordings, got {len(groups)} and {len(recordings)}")
     _require(tuple(sorted(groups)) == pins.VERIFIED_SEEDS,
@@ -217,7 +216,7 @@ def build(handoff: Path) -> dict:
             "trials": trials,
         })
     return {
-        "schema_version": "m6-controlled-fall-cohort-1.0",
+        "schema_version": "m6-controlled-fall-cohort-1.1",
         "description": "Ten fresh-reset pulse/sham groups recovered from the Task 8C handoff.",
         "recovered_runner_sha256": RECOVERED_RUNNER_SHA256,
         "unrecovered_runner_sha256": UNRECOVERED_RUNNER_SHA256,
@@ -227,13 +226,13 @@ def build(handoff: Path) -> dict:
         "source_task_bddl_sha256": BDDL_SHA256,
         "source_asset_manifest_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator_asset_manifest.json",
         "source_asset_manifest_sha256": ASSET_MANIFEST_SHA256,
-        "blinded_case_evidence": [
-            {"path": r["remote_path"], "size_bytes": int(r["size_bytes"]), "sha256": r["sha256"]}
-            for r in large if r["kind"] == "case_evidence"
-        ],
         "handoff_inputs_sha256": {
             str(p.relative_to(handoff)): sha256_file(p)
-            for p in sorted(handoff.rglob("*")) if p.is_file()
+            for p in sorted([
+                *(handoff / name for name in ("group_manifest.csv", "recordings_manifest.csv",
+                    "configuration_manifest.csv", "large_artifacts.csv")),
+                *(handoff / "receipts" / f"seed{seed}.execution_status.json" for seed in pins.VERIFIED_SEEDS),
+            ])
         },
         "groups": cohort,
     }

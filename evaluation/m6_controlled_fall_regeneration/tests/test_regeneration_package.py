@@ -113,7 +113,6 @@ class Fixture:
         self.regen_dir = regen_dir
         self.cohort = {
             "recovered_runner_sha256": runner_sha,
-            "blinded_case_evidence": [],
             "groups": [{"seed": seed, "frame10_initial_state_sha256": "c" * 64,
                         "original_runner_recovered": True, "original_runner_sha256": runner_sha,
                         "intervention": {"pulse_start_absolute_s": 1.2},
@@ -144,14 +143,14 @@ class BuildCohortTests(unittest.TestCase):
             self.assertEqual(g["trials"]["matched_sham"]["pulse_native_step_count"], 0)
         recovered = [g["seed"] for g in cohort["groups"] if g["original_runner_recovered"]]
         self.assertEqual(recovered, list(range(20261125, 20261134)))
-        self.assertEqual(len(cohort["blinded_case_evidence"]), 2)
+        self.assertNotIn("blinded_case_evidence", cohort)
 
     def test_committed_cohort_matches_handoff(self):
         committed = json.loads((PKG / "cohort.json").read_text())
         self.assertEqual(committed["groups"], build_cohort.build(PKG / "handoff")["groups"])
 
     def test_bundled_runner_is_the_recovered_runner(self):
-        self.assertEqual(common.sha256_file(PKG / "handoff/run_task8c_fresh_init.py"),
+        self.assertEqual(common.sha256_file(Path(os.environ["M6_PRIVATE_RUNNER"])),
                          build_cohort.RECOVERED_RUNNER_SHA256)
 
 
@@ -249,15 +248,16 @@ class LinkTests(unittest.TestCase):
                 for name in link_blinded_cases.COPIED_PHYSICS:
                     if name in src["physics"]:
                         src.copy("physics/" + name, pg, name=name)
-            fx.cohort["blinded_case_evidence"] = [{"path": str(blind), "sha256": common.sha256_file(blind),
-                                                   "size_bytes": blind.stat().st_size}]
+            common.write_new_json(fx.cohort_path.with_name("private-evidence.json"), [{"path": str(blind), "sha256": common.sha256_file(blind),
+                                                   "size_bytes": blind.stat().st_size}], private=True)
             # make the sham differ so the link is unambiguous
             sham = Path(fx.cohort["groups"][0]["trials"]["matched_sham"]["original_recording_path"])
             with h5py.File(sham, "a") as h:
                 h["physics/qpos"][0, 0] = 9.0
             fx.save_cohort()
             with pinned_to(fx.cohort_path):
-                code = link_blinded_cases.main(["--cohort", str(fx.cohort_path), "--output", str(root / "links")])
+                code = link_blinded_cases.main(["--cohort", str(fx.cohort_path), "--private-evidence",
+                                              str(fx.cohort_path.with_name("private-evidence.json")), "--output", str(root / "links")])
             report = json.loads((root / "links/BLINDED_CASE_LINKS.json").read_text())
             self.assertEqual(code, 0)
             self.assertEqual(report["links"][0]["exact_sources"], [str(raw)])
@@ -370,7 +370,7 @@ class ShellWrapperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "regen"
             res = subprocess.run(["bash", str(PKG / "run_regeneration.sh")], capture_output=True, text=True,
-                                 env={**self.env(PKG / "handoff/run_task8c_fresh_init.py", out), "DRY_RUN": "1"})
+                                 env={**self.env(Path(os.environ["M6_PRIVATE_RUNNER"]), out), "DRY_RUN": "1"})
             self.assertEqual(res.returncode, 0, res.stderr)
             lines = res.stdout.strip().splitlines()
             self.assertEqual(len(lines), 10)
@@ -390,7 +390,7 @@ class ShellWrapperTests(unittest.TestCase):
     def test_refuses_existing_output_root(self):
         with tempfile.TemporaryDirectory() as tmp:
             res = subprocess.run(["bash", str(PKG / "run_regeneration.sh")], capture_output=True, text=True,
-                                 env=self.env(PKG / "handoff/run_task8c_fresh_init.py", Path(tmp)))
+                                 env=self.env(Path(os.environ["M6_PRIVATE_RUNNER"]), Path(tmp)))
             self.assertEqual(res.returncode, 2)
 
 

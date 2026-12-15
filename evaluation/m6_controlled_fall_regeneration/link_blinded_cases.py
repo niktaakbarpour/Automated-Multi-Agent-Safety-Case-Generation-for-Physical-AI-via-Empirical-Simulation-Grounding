@@ -12,7 +12,7 @@ with mode 0600, and the mapping is never printed: stdout reports only how
 many cases were linked and where the report is. Keep it with the restricted
 reviewer materials on Hestia.
 
-    python3 link_blinded_cases.py --cohort cohort.json --output NEW_DIR \
+    python3 link_blinded_cases.py --cohort cohort.json --private-evidence PRIVATE_JSON --output NEW_DIR \
         [--regen-root OUT_ROOT]
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ import numpy as np
 import os
 
 from cohort_pins import UnverifiedCohort, load_verified_cohort
-from common import new_private_dir, sha256_file, write_new_json, write_sha256sums
+from common import is_private, new_private_dir, sha256_file, write_new_json, write_sha256sums
 
 COPIED_GROUPS = ("actions", "observations", "contacts")
 COPIED_PHYSICS = ("time_before", "time_after", "qpos", "qvel", "ctrl", "actuator_force", "body_xpos",
@@ -64,6 +64,8 @@ def compare(blind_path, raw_path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cohort", type=Path, required=True)
+    parser.add_argument("--private-evidence", type=Path, required=True,
+                        help="owner-only JSON list of case files, sizes and SHA-256 digests")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--regen-root", type=Path,
                         help="also compare against regenerated recordings of the same seed")
@@ -80,12 +82,28 @@ def main(argv=None):
     candidates = [Path(t["original_recording_path"]) for t in group["trials"].values()]
     if args.regen_root:
         candidates += [args.regen_root / f"seed{args.seed}" / f"{c}.h5" for c in group["trials"]]
+    try:
+        if not args.private_evidence.is_file() or not is_private(args.private_evidence):
+            raise ValueError
+        evidence = json.loads(args.private_evidence.read_text())
+        if not isinstance(evidence, list) or not evidence:
+            raise ValueError
+        paths = []
+        for case in evidence:
+            path = Path(case["path"])
+            if (not path.is_absolute() or path in paths or not path.is_file()
+                    or path.stat().st_size != case["size_bytes"] or sha256_file(path) != case["sha256"]):
+                raise ValueError
+            paths.append(path)
+    except (OSError, ValueError, TypeError, KeyError):
+        print("refusing: invalid or unreadable private evidence manifest or case file", file=sys.stderr)
+        return 2
+
     out = new_private_dir(args.output)
     links = []
-    for case in cohort["blinded_case_evidence"]:
-        path = Path(case["path"])
-        row = {"blinded_case": path.name, "path": str(path), "sha256": sha256_file(path)}
-        row["hash_matches_manifest"] = row["sha256"] == case["sha256"]
+    for path, case in zip(paths, evidence):
+        row = {"blinded_case": path.name, "path": str(path), "sha256": case["sha256"],
+               "hash_matches_manifest": True}
         row["comparisons"] = [compare(path, raw) for raw in candidates if raw.is_file()]
         row["exact_sources"] = [c["raw_recording"] for c in row["comparisons"] if c["exact_copy"]]
         links.append(row)

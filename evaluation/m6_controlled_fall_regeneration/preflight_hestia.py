@@ -19,6 +19,7 @@ import os
 import platform
 import shutil
 import subprocess
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,7 +29,6 @@ from asset_provenance import live_asset_roots, verify_asset_tree
 from cohort_pins import UnverifiedCohort, load_verified_cohort
 from common import is_private, sha256_file, write_new_json
 
-EXPECTED_GPU_UUID = "GPU-bf0bff80-f3d2-0d67-19ce-4d6e6d589241"
 EXPECTED_ENV = {
     "LIBERO_CONFIG_PATH": "/disk/1/data/niktakbr/.n3-libero-config-20261119",
     "MUJOCO_GL": "egl",
@@ -88,7 +88,7 @@ def module_versions(checks):
     return versions
 
 
-def gpu_state(checks, gpu_index):
+def gpu_state(checks, gpu_index, expected_uuid):
     try:
         row = subprocess.check_output(
             ["nvidia-smi", "--query-gpu=uuid,name,memory.free,memory.total,utilization.gpu,driver_version",
@@ -104,7 +104,7 @@ def gpu_state(checks, gpu_index):
         return {"error": repr(exc)}
     state = {"uuid": uuid, "name": name, "free_mib": free_mib, "total": total,
              "utilization": util, "driver_version": driver, "compute_apps": on_gpu}
-    checks.add("GPU 2 UUID matches the recorder guard", uuid == EXPECTED_GPU_UUID, uuid)
+    checks.add("GPU 2 UUID matches the recorder guard", expected_uuid is not None and uuid == expected_uuid, uuid)
     checks.add("GPU 2 free memory >= 15 GiB (recorder guard)", free_mib >= 15360, free_mib)
     checks.add("GPU 2 has no other compute process (recorder guard)", not on_gpu, on_gpu)
     return state
@@ -161,7 +161,12 @@ def main(argv=None):
                {"failure_count": assets.get("failure_count"), "first_failures": assets["failures"][:5]})
     ffmpeg = shutil.which("ffmpeg")
     checks.add("ffmpeg available (otherwise the recorder writes GIF review videos)", True, ffmpeg)
-    gpu = gpu_state(checks, args.gpu_index)
+    expected_gpu = None
+    if runner_sha == cohort["recovered_runner_sha256"]:
+        match = re.search(r"^EXPECTED_UUID='(GPU-[0-9a-f-]+)'$", args.runner.read_text(), re.MULTILINE)
+        if match:
+            expected_gpu = match.group(1)
+    gpu = gpu_state(checks, args.gpu_index, expected_gpu)
 
     checks.add("output root does not exist yet", not args.output_root.exists(), str(args.output_root))
     parent = args.output_root.parent

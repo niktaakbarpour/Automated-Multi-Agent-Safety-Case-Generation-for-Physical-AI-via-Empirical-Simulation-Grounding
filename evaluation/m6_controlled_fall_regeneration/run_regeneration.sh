@@ -73,7 +73,7 @@ fi
 # owned by this user and closed to group and others.
 out_parent="$(dirname "$OUT_ROOT")"
 for p in "$PREFLIGHT" "$out_parent"; do
-  if [[ ! -e "$p" || ! -O "$p" || -n "$(find "$p" -maxdepth 0 -perm /077 2>/dev/null)" ]]; then
+  if ! "$PYTHON" -c 'import os, sys; s = os.stat(sys.argv[1]); sys.exit(s.st_uid != os.getuid() or bool(s.st_mode & 0o077))' "$p" 2>/dev/null; then
     echo "refusing: $p must exist, be owned by you, and have mode 0600 (file) or 0700 (directory)" >&2; exit 2
   fi
 done

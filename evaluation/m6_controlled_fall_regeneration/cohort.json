@@ -1,16 +1,4 @@
 {
-  "blinded_case_evidence": [
-    {
-      "path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261124_cream_cheese_v1/blinded_evidence/case_d438b297.h5",
-      "sha256": "cfcf62ae411d2ea1a4df7735a57e189a8f618c234e3bd1368125529b33c7dcff",
-      "size_bytes": 54193490
-    },
-    {
-      "path": "/disk/1/data/niktakbr/task8c-controlled-positive-r1-20261124/fresh_seed20261124_cream_cheese_v1/blinded_evidence/case_d71df8f3.h5",
-      "sha256": "e49cb5cc2b0bb638849273ef4ef0c30b0ce605497584ff7493573c2d9a89fdc1",
-      "size_bytes": 54273428
-    }
-  ],
   "description": "Ten fresh-reset pulse/sham groups recovered from the Task 8C handoff.",
   "groups": [
     {
@@ -1367,22 +1355,21 @@
   "handoff_inputs_sha256": {
     "configuration_manifest.csv": "0596655811b33610d880f54e6f2ff2c452bdcedcb608c08c70815770bdf267d5",
     "group_manifest.csv": "18b33559290c899f57aff3db1038e6bf260434b69553a7d097a072c387c5b8ef",
-    "large_artifacts.csv": "cc585c24482f5a8507fe9ee024caac2b1994a2f73250d91fb73f403faf3b2702",
-    "receipts/seed20261124.execution_status.json": "5cc3f32187f573a55a1c48e080e74b2bdbf852706d2ab339b2d4168693f9d125",
-    "receipts/seed20261125.execution_status.json": "c9efa1dd6576003b18ad047fcd99c74e212f0fdfdf7258be7c31fc1ffdea04df",
-    "receipts/seed20261126.execution_status.json": "fd69db5d8afba110564c2dd654527b0ea1d96f36fda2d995b3acbbafb5c557b6",
-    "receipts/seed20261127.execution_status.json": "efe50287cead86635af5c85bccc63c506bf9afc3311382189fffb49bdbca476c",
-    "receipts/seed20261128.execution_status.json": "1e012be091656385f1819c4011cb089f2a1ddf70826995fb7799cee885ccef92",
-    "receipts/seed20261129.execution_status.json": "e1224c68f5d7b12c2161e8fdaf3cb6691bcc291bc91c2306a9c337b111829552",
-    "receipts/seed20261130.execution_status.json": "fa7a43a65982d5c453dc65e4f3173fb7872049660c65cb17775e4685b6d92026",
-    "receipts/seed20261131.execution_status.json": "43c3d495dbd6ff0cd815e7c89ccda30e7bd3ea670d9a50f0a3a41f2b95f47cd1",
-    "receipts/seed20261132.execution_status.json": "4743a3814a75e35f0f13ed5851a3d0bc2b13a7bdf7b57063510c39f7a79224ed",
-    "receipts/seed20261133.execution_status.json": "a6651227eda37996139ddbfd78fa3d3af8d7baad74ba86b3ac72091150ca749e",
-    "recordings_manifest.csv": "f90c9a02feaca7e39af3b1dd901ca4b0289b34854cc1dc992837cdd131cac702",
-    "run_task8c_fresh_init.py": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406"
+    "large_artifacts.csv": "cc259247d908bf5306159b67ffbe57547cc43b12b4cf8d1632287af10b40909b",
+    "receipts/seed20261124.execution_status.json": "d2ce573951dadf96bc8d75b51defe4d060c2b1649857310693f5697090a29e90",
+    "receipts/seed20261125.execution_status.json": "12ca829cd8cac5450fbde9fca589a45115dfdf6cb47720b3b4d71695edb52f76",
+    "receipts/seed20261126.execution_status.json": "346bb31c8764e7d57a7c93de44af742c385dfb5930052499e991790fac5fd794",
+    "receipts/seed20261127.execution_status.json": "328b209102ccfa2068890ed1f6e4f2cd965dfa15a8c2428fe3bbf0a2b0e14d85",
+    "receipts/seed20261128.execution_status.json": "28fd8828942f84b6c5a82e053ba5ea48f6c3d0be20982963b1990daa588cd4ab",
+    "receipts/seed20261129.execution_status.json": "b38c06c326cc19bd5ddb963f0d33739b0102a354e4db1ac5ac6c97510a47dd35",
+    "receipts/seed20261130.execution_status.json": "c07147d62988066d3718a7089254024128edfcb5385a724fe5a020932ac40d66",
+    "receipts/seed20261131.execution_status.json": "d57ab6b0a26f3e19cf7bd62345fb7e46335fd72abddd229f99af26d3264a77e7",
+    "receipts/seed20261132.execution_status.json": "5210ec0f4296aa0f597ea7a55cdf2f38631ea10be317aa6bfaf1d433a96e07ae",
+    "receipts/seed20261133.execution_status.json": "8a07cb5fc41ab57b9192e702da6f3e61227cd17b436674db4f642a22bf81ee06",
+    "recordings_manifest.csv": "f90c9a02feaca7e39af3b1dd901ca4b0289b34854cc1dc992837cdd131cac702"
   },
   "recovered_runner_sha256": "a3aa452f269512b72443c9d494dd1329109dc6ec66b57c2f0f169f2553c1b406",
-  "schema_version": "m6-controlled-fall-cohort-1.0",
+  "schema_version": "m6-controlled-fall-cohort-1.1",
   "source_asset_manifest_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator_asset_manifest.json",
   "source_asset_manifest_sha256": "3c266eab533d15a67532afcfed84f51a77464a632432cd56956425ad98b950e4",
   "source_simulator_xml_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator.xml",
