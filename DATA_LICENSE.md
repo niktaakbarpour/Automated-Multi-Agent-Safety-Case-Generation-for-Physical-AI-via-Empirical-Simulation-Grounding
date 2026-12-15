@@ -29,7 +29,7 @@ unzip M6-Zenodo-Reproducibility-Supplement.zip -d m6-supplement
 python3 m6-supplement/task7c-retrospective/reproduce.py
 ```
 
-The existing exact-inventory downloader uses the original M4 DOI. To reconstruct M4 from the current record, download its 29 M4 files into the flat input directory and keep the supplement ZIP in a separate directory. Then use the local flat-package reconstruction command.
+Cite and download the M6 supplement using DOI `10.5281/zenodo.25212734`. In the automated reconstruction command below, `--zenodo-doi` takes the historical M4 DOI `10.5281/zenodo.24887208` because the downloader validates exactly 29 files. To reconstruct M4 from the current record, download its 29 M4 files into the flat input directory, keep the M6 ZIP elsewhere, and use the local reconstruction command without `--zenodo-doi`.
 
 ### Download and reconstruct the M4 baseline
 
