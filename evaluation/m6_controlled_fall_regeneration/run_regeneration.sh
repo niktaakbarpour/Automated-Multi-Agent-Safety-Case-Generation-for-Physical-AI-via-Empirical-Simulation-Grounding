@@ -27,7 +27,9 @@ COHORT="${COHORT:-$HERE/cohort.json}"
 : "${RUNNER:?set RUNNER to run_task8c_fresh_init.py}"
 : "${OUT_ROOT:?set OUT_ROOT to a new output directory}"
 
-export LIBERO_CONFIG_PATH=/disk/1/data/niktakbr/.n3-libero-config-20261119
+if [[ -n "${M6_SOURCE_ROOT:-}" ]]; then
+  export LIBERO_CONFIG_PATH="$M6_SOURCE_ROOT/.n3-libero-config-20261119"
+fi
 export MUJOCO_GL=egl
 export PYOPENGL_PLATFORM=egl
 export MUJOCO_EGL_DEVICE_ID=2
@@ -63,6 +65,8 @@ if [[ "${DRY_RUN:-0}" == "1" ]]; then
   done
   exit 0
 fi
+
+: "${M6_SOURCE_ROOT:?set M6_SOURCE_ROOT to the authorized recording source root}"
 
 if [[ -e "$OUT_ROOT" ]]; then echo "refusing: $OUT_ROOT already exists" >&2; exit 2; fi
 

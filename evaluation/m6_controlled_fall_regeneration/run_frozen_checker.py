@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from cohort_pins import UnverifiedCohort, load_verified_cohort
-from common import new_private_dir, sha256_file, write_new_json, write_sha256sums
+from common import source_path, new_private_dir, sha256_file, write_new_json, write_sha256sums
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -72,7 +72,7 @@ def recordings_for(cohort, which, regen_root):
     for group in cohort["groups"]:
         for condition, trial in group["trials"].items():
             if which == "original":
-                path = Path(trial["original_recording_path"])
+                path = source_path(trial["original_recording_path"])
                 rows.append(dict(set="original", seed=group["seed"], condition=condition, path=path,
                                  expected_sha256=trial["original_recording_sha256"],
                                  runner_sha256=trial["original_runner_sha256"], source_id=trial["source_id"]))
@@ -172,7 +172,7 @@ def main(argv=None):
     runner_sha = sha256_file(args.runner)
     if runner_sha != cohort["recovered_runner_sha256"]:
         raise SystemExit(f"runner SHA-256 {runner_sha} is not the recovered runner")
-    xml_path = args.xml or Path(cohort["source_simulator_xml_path"])
+    xml_path = args.xml or source_path(cohort["source_simulator_xml_path"])
     if sha256_file(xml_path) != cohort["source_simulator_xml_sha256"]:
         raise SystemExit("simulator XML hash mismatch")
     frozen = load_frozen(args.repo_root)

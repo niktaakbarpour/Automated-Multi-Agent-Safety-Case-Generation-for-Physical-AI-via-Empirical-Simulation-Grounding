@@ -29,7 +29,7 @@ import numpy as np
 import os
 
 from cohort_pins import UnverifiedCohort, load_verified_cohort
-from common import is_private, new_private_dir, sha256_file, write_new_json, write_sha256sums
+from common import source_path, is_private, new_private_dir, sha256_file, write_new_json, write_sha256sums
 
 COPIED_GROUPS = ("actions", "observations", "contacts")
 COPIED_PHYSICS = ("time_before", "time_after", "qpos", "qvel", "ctrl", "actuator_force", "body_xpos",
@@ -79,7 +79,7 @@ def main(argv=None):
         print(f"refusing: {exc}", file=sys.stderr)
         return 2
     group = next(g for g in cohort["groups"] if g["seed"] == args.seed)
-    candidates = [Path(t["original_recording_path"]) for t in group["trials"].values()]
+    candidates = [source_path(t["original_recording_path"]) for t in group["trials"].values()]
     if args.regen_root:
         candidates += [args.regen_root / f"seed{args.seed}" / f"{c}.h5" for c in group["trials"]]
     try:

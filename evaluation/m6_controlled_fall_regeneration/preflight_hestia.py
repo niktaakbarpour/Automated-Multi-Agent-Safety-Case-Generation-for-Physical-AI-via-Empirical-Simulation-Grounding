@@ -27,10 +27,10 @@ from pathlib import Path
 import build_cohort
 from asset_provenance import live_asset_roots, verify_asset_tree
 from cohort_pins import UnverifiedCohort, load_verified_cohort
-from common import is_private, sha256_file, write_new_json
+from common import source_path, is_private, sha256_file, write_new_json
 
 EXPECTED_ENV = {
-    "LIBERO_CONFIG_PATH": "/disk/1/data/niktakbr/.n3-libero-config-20261119",
+    "LIBERO_CONFIG_PATH": "SOURCE_ROOT/.n3-libero-config-20261119",
     "MUJOCO_GL": "egl",
     "PYOPENGL_PLATFORM": "egl",
     "MUJOCO_EGL_DEVICE_ID": "2",
@@ -142,21 +142,21 @@ def main(argv=None):
     checks.add("runner SHA-256 equals the recovered fresh-init runner",
                runner_sha == cohort["recovered_runner_sha256"], runner_sha)
     for key in ("source_simulator_xml", "source_task_bddl"):
-        path = Path(cohort[key + "_path"])
+        path = source_path(cohort[key + "_path"])
         actual = sha256_file(path) if path.is_file() else None
         checks.add(f"{key} SHA-256", actual == cohort[key + "_sha256"], {"path": str(path), "sha256": actual})
 
     for key, value in EXPECTED_ENV.items():
-        checks.add(f"environment {key}", os.environ.get(key) == value, os.environ.get(key))
-    checks.add("LIBERO config directory exists", Path(EXPECTED_ENV["LIBERO_CONFIG_PATH"]).is_dir())
+        checks.add(f"environment {key}", os.environ.get(key) == (str(source_path(value)) if key == "LIBERO_CONFIG_PATH" else value), os.environ.get(key))
+    checks.add("LIBERO config directory exists", source_path(EXPECTED_ENV["LIBERO_CONFIG_PATH"]).is_dir())
 
     versions = module_versions(checks)
 
     roots, root_errors = live_asset_roots()
     checks.add("live LIBERO and robosuite asset roots resolved", not root_errors,
                {"roots": {n: str(r) for n, r in roots}, "errors": root_errors})
-    assets = verify_asset_tree(cohort["source_asset_manifest_path"], cohort["source_asset_manifest_sha256"],
-                               Path(cohort["source_simulator_xml_path"]), roots)
+    assets = verify_asset_tree(source_path(cohort["source_asset_manifest_path"]), cohort["source_asset_manifest_sha256"],
+                               source_path(cohort["source_simulator_xml_path"]), roots)
     checks.add("simulator asset tree matches the original asset manifest", assets["verified"],
                {"failure_count": assets.get("failure_count"), "first_failures": assets["failures"][:5]})
     ffmpeg = shutil.which("ffmpeg")
@@ -176,7 +176,7 @@ def main(argv=None):
     originals = []
     for group in cohort["groups"]:
         for condition, trial in group["trials"].items():
-            path = Path(trial["original_recording_path"])
+            path = source_path(trial["original_recording_path"])
             row = {"seed": group["seed"], "condition": condition, "path": str(path)}
             if not path.is_file():
                 checks.add(f"original {group['seed']} {condition} present", False, row)

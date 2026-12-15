@@ -22,7 +22,7 @@ import h5py
 import numpy as np
 
 from cohort_pins import UnverifiedCohort, load_verified_cohort
-from common import new_private_dir, sha256_file, write_new_json, write_sha256sums
+from common import source_path, new_private_dir, sha256_file, write_new_json, write_sha256sums
 
 IMAGE_DATASETS = {"observations/agentview_image", "observations/wrist_image"}
 # Attributes that legitimately describe the run environment rather than the
@@ -161,7 +161,7 @@ def check_trial(group, condition, trial, regen_dir, recovered_runner_sha):
     else:
         check("recorded force channel: no force in sham", applied["native_steps_with_force"] == 0, applied)
 
-    original = Path(trial["original_recording_path"])
+    original = source_path(trial["original_recording_path"])
     comparison = None
     if original.is_file():
         check("original recording hash matches manifest", sha256_file(original) == trial["original_recording_sha256"])

@@ -39,7 +39,7 @@ import numpy as np
 
 import cohort_pins as pins
 from cohort_pins import UnverifiedCohort, load_verified_cohort
-from common import sha256_file
+from common import source_path, sha256_file
 
 CONDITIONS = ("matched_sham", "pulse_candidate")
 MISMATCH = 4
@@ -141,7 +141,7 @@ def check_seed(cohort, seed, seed_dir):
         trial = group["trials"][condition]
         try:
             recorded, info[condition] = compare_recorded_state(
-                trial["original_recording_path"], trial["original_recording_sha256"], h5, expected)
+                source_path(trial["original_recording_path"]), trial["original_recording_sha256"], h5, expected)
         except Exception as exc:
             recorded = [f"recording unreadable: {exc!r}"]
         problems.extend(f"{condition}: {p}" for p in recorded)

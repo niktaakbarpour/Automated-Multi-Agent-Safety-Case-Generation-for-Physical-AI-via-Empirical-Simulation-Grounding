@@ -8,6 +8,17 @@ import os
 from pathlib import Path
 
 
+def source_path(path):
+    """Resolve the public cohort's logical source paths at the point of access."""
+    p = Path(path)
+    if p.parts and p.parts[0] == "SOURCE_ROOT":
+        root = os.environ.get("M6_SOURCE_ROOT")
+        if not root or not Path(root).is_absolute() or ".." in p.parts:
+            raise ValueError("M6_SOURCE_ROOT must be an absolute authorized source directory")
+        return Path(root).joinpath(*p.parts[1:])
+    return p
+
+
 def sha256_file(path) -> str:
     h = hashlib.sha256()
     with Path(path).open("rb") as stream:

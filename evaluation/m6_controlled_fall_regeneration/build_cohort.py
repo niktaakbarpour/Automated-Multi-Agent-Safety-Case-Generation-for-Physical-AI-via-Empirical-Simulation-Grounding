@@ -220,11 +220,11 @@ def build(handoff: Path) -> dict:
         "description": "Ten fresh-reset pulse/sham groups recovered from the Task 8C handoff.",
         "recovered_runner_sha256": RECOVERED_RUNNER_SHA256,
         "unrecovered_runner_sha256": UNRECOVERED_RUNNER_SHA256,
-        "source_simulator_xml_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator.xml",
+        "source_simulator_xml_path": "SOURCE_ROOT/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator.xml",
         "source_simulator_xml_sha256": XML_SHA256,
-        "source_task_bddl_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/task.bddl",
+        "source_task_bddl_path": "SOURCE_ROOT/r1-v4-phase2b2-development-evidence/long/task_00/task.bddl",
         "source_task_bddl_sha256": BDDL_SHA256,
-        "source_asset_manifest_path": "/disk/1/data/niktakbr/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator_asset_manifest.json",
+        "source_asset_manifest_path": "SOURCE_ROOT/r1-v4-phase2b2-development-evidence/long/task_00/episode_000/simulator_asset_manifest.json",
         "source_asset_manifest_sha256": ASSET_MANIFEST_SHA256,
         "handoff_inputs_sha256": {
             str(p.relative_to(handoff)): sha256_file(p)

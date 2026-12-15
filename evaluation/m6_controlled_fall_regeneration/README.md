@@ -54,7 +54,8 @@ export PKG=$WORK/repo/evaluation/m6_controlled_fall_regeneration
 export PYTHON=/path/to/task8c/python        # the Task 8C LIBERO/MuJoCo interpreter
 export RUNNER="${M6_PRIVATE_RUNNER:?set to the authorized recovered recorder outside the checkout}"
 export OUT_ROOT=$WORK/regenerated
-export LIBERO_CONFIG_PATH=/disk/1/data/niktakbr/.n3-libero-config-20261119
+export M6_SOURCE_ROOT="${M6_SOURCE_ROOT:?set to the authorized recording source root}"
+export LIBERO_CONFIG_PATH="$M6_SOURCE_ROOT/.n3-libero-config-20261119"
 export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl MUJOCO_EGL_DEVICE_ID=2
 
 umask 077 && mkdir -p $WORK && chmod 700 $WORK && git clone -b feature/m6-controlled-fall-regeneration https://github.com/niktaakbarpour/Automated-Multi-Agent-Safety-Case-Generation-for-Physical-AI-via-Empirical-Simulation-Grounding.git $WORK/repo
